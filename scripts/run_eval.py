@@ -4,12 +4,35 @@
     python3 scripts/run_eval.py --task gsm8k --n 250 --label ref --env KVQ_ATTN=ref
 
 --env entries are exported before vLLM starts, so the kvq plugin sees them in
-every worker process. Writes $OUT/eval_<label>_<task>.json (+ .jsonl outputs).
+every worker process. --dp N runs N data-parallel engines (kvq/dp.py), each on its share of the
+questions. Writes $OUT/eval_<label>_<task>.json (+ .jsonl outputs).
 """
 import argparse
 import json
 import os
 import time
+
+
+def generate(dp_rank, dp_size, args, rows, kwargs):
+    """One engine's outputs for its share of rows: (row, completions, token counts), spec-decode metrics."""
+    from vllm import LLM, SamplingParams
+
+    from kvq import data, dp
+
+    rows = dp.shard(rows, dp_rank, dp_size)
+    llm = LLM(args.model, **kwargs)
+    sp = SamplingParams(temperature=args.temperature, top_p=0.95 if args.temperature > 0 else 1.0,
+                        max_tokens=args.max_tokens, n=args.samples, seed=0)
+    outs = llm.chat([data.math_messages(r["question"]) for r in rows], sp)
+    done = [(r, [(c.text, len(c.token_ids)) for c in o.outputs]) for r, o in zip(rows, outs)]
+    spec = {}
+    try:
+        for m in llm.get_metrics():
+            if "spec_decode" in m.name:
+                spec[m.name] = getattr(m, "value", None) if not hasattr(m, "values") else m.values
+    except Exception as e:  # noqa: BLE001 - metrics are optional
+        spec["error"] = repr(e)
+    return done, spec
 
 
 def main():
@@ -24,41 +47,34 @@ def main():
     ap.add_argument("--label", required=True)
     ap.add_argument("--env", action="append", default=[])
     ap.add_argument("--llm", default="{}", help="extra LLM(...) kwargs as JSON")
+    ap.add_argument("--dp", type=int, default=1, help="offline data parallel engines")
     args = ap.parse_args()
     for kv in args.env:
         k, v = kv.split("=", 1)
         os.environ[k] = v
 
-    from vllm import LLM, SamplingParams
-
-    from kvq import data, evaluate
+    from kvq import data, dp, evaluate
 
     rows = data.gsm8k(args.n) if args.task == "gsm8k" else data.aime24()
     # disable_log_stats=False: offline LLM turns stats off by default, and get_metrics() (spec-decode
     # acceptance counters) then raises "Stat logging disabled".
     kwargs = dict(max_model_len=args.max_model_len, gpu_memory_utilization=0.85, seed=0, disable_log_stats=False)
     kwargs.update(json.loads(args.llm))
-    llm = LLM(args.model, **kwargs)
-    sp = SamplingParams(temperature=args.temperature, top_p=0.95 if args.temperature > 0 else 1.0,
-                        max_tokens=args.max_tokens, n=args.samples, seed=0)
     t0 = time.time()
-    outs = llm.chat([data.math_messages(r["question"]) for r in rows], sp)
-    wall = time.time() - t0
+    if args.dp > 1:
+        ranks = dp.run(generate, args.dp, args, rows, kwargs)
+        done, spec = [d for rank, _ in ranks for d in rank], {}
+    else:
+        done, spec = generate(0, 1, args, rows, kwargs)
+    wall = time.time() - t0  # with --dp this includes starting the engines
     items = []
-    for r, o in zip(rows, outs):
-        for c in o.outputs:
-            items.append({"id": r["id"], "answer": r["answer"], "correct": evaluate.math_correct(c.text, r["answer"]),
-                          "tokens": len(c.token_ids), "text": c.text})
+    for r, outs in done:
+        for text, n in outs:
+            items.append({"id": r["id"], "answer": r["answer"], "correct": evaluate.math_correct(text, r["answer"]),
+                          "tokens": n, "text": text})
     acc = sum(i["correct"] for i in items) / len(items)
-    spec = {}
-    try:
-        for m in llm.get_metrics():
-            if "spec_decode" in m.name:
-                spec[m.name] = getattr(m, "value", None) if not hasattr(m, "values") else m.values
-    except Exception as e:  # noqa: BLE001 - metrics are optional
-        spec["error"] = repr(e)
     res = {"label": args.label, "task": args.task, "model": args.model, "n_prompts": len(rows),
-           "n_samples": len(items), "accuracy": acc, "wall_s": wall,
+           "n_samples": len(items), "accuracy": acc, "wall_s": wall, "dp": args.dp,
            "gen_tokens": sum(i["tokens"] for i in items), "env": args.env, "llm": kwargs}
     if spec:
         res["spec_decode"] = spec

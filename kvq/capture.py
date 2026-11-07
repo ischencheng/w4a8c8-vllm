@@ -6,7 +6,8 @@ backend (the A100 default) and keeps, per attention layer:
     K/V rows for distribution plots and quantile scales;
   * optionally a full dump of one decode call (q, used KV blocks, block table,
     lengths, output) for the stage-3 golden test (KVQ_DUMP_AT_SEQLEN).
-Read back with collect() through LLM.collective_rpc.
+Read back with collect() through LLM.collective_rpc; under TP / PP / DP every rank reports its own
+part and scales.merge_ranks combines them.
 """
 import os
 
@@ -106,13 +107,24 @@ def install():
     FlashAttentionImpl.forward = forward
 
 
-def collect(worker=None):
-    from vllm.distributed import get_tensor_model_parallel_rank, get_tensor_model_parallel_world_size
-
-    out = {"stats": {}, "samples": {}, "dumps": STATE["dumps"],
-           "tp_rank": get_tensor_model_parallel_rank(), "tp_size": get_tensor_model_parallel_world_size()}
+def snapshot():
+    """What this process recorded: stats and sampled rows of the layers (and kv heads) it holds."""
+    out = {"stats": {}, "samples": {}, "dumps": STATE["dumps"]}
     for name, st in STATE["stats"].items():
         out["stats"][name] = {k: (v.cpu() if torch.is_tensor(v) else v) for k, v in st.items()}
     for name, smp in STATE["samples"].items():
         out["samples"][name] = {"k": torch.cat(smp["k"]), "v": torch.cat(smp["v"])}
     return out
+
+
+def collect(worker=None):
+    """snapshot() plus where this rank sits: every rank recorded only what it wrote into its own KV
+    cache (TP: a slice of the kv heads, PP: a subset of the layers, DP: its own requests), and
+    scales.merge_ranks puts the pieces together."""
+    from vllm.distributed import get_pp_group, get_tensor_model_parallel_rank, get_tensor_model_parallel_world_size
+
+    pc = worker.vllm_config.parallel_config if worker is not None else None
+    return {**snapshot(), "tp_rank": get_tensor_model_parallel_rank(), "tp_size": get_tensor_model_parallel_world_size(),
+            "pp_rank": get_pp_group().rank_in_group, "pp_size": get_pp_group().world_size,
+            "dp_rank": pc.data_parallel_rank if pc is not None else int(os.environ.get("VLLM_DP_RANK", 0)),
+            "dp_size": pc.data_parallel_size if pc is not None else int(os.environ.get("VLLM_DP_SIZE", 1))}

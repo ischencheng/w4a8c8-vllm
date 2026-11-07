@@ -1,4 +1,5 @@
-"""Static KV scales: compute from calibration stats, save/load, shard for TP.
+"""Static KV scales: compute from calibration stats, merge the stats of TP / PP / DP ranks,
+save/load, shard for TP.
 
 File format (safetensors): "<layer_name>|k_scale", "|v_scale" and optional
 "|k_mu", each [num_kv_heads_total, D] for per_channel or [num_kv_heads_total, 1]
@@ -56,11 +57,11 @@ def shard(t, tp_rank, tp_size):
     return t[tp_rank * h // tp_size:tp_rank * h // tp_size + 1]
 
 
-def merge_tp(per_rank, num_kv_heads):
-    """Calibration under TP: each rank saw only its own kv heads, so stats and sampled rows
-    are concatenated along heads in rank order. When kv heads < ranks, vLLM replicates each
-    head on tp/num_kv_heads ranks; keep one replica."""
-    ranks = sorted(per_rank, key=lambda r: r["tp_rank"])
+def _concat_tp(ranks, num_kv_heads):
+    """The TP ranks of one pipeline stage of one DP replica: each saw only its own kv heads, so stats
+    and sampled rows are concatenated along heads in rank order. When kv heads < ranks, vLLM
+    replicates each head on tp / num_kv_heads ranks (the same tokens): keep one replica."""
+    ranks = sorted(ranks, key=lambda r: r.get("tp_rank", 0))
     tp = len(ranks)
     if tp > num_kv_heads:
         ranks = ranks[:: tp // num_kv_heads]
@@ -72,6 +73,48 @@ def merge_tp(per_rank, num_kv_heads):
         stats[name] = {"tokens": parts[0]["tokens"],
                        **{k: torch.cat([p[k] for p in parts], dim=0) for k in parts[0] if k != "tokens"}}
         samples[name] = {side: torch.cat([r["samples"][name][side] for r in ranks], dim=1) for side in "kv"}
+    return stats, samples
+
+
+def _combine_replicas(parts):
+    """One layer's stats from DP replicas that saw different requests: they combine like one pass over
+    all their tokens (max of maxima, min of minima, sums and token counts added)."""
+    out = {"tokens": sum(p["tokens"] for p in parts)}
+    for k in parts[0]:
+        if k == "tokens":
+            continue
+        x = torch.stack([p[k] for p in parts])
+        out[k] = x.sum(0) if k.endswith("_sum") else x.amin(0) if k.endswith("_min") else x.amax(0)
+    return out
+
+
+def merge_ranks(records, num_kv_heads):
+    """Calibration stats of every rank (capture.collect) -> one set for the whole model.
+
+    Each rank recorded only what it wrote into its own KV cache:
+      TP  a slice of the kv heads         -> concatenated along heads (_concat_tp)
+      PP  the layers of its stage          -> united by layer name
+      DP  its own requests (also the DP attention ranks under EP; their dummy batches write
+          padding slots, which capture skips) -> combined per element (_combine_replicas)
+    A single-GPU record passes through unchanged.
+    """
+    groups = {}
+    for r in records:
+        groups.setdefault((r.get("dp_rank", 0), r.get("pp_rank", 0)), []).append(r)
+    replicas = {}  # dp_rank -> (stats, samples) of all layers
+    for (dp, _), ranks in sorted(groups.items()):
+        st, smp = _concat_tp(ranks, num_kv_heads)
+        rs, rsmp = replicas.setdefault(dp, ({}, {}))
+        assert not rs.keys() & st.keys(), f"layers on two pipeline stages: {sorted(rs.keys() & st.keys())[:3]}"
+        rs.update(st)
+        rsmp.update(smp)
+    reps = [replicas[d] for d in sorted(replicas)]
+    if len(reps) == 1:
+        return reps[0]
+    layers = reps[0][0].keys()
+    assert all(r[0].keys() == layers for r in reps), "DP replicas recorded different layers"
+    stats = {name: _combine_replicas([r[0][name] for r in reps]) for name in layers}
+    samples = {name: {side: torch.cat([r[1][name][side] for r in reps], dim=0) for side in "kv"} for name in layers}
     return stats, samples
 
 

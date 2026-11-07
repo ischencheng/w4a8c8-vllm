@@ -1,8 +1,10 @@
 """Stage 6 / extension 3.5(a): collect KV statistics on a calibration set and write static scales.
 
-    python3 scripts/calibrate.py --calib math --tp 1
-writes /cache/scales/<tag>/<calib>[_tp<N>].stats.pt and one scales file per
-(granularity, method, smooth) variant under /cache/scales/<tag>/ and $OUT/scales/.
+    python3 scripts/calibrate.py --calib math [--tp N] [--pp N] [--dp N [--ep]]
+writes /cache/scales/<tag>/<calib>[_tpN][_ppN][_dpN][_ep].stats.pt (merged stats, plus the stats each
+rank recorded in .ranks.pt) and one scales file per (granularity, method, smooth) variant under
+/cache/scales/<tag>/ and $OUT/scales/. Every rank records only what it writes into its own KV cache
+(its kv heads, its pipeline stage's layers, its DP share of the prompts); scales.merge_ranks combines.
 Calibration never uses the evaluation splits (GSM8K test, AIME24).
 """
 import argparse
@@ -18,7 +20,7 @@ from datasets import load_dataset
 from transformers import AutoConfig
 from vllm import LLM, SamplingParams
 
-from kvq import capture, data, scales
+from kvq import capture, data, dp, scales
 
 VARIANTS = [  # (granularity, method, smooth_k)
     ("per_channel", "max", False), ("per_channel", "max", True), ("per_channel", "q0.999", True),
@@ -40,6 +42,19 @@ def calib_prompts(kind, n):
     raise ValueError(kind)
 
 
+def engine_records(dp_rank, dp_size, args):
+    """One engine (one DP rank) runs its share of the calibration prompts; returns the records of its
+    TP x PP ranks."""
+    msgs, max_tokens = calib_prompts(args.calib, args.n)
+    msgs = dp.shard(msgs, dp_rank, dp_size)
+    if args.tp == args.pp == dp_size == 1:
+        os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"  # no IPC for the sampled rows
+    llm = LLM(args.model, enforce_eager=True, max_model_len=4096, gpu_memory_utilization=0.85, seed=0,
+              tensor_parallel_size=args.tp, pipeline_parallel_size=args.pp, enable_expert_parallel=args.ep)
+    llm.chat(msgs, SamplingParams(temperature=0, max_tokens=max_tokens))
+    return llm.collective_rpc(capture.collect)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
@@ -47,25 +62,32 @@ def main():
     ap.add_argument("--calib", default="math", choices=["math", "text"])
     ap.add_argument("--n", type=int, default=512)
     ap.add_argument("--tp", type=int, default=1)
+    ap.add_argument("--pp", type=int, default=1)
+    ap.add_argument("--dp", type=int, default=1, help="offline data parallel engines (kvq/dp.py)")
+    ap.add_argument("--ep", action="store_true", help="expert parallelism for MoE models")
     args = ap.parse_args()
 
-    msgs, max_tokens = calib_prompts(args.calib, args.n)
-    if args.tp == 1:
-        os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"  # no IPC for the sampled rows
-    llm = LLM(args.model, enforce_eager=True, max_model_len=4096, gpu_memory_utilization=0.85, seed=0,
-              tensor_parallel_size=args.tp)
+    if args.dp > 1:
+        records = [r for rank in dp.run(engine_records, args.dp, args) for r in rank]
+    else:
+        records = engine_records(0, 1, args)
     num_kv_heads = AutoConfig.from_pretrained(args.model).num_key_value_heads
-    llm.chat(msgs, SamplingParams(temperature=0, max_tokens=max_tokens))
-    per_rank = llm.collective_rpc(capture.collect)
-    stats, samples = scales.merge_tp(per_rank, num_kv_heads)
+    stats, samples = scales.merge_ranks(records, num_kv_heads)
 
-    suffix = f"{args.calib}" + (f"_tp{args.tp}" if args.tp > 1 else "")
+    suffix = args.calib + "".join(f"_{k}{v}" for k, v in (("tp", args.tp), ("pp", args.pp), ("dp", args.dp))
+                                  if v > 1) + ("_ep" if args.ep else "")
     root = f"/cache/scales/{args.tag}"
     out_dir = f"{os.environ['OUT']}/scales"
     os.makedirs(root, exist_ok=True)
     os.makedirs(out_dir, exist_ok=True)
     torch.save({"stats": stats}, f"{root}/{suffix}.stats.pt")
-    summary = {"tokens": next(iter(stats.values()))["tokens"], "variants": []}
+    rank_keys = ("tp_rank", "tp_size", "pp_rank", "pp_size", "dp_rank", "dp_size")
+    torch.save({"ranks": [{**{k: r[k] for k in rank_keys if k in r}, "stats": r["stats"]} for r in records]},
+               f"{root}/{suffix}.ranks.pt")
+    summary = {"tokens": next(iter(stats.values()))["tokens"], "layers": len(stats), "variants": [],
+               "ranks": [{k: r[k] for k in rank_keys if k in r} | {"layers": len(r["stats"]),
+                         "tokens": next(iter(r["stats"].values()))["tokens"] if r["stats"] else 0}
+                         for r in records]}
     for gran, method, smooth in VARIANTS:
         layer_scales = {name: scales.from_stats(stats[name], samples[name], gran, method, smooth) for name in stats}
         fname = f"{suffix}_{gran}_{method}{'_smooth' if smooth else ''}.safetensors"
