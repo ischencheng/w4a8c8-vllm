@@ -1,0 +1,34 @@
+{
+ "tokens": 357276,
+ "layers": 24,
+ "variants": [
+  "text_dp2_ep_per_channel_max.safetensors",
+  "text_dp2_ep_per_channel_max_smooth.safetensors",
+  "text_dp2_ep_per_channel_q0.999_smooth.safetensors",
+  "text_dp2_ep_per_channel_q0.9999_smooth.safetensors",
+  "text_dp2_ep_per_head_max.safetensors",
+  "text_dp2_ep_per_head_max_smooth.safetensors"
+ ],
+ "ranks": [
+  {
+   "tp_rank": 0,
+   "tp_size": 1,
+   "pp_rank": 0,
+   "pp_size": 1,
+   "dp_rank": 0,
+   "dp_size": 2,
+   "layers": 24,
+   "tokens": 178066
+  },
+  {
+   "tp_rank": 0,
+   "tp_size": 1,
+   "pp_rank": 0,
+   "pp_size": 1,
+   "dp_rank": 1,
+   "dp_size": 2,
+   "layers": 24,
+   "tokens": 179210
+  }
+ ]
+}
