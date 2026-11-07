@@ -1,4 +1,5 @@
 """Answer extraction and scoring for the accuracy runs."""
+import math
 import re
 
 
@@ -30,6 +31,8 @@ def normalize_number(s):
     if not m:
         return s
     x = float(m[-1])
+    if not math.isfinite(x):  # a runaway digit string (degenerate output) overflows float
+        return m[-1]
     return str(int(x)) if x == int(x) else str(x)
 
 
