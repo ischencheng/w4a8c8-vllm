@@ -1,0 +1,26 @@
+{
+ "label": "moe_int8",
+ "task": "gsm8k",
+ "model": "Qwen/Qwen1.5-MoE-A2.7B-Chat",
+ "n_prompts": 1319,
+ "n_samples": 1319,
+ "accuracy": 0.006065200909780136,
+ "wall_s": 201.1047122478485,
+ "dp": 1,
+ "gen_tokens": 131333,
+ "env": [
+  "KVQ_CFG=B_channel_smooth",
+  "KVQ_KERNEL=cuda",
+  "KVQ_SCALES=/cache/scales/qwen1.5-moe/math_per_channel_max_smooth.safetensors"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ }
+}
