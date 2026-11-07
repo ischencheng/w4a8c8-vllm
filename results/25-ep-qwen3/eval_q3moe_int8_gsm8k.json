@@ -1,0 +1,26 @@
+{
+ "label": "q3moe_int8",
+ "task": "gsm8k",
+ "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+ "n_prompts": 1319,
+ "n_samples": 1319,
+ "accuracy": 0.9499620924943138,
+ "wall_s": 300.47215604782104,
+ "dp": 1,
+ "gen_tokens": 401176,
+ "env": [
+  "KVQ_CFG=B_channel_smooth",
+  "KVQ_KERNEL=cuda",
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max_smooth.safetensors"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ }
+}

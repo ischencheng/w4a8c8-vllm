@@ -1,0 +1,19 @@
+{
+ "label": "q3moe_dp2ep_bf16",
+ "task": "gsm8k",
+ "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+ "n_prompts": 1319,
+ "n_samples": 1319,
+ "accuracy": 0.9529946929492039,
+ "wall_s": 225.22770166397095,
+ "dp": 2,
+ "gen_tokens": 402969,
+ "env": [],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "enable_expert_parallel": true
+ }
+}
