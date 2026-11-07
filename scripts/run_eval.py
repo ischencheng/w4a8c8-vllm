@@ -62,7 +62,8 @@ def main():
     kwargs.update(json.loads(args.llm))
     t0 = time.time()
     if args.dp > 1:
-        ranks = dp.run(generate, args.dp, args, rows, kwargs)
+        ranks = dp.run(generate, args.dp, args, rows, kwargs, coordinated=kwargs.get("enable_expert_parallel", False),
+                       gpus_per_rank=kwargs.get("tensor_parallel_size", 1) * kwargs.get("pipeline_parallel_size", 1))
         done, spec = [d for rank, _ in ranks for d in rank], {}
     else:
         done, spec = generate(0, 1, args, rows, kwargs)

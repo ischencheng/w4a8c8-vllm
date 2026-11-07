@@ -25,6 +25,8 @@ def layer_index(name):
 
 def _record(name, key, value):
     """Running per-(kv_head, channel) stats: |x| max, signed max/min and sum (for smooth-K)."""
+    if key.shape[0] == 0:  # nothing written: e.g. a DP rank's dummy batch under EP (all slots padding)
+        return
     new = {}
     for side, x in (("k", key), ("v", value)):
         xf = x.float()

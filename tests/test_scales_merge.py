@@ -95,3 +95,15 @@ def test_layer_on_two_stages_is_an_error(kv):
                record(kv, LAYERS[2:], slice(None), slice(None), pp_rank=1)]
     with pytest.raises(AssertionError, match="two pipeline stages"):
         scales.merge_ranks(records, H)
+
+
+def test_dummy_batch_records_nothing(kv):
+    """A DP rank with no requests runs dummy batches under EP; their KV slots are padding, so capture sees
+    zero rows and must neither fail nor count them."""
+    k, v = kv[LAYERS[0]]
+    capture.STATE.update(stats={}, samples={}, dumps={})
+    capture._record(LAYERS[0], k[:0], v[:0])
+    assert capture.STATE["stats"] == {}
+    capture._record(LAYERS[0], k, v)
+    capture._record(LAYERS[0], k[:0], v[:0])
+    assert capture.STATE["stats"][LAYERS[0]]["tokens"] == k.shape[0]

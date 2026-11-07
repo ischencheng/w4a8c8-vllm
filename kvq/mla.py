@@ -37,6 +37,8 @@ def _layer(impl):
 
 
 def _record(i, c, kpe):
+    if c.shape[0] == 0:  # nothing written (all slots padding, e.g. a dummy batch)
+        return
     for side, x in (("c", c), ("kpe", kpe)):
         xf = x.float()
         new = {"absmax": xf.abs().amax(0), "max": xf.amax(0), "min": xf.amin(0), "sum": xf.double().sum(0)}

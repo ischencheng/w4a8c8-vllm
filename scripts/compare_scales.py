@@ -16,8 +16,12 @@ def main(a_path, b_path, label=None):
     for name in a:
         for k in a[name]:
             x, y = a[name][k].float(), b[name][k].float()
-            rel = ((x - y).abs() / x.abs().clamp(min=1e-6)).max().item()
+            if k == "k_mu":  # the mean is near 0 in many channels: measure the shift in quantization steps
+                rel = ((x - y).abs() / a[name]["k_scale"].float()).max().item()
+            else:
+                rel = ((x - y).abs() / x.abs().clamp(min=1e-6)).max().item()
             worst[k] = max(worst.get(k, 0.0), rel)
+    # k_scale / v_scale: max relative difference; k_mu: max difference in units of a's k_scale
     res = {"a": a_path, "b": b_path, "layers": len(a), "max_rel_diff": worst}
     print(json.dumps(res, indent=1))
     with open(f"{os.environ['OUT']}/compare_scales{'_' + label if label else ''}.json", "w") as f:

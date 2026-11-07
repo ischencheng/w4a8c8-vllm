@@ -52,7 +52,8 @@ def engine_records(dp_rank, dp_size, args):
     llm = LLM(args.model, enforce_eager=True, max_model_len=4096, gpu_memory_utilization=0.85, seed=0,
               tensor_parallel_size=args.tp, pipeline_parallel_size=args.pp, enable_expert_parallel=args.ep)
     llm.chat(msgs, SamplingParams(temperature=0, max_tokens=max_tokens))
-    return llm.collective_rpc(capture.collect)
+    # The replica index comes from here: independent engines (dense DP) all see DP rank 0 in vLLM.
+    return [{**r, "dp_rank": dp_rank, "dp_size": dp_size} for r in llm.collective_rpc(capture.collect)]
 
 
 def main():
@@ -68,7 +69,9 @@ def main():
     args = ap.parse_args()
 
     if args.dp > 1:
-        records = [r for rank in dp.run(engine_records, args.dp, args) for r in rank]
+        # EP needs vLLM's DP group (MoE all-to-all); dense models run independent engines
+        records = [r for rank in dp.run(engine_records, args.dp, args, coordinated=args.ep,
+                                        gpus_per_rank=args.tp * args.pp) for r in rank]
     else:
         records = engine_records(0, 1, args)
     num_kv_heads = AutoConfig.from_pretrained(args.model).num_key_value_heads
