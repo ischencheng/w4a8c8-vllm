@@ -27,3 +27,8 @@ python3 scripts/run_eval.py --model $M --label pp2_bf16 --task gsm8k --max-token
 python3 scripts/run_eval.py --model $M --label pp2_int8_1gpuscales --task gsm8k --max-tokens 1024 $(fq scales) --llm "$LLM"
 python3 scripts/compare_runs.py $OUT/eval_pp2_bf16_gsm8k.jsonl $OUT/eval_pp2_int8_1gpuscales_gsm8k.jsonl \
   > $OUT/compare_pp2_bf16_pp2_int8_1gpuscales.json
+
+# One GPU, batch composition only (max_num_seqs 256 -> 32): how far apart the scales of the same prompts get
+# without any change of layout, next to the TP / PP / DP text calibrations of ext_mla_tp_calib.sh.
+python3 scripts/mla_capture.py --calib text --max-num-seqs 32
+python3 scripts/compare_scales.py $D/scales_text.safetensors $D/scales_text_seqs32.safetensors text_seqs32

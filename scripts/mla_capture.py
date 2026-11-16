@@ -55,7 +55,8 @@ def engine_records(dp_rank, dp_size, args):
         os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"  # no IPC for the sampled rows
     llm = LLM(args.model, enforce_eager=True, max_model_len=4096, gpu_memory_utilization=0.85, seed=0,
               trust_remote_code=True, attention_config={"backend": "TRITON_MLA"},
-              tensor_parallel_size=args.tp, pipeline_parallel_size=args.pp, enable_expert_parallel=args.ep)
+              tensor_parallel_size=args.tp, pipeline_parallel_size=args.pp, enable_expert_parallel=args.ep,
+              **({"max_num_seqs": args.max_num_seqs} if args.max_num_seqs else {}))
     llm.chat(msgs, SamplingParams(temperature=0, max_tokens=max_tokens))
     # The replica index comes from here, as in calibrate.py.
     return [{**r, "dp_rank": dp_rank, "dp_size": dp_size} for r in llm.collective_rpc(mla.collect)]
@@ -70,6 +71,8 @@ def main():
     ap.add_argument("--pp", type=int, default=1)
     ap.add_argument("--dp", type=int, default=1, help="offline data parallel engines (kvq/dp.py)")
     ap.add_argument("--ep", action="store_true", help="expert parallelism (DeepSeek-V2-Lite is MoE)")
+    ap.add_argument("--max-num-seqs", type=int, default=None,
+                    help="change only the batch composition (one GPU), to size its numerical effect")
     args = ap.parse_args()
     if args.tp * args.pp * args.dp > 1:
         os.environ["KVQ_DUMP_LAYERS"] = ""  # workers start after this: no per-rank decode dumps over IPC
@@ -82,7 +85,7 @@ def main():
     stats, samples, report = scales.merge_mla_ranks(records)
 
     par = "".join(f"_{k}{v}" for k, v in (("tp", args.tp), ("pp", args.pp), ("dp", args.dp)) if v > 1)
-    par += "_ep" if args.ep else ""
+    par += ("_ep" if args.ep else "") + (f"_seqs{args.max_num_seqs}" if args.max_num_seqs else "")
     sfx = "" if args.calib == "math" and not par else f"_{args.calib}{par}"
     out_dir = f"{os.environ['OUT']}/scales"
     os.makedirs(ROOT, exist_ok=True)
