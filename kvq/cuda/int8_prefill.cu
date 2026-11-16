@@ -32,6 +32,7 @@
 namespace {
 
 constexpr int BN = 64;  // keys per tile
+constexpr float RESCALE_T = 8.f;  // log2 headroom before the running max (and O) is rescaled
 
 template <int D, int NW, int MT>
 struct PGeom {
@@ -293,8 +294,8 @@ __global__ void __launch_bounds__(NW * 32)
     const int8_t* v8 = sV8 + st * STAGE;
     const int8_t* k8 = sK8 + st * STAGE;
 #pragma unroll
-    for (int c = threadIdx.x; c < BN * SEGS; c += NT) {
-      const int r = c / SEGS, col = (c % SEGS) * 16;
+    for (int k = 0; k < BN * SEGS / NT; ++k) {
+      const int c = threadIdx.x + k * NT, r = c / SEGS, col = (c % SEGS) * 16;
       uint4 w = *reinterpret_cast<const uint4*>(v8 + r * K8ROW + col);
       uint4 o0, o1;
       i8x4_to_h2x2(w.x, o0.x, o0.y);
@@ -410,7 +411,12 @@ __global__ void __launch_bounds__(NW * 32)
         mx0 = fmaxf(mx0, __shfl_xor_sync(0xffffffff, mx0, 2));
         mx1 = fmaxf(mx1, __shfl_xor_sync(0xffffffff, mx1, 1));
         mx1 = fmaxf(mx1, __shfl_xor_sync(0xffffffff, mx1, 2));
-        const float mn0 = fmaxf(m0[mt], mx0 * rs0[mt]), mn1 = fmaxf(m1[mt], mx1 * rs1[mt]);  // rs > 0
+        // Lazy rescaling: the running max m only moves when the new one exceeds it by more than RESCALE_T
+        // (log2 units); until then P = 2^(s - m) <= 2^RESCALE_T, still exact enough in fp16 and fp32 l,
+        // and O needs no rescale. (rs > 0, so the max of the raw scores gives the max of the scaled ones.)
+        const float mx0s = mx0 * rs0[mt], mx1s = mx1 * rs1[mt];
+        const float mn0 = mx0s > m0[mt] + RESCALE_T ? mx0s : m0[mt];
+        const float mn1 = mx1s > m1[mt] + RESCALE_T ? mx1s : m1[mt];
         const float al0 = fexp2(m0[mt] - mn0), al1 = fexp2(m1[mt] - mn1);
         float ps0 = 0.f, ps1 = 0.f;
 #pragma unroll
