@@ -1,0 +1,20 @@
+{
+ "label": "r1_int8_pair",
+ "env": [
+  "KVQ_SCALES=/cache/scales/r1-distill-qwen-7b/math_per_channel_rope_pair.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel"
+ ],
+ "nll": {
+  "aime24": 0.24687899242907604,
+  "aime25": 0.23271752861980508
+ },
+ "tokens": {
+  "aime24": 406149,
+  "aime25": 424987
+ },
+ "ppl": {
+  "aime24": 1.280024210785831,
+  "aime25": 1.2620249430464816
+ }
+}
