@@ -121,7 +121,11 @@ def main():
     cfgs = [int(x) for x in args.cfgs.split(",")]
     min_chs = [int(x) for x in args.min_ch.split(",")]
     pts = [(b, c, 1) for b in (1, 32, 128) for c in (1024, 4096, 32768)]
-    if args.quick:
+    if os.environ.get("SMALL_BATCH"):
+        pts = [(b, c, 1) for b in (1, 2, 4, 8, 16) for c in (1024, 4096, 32768)]
+    if os.environ.get("SMALL_BATCH"):
+        pass
+    elif args.quick:
         pts = [(b, 32768, 1) for b in (1, 32, 128)] + [(32, 1024, 1)]
     else:
         pts += [(b, c, ql) for ql in (4, 8) for b in (1, 32) for c in (4096, 32768)]
