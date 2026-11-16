@@ -32,6 +32,10 @@ INTERLEAVED = {
 }
 
 
+# RotaryEmbedding classes without an is_neox_style attribute whose constructor rejects any other style.
+NEOX_ONLY = {"Phi3LongRoPEScaledRotaryEmbedding": "phi3_long_rope_scaled_rope.py: raises unless is_neox_style"}
+
+
 def _get(cfg, name, default=None):
     v = cfg.get(name, default) if isinstance(cfg, dict) else getattr(cfg, name, default)
     return default if v is None else v
@@ -74,7 +78,14 @@ def runtime_layout(worker=None):
     if model is None:
         return None
     for m in model.modules():
-        if all(hasattr(m, a) for a in ("head_size", "rotary_dim", "is_neox_style")):
-            return {"style": "neox" if m.is_neox_style else "gptj", "rotary_dim": int(m.rotary_dim),
-                    "head_dim": int(m.head_size), "class": type(m).__name__}
+        if not (hasattr(m, "head_size") and hasattr(m, "rotary_dim")):
+            continue
+        if hasattr(m, "is_neox_style"):
+            style = "neox" if m.is_neox_style else "gptj"
+        elif type(m).__name__ in NEOX_ONLY:
+            style = "neox"
+        else:
+            style = None
+        return {"style": style, "rotary_dim": int(m.rotary_dim), "head_dim": int(m.head_size),
+                "class": type(m).__name__}
     return None
