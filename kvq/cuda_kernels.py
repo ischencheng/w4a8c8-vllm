@@ -21,6 +21,13 @@ import torch
 SHORT_Q = int(os.environ.get("KVQ_SHORT_Q", 8))
 
 _EXT = None
+_EXT90 = None
+# Hopper: TMA + warp-specialized kernel (kvq/cuda/int8_sm90.cu) for the short queries. KVQ_SM90=0 keeps the
+# sm_80 kernel; KVQ_SM90_CFG picks the variant (0: 4 consumer warps x 8 stages, 1: 8 x 16, 2: wgmma QK);
+# KVQ_SM90_MINCH is the fewest 32-token chunks per split-KV segment.
+SM90 = os.environ.get("KVQ_SM90", "1") == "1"
+SM90_CFG = int(os.environ.get("KVQ_SM90_CFG", 0))
+SM90_MIN_CH = int(os.environ.get("KVQ_SM90_MINCH", 8))
 
 
 def ext():
@@ -39,6 +46,21 @@ def ext():
     return _EXT
 
 
+def ext_sm90():
+    global _EXT90
+    if _EXT90 is None:
+        from torch.utils.cpp_extension import load
+
+        os.environ["TORCH_CUDA_ARCH_LIST"] = "9.0a"  # wgmma needs the arch-specific target
+        src = os.path.join(os.path.dirname(__file__), "cuda", "int8_sm90.cu")
+        _EXT90 = load(name="kvq_int8_sm90", sources=[src], extra_cuda_cflags=["-O3", "-lineinfo"], verbose=False)
+    return _EXT90
+
+
+def use_sm90(device):
+    return SM90 and torch.cuda.get_device_capability(device) == (9, 0)
+
+
 def quant_reshape_and_cache(key, value, key_cache, value_cache, slot_mapping, static):
     ext().quant_cache(key, value, key_cache, value_cache, slot_mapping, static["k_scale"], static["v_scale"],
                       static["k_mu"])
@@ -53,6 +75,11 @@ def decode_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_tab
     """INT8 attention for the requests with at most SHORT_Q query tokens (others are skipped).
     max_query_len bounds the short queries' length (it sets the number of m tiles)."""
     so, sm, ss = segm if segm is not None else (None, None, None)
+    if use_sm90(q.device):
+        ext_sm90().int8_decode_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table,
+                                         static["k_scale"], static["v_scale"], softmax_scale, so, sm, ss,
+                                         max_query_len, SHORT_Q, SM90_CFG, SM90_MIN_CH)
+        return out
     ext().int8_decode_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, static["k_scale"],
                                 static["v_scale"], softmax_scale, so, sm, ss, max_query_len, SHORT_Q)
     return out
