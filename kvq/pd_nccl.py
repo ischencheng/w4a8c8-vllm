@@ -153,8 +153,11 @@ class NcclPdConnector(KVConnectorBase_V1):
         while True:
             try:
                 meta = self._group.recv_obj(src=0)
-            except Exception:  # store timeout while the producer is idle
-                continue
+            except Exception as e:
+                if "timeout" in str(e).lower() or "timed out" in str(e).lower():
+                    continue  # the producer is idle
+                logger.info("NcclPdConnector: producer's store is gone (%s), receiver stops", type(e).__name__)
+                return
             if meta is None:
                 return
             start, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
@@ -215,6 +218,7 @@ class NcclPdConnector(KVConnectorBase_V1):
     def shutdown(self):
         if self._producer and hasattr(self, "_q"):
             self._q.join()  # every queued buffer has been sent
+            self._group.send_obj(None, dst=1)  # lets the receiver thread exit
 
     # ---------------- scheduler side ----------------
     def _key(self, request) -> str:
