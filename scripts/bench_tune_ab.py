@@ -1,8 +1,9 @@
 """Interleaved A/B of INT8 attention kernel versions for decode (q_len 1) and verification (q_len 5),
 Qwen2.5-7B shapes (28 q heads, 4 kv heads, D 128, block 16), batch {1, 32, 128} x ctx {1k, 4k, 32k}.
 
-  KVQ_AB="base=scripts/_prev_kernel/base.cu,v2=scripts/_prev_kernel/v2.cu"   versions to compare
-                                       (each built as its own extension; "cur" = kvq/cuda/int8_kv.cu)
+  KVQ_AB="base=scripts/_prev_kernel/base.cu,noswz=kvq/cuda/int8_kv.cu:-DKVQ_SWIZZLE=0"   versions to
+                                       compare, each built as its own extension (path[:-Dflag...]);
+                                       "cur" = kvq/cuda/int8_kv.cu as cuda_kernels builds it
   KVQ_AB_ROUNDS=5                       rounds; inside a round every version runs once, order rotated
   KVQ_AB_SHAPES="1x1024,128x32768"      subset of batch x ctx (default: all 9)
   KVQ_AB_QLENS="1,5"
@@ -28,9 +29,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ck.ext()  # sets TORCH_CUDA_ARCH_LIST for this GPU
 versions = {"cur": ck.ext()}
 for item in filter(None, os.environ.get("KVQ_AB", "").split(",")):
-    name, path = item.split("=")
+    name, spec = item.split("=", 1)
+    path, *defs = spec.split(":")   # "kvq/cuda/int8_kv.cu:-DKVQ_SWIZZLE=0" builds a variant of a source
     versions[name] = load(name=f"kvq_ab_{name}", sources=[os.path.join(ROOT, path)],
-                          extra_cuda_cflags=["-O3", "-lineinfo"], verbose=False)
+                          extra_cuda_cflags=["-O3", "-lineinfo", *defs], verbose=False)
 order = [n for n in versions if n != "cur"] + ["cur"]
 ROUNDS = int(os.environ.get("KVQ_AB_ROUNDS", 5))
 shapes = [(b, c) for b in (1, 32, 128) for c in (1024, 4096, 32768)]

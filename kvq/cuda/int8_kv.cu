@@ -32,6 +32,48 @@ namespace {
 constexpr int CHUNK = 32;     // tokens a warp processes per iteration (= k of the PV mma)
 constexpr int NWARPS = 4;
 
+// Build switches (the defaults are the measured configuration; -D overrides are for A/B runs).
+#ifndef KVQ_SWIZZLE
+#define KVQ_SWIZZLE 1          // XOR-swizzled K/V rows in smem (no padding) where DP is 64 / 128 / 256
+#endif
+#ifndef KVQ_BT_FIX
+#define KVQ_BT_FIX 1           // block-table loads of the next round do not wait for each other
+#endif
+#ifndef KVQ_SPLIT_WAVES
+#define KVQ_SPLIT_WAVES 2      // split-KV: aim at this many waves of CTAs (0: always all segments)
+#endif
+#ifndef KVQ_SPLIT_MIN_CHUNKS
+#define KVQ_SPLIT_MIN_CHUNKS 8 // split-KV: at least this many 32-token chunks per segment (0: no limit)
+#endif
+#ifndef KVQ_RING3
+#define KVQ_RING3 0            // 3 K/V chunk slots per warp instead of 2 stages x (K, V): 3 CTAs per SM
+#endif
+#ifndef KVQ_MIN_BLOCKS
+#define KVQ_MIN_BLOCKS (KVQ_RING3 ? 3 : 1)  // __launch_bounds__ min CTAs per SM (register cap)
+#endif
+constexpr int RING_SLOTS = KVQ_RING3 ? 3 : 4;  // K/V chunk buffers per warp
+
+// Split-KV segments of one request: at most S (the launch's), and none shorter than KVQ_SPLIT_MIN_CHUNKS
+// chunks. The attention kernel and the reduce compute it the same way from the request's length; with one
+// segment the attention kernel writes the output itself.
+__device__ __forceinline__ int segments_for(int S, int L) {
+  if (KVQ_SPLIT_MIN_CHUNKS > 0 && S > 1) {
+    const int nchunks = (L + CHUNK - 1) / CHUNK;
+    S = min(S, max(1, (nchunks + KVQ_SPLIT_MIN_CHUNKS - 1) / KVQ_SPLIT_MIN_CHUNKS));
+  }
+  return S;
+}
+
+// Swizzle of the 16-byte granules of K/V row r in smem (rows of DP bytes, no padding). The reads it must
+// keep conflict free: the QK B fragments of n-tile j (8 lanes read rows slot_of_token(8j + g), g = 0..7,
+// i.e. base + {0, 1, 4, 5, 8, 9, 12, 13}, at the same granule) and the PV 4x4 byte transposes (rows
+// 16h + 4t + i, t = 0..3, granules 2q / 2q + 1). Bits 0, 2, 3 of the row give 8 distinct values on both.
+template <int DP>
+__device__ __forceinline__ int swz(int r) {
+  if constexpr (DP == 64) return (r >> 2) & 3;  // 4 granules a row: the K reads stay conflict free
+  else return (r & 1) | (((r >> 2) & 1) << 1) | (((r >> 3) & 1) << 2);
+}
+
 __device__ __forceinline__ void mma_s8(int (&c)[4], const uint32_t (&a)[4], uint32_t b0, uint32_t b1) {
   asm volatile(
       "mma.sync.aligned.m16n8k32.row.col.s32.s8.s8.s32 {%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, "
@@ -142,8 +184,9 @@ template <int D>
 struct Geom {
   static_assert(D % 16 == 0 && D >= 32 && D <= 256, "head_dim: a multiple of 16 in [32, 256]");
   static constexpr int DP = (D + 31) / 32 * 32;     // channels the mma steps cover (zero padding past D)
-  static constexpr int KROW = DP + 16;              // smem K/V row stride in bytes: 144 for D 128 -> the
-  static constexpr int QROW = DP + 16;              // B-fragment loads are conflict free
+  static constexpr bool SWZ = KVQ_SWIZZLE && (DP == 64 || DP == 128 || DP == 256);
+  static constexpr int KROW = SWZ ? DP : DP + 16;   // smem K/V row stride in bytes (padded when not swizzled)
+  static constexpr int QROW = DP + 16;              // q rows: the A-fragment loads are conflict free
   static constexpr int STAGE_BYTES = CHUNK * KROW;  // one K or V chunk in smem
   static constexpr int ACC_ROW = DP + 1;            // combine buffer row stride in floats
   static constexpr int KSTEPS = DP / 32;            // QK mma k-steps (32 channels each)
@@ -152,8 +195,13 @@ struct Geom {
   static constexpr int OCPT = D / 8;                // output channels per thread in the epilogue
   static constexpr int LPR = D / 16;                // 16-byte cp.async pieces per token row
   static constexpr int RPS = 32 % LPR == 0 ? 32 / LPR : 0;  // token rows per cp.async step (LPR | 32)
-  static constexpr size_t SMEM = 16 * QROW + (16 + 2 * NWARPS * 16) * 4 + NWARPS * 4 * STAGE_BYTES;
-  static_assert(NWARPS * 4 * STAGE_BYTES >= NWARPS * 16 * ACC_ROW * 4, "s_acc must fit in the K/V ring");
+  static constexpr size_t SMEM = 16 * QROW + (16 + 2 * NWARPS * 16) * 4 + NWARPS * RING_SLOTS * STAGE_BYTES;
+  static_assert(NWARPS * RING_SLOTS * STAGE_BYTES >= NWARPS * 16 * ACC_ROW * 4, "s_acc must fit in the K/V ring");
+  // Byte offset of byte b of row r inside a K or V stage.
+  static __device__ __forceinline__ int off(int r, int b) {
+    if constexpr (SWZ) return r * DP + ((((b >> 4) ^ swz<DP>(r)) << 4) | (b & 15));
+    else return r * KROW + b;
+  }
 };
 
 template <int ACC_ROW>
@@ -183,7 +231,7 @@ __device__ __forceinline__ uint32_t pack4(int a, int b, int c, int d) {
 }
 
 template <int D, bool PC_K, bool PC_V>
-__global__ void __launch_bounds__(NWARPS * 32)
+__global__ void __launch_bounds__(NWARPS * 32, KVQ_MIN_BLOCKS)
     int8_decode_attn_kernel(const __nv_bfloat16* __restrict__ q, const int8_t* __restrict__ kc,
                             const int8_t* __restrict__ vc, __nv_bfloat16* __restrict__ out,
                             float* __restrict__ segm_out, float* __restrict__ segm_max,
@@ -202,7 +250,7 @@ __global__ void __launch_bounds__(NWARPS * 32)
   float* s_qscale = reinterpret_cast<float*>(smem_raw + 16 * QROW);  // 16
   float* s_m = s_qscale + 16;                                        // NWARPS x 16
   float* s_l = s_m + NWARPS * 16;                                    // NWARPS x 16
-  char* ring = smem_raw + 16 * QROW + (16 + 2 * NWARPS * 16) * 4;    // per warp: 2 stages x (K, V)
+  char* ring = smem_raw + 16 * QROW + (16 + 2 * NWARPS * 16) * 4;    // per warp: RING_SLOTS chunk buffers
   float* s_acc = reinterpret_cast<float*>(ring);                     // NWARPS x 16 x ACC_ROW, after the loop
 
   const int seq = blockIdx.x, kvh = blockIdx.y, split = blockIdx.z % num_splits, mt = blockIdx.z / num_splits;
@@ -212,10 +260,12 @@ __global__ void __launch_bounds__(NWARPS * 32)
   if (qlen == 0 || qlen > qmax || mt * 16 >= qlen * G) return;
   const int L = seq_lens[seq];
   const int nchunks = (L + CHUNK - 1) / CHUNK;
-  const int per_split = (nchunks + num_splits - 1) / num_splits;
+  const int S = segments_for(num_splits, L);  // this request's segments (<= num_splits)
+  if (split >= S) return;
+  const int per_split = (nchunks + S - 1) / S;
   const int c_begin = split * per_split, c_end = min(nchunks, c_begin + per_split);
   const int* bt = block_table + static_cast<int64_t>(seq) * bt_stride;
-  int8_t* wring = reinterpret_cast<int8_t*>(ring) + warp * 4 * STAGE_BYTES;
+  int8_t* wring = reinterpret_cast<int8_t*>(ring) + warp * RING_SLOTS * STAGE_BYTES;
 
   // A 32-token chunk spans at most two pages (block_size is a power of two >= 16): look the page ids
   // up once per chunk, one round ahead, instead of a divide/modulo per token.
@@ -223,47 +273,59 @@ __global__ void __launch_bounds__(NWARPS * 32)
     if (cc < c_end) {
       const int n0 = cc * CHUNK;
       pa0 = bt[n0 >> lbs];
+#if KVQ_BT_FIX
+      // Not "n0 + 16 < L ? bt[..] : pa0": that select waits for pa0's load right away (ncu: the top stall).
+      pa1 = bt[min(n0 + 16, L - 1) >> lbs];
+#else
       pa1 = (n0 + 16 < L) ? bt[(n0 + 16) >> lbs] : pa0;
+#endif
     }
   };
-  // cp.async copies of chunk c into stage st (LPR lanes per token row, RPS rows per step, coalesced).
-  auto issue = [&](int c, int st, int pa0, int pa1) {
-    int8_t* sk = wring + (2 * st) * STAGE_BYTES;
-    int8_t* sv = sk + STAGE_BYTES;
+  // cp.async copies of one matrix (K or V) of chunk c into the buffer dst (coalesced 16-byte pieces).
+  auto copy = [&](const int8_t* __restrict__ src, int64_t sb, int64_t sn, int64_t sh, int c, int8_t* dst, int pa0,
+                  int pa1) {
     if constexpr (RPS > 0) {  // LPR divides 32: each lane keeps one column, rows step by RPS
       const int col = (lane % LPR) * 16;
-      const int8_t* kb0 = kc + static_cast<int64_t>(pa0) * k_sb + kvh * k_sh + col;
-      const int8_t* kb1 = kc + static_cast<int64_t>(pa1) * k_sb + kvh * k_sh + col;
-      const int8_t* vb0 = vc + static_cast<int64_t>(pa0) * v_sb + kvh * v_sh + col;
-      const int8_t* vb1 = vc + static_cast<int64_t>(pa1) * v_sb + kvh * v_sh + col;
+      const int8_t* b0 = src + static_cast<int64_t>(pa0) * sb + kvh * sh + col;
+      const int8_t* b1 = src + static_cast<int64_t>(pa1) * sb + kvh * sh + col;
 #pragma unroll
       for (int i = 0; i < CHUNK / RPS; ++i) {
         const int tau = lane / LPR + RPS * i;
         const int n = c * CHUNK + tau;
-        const int off = n & (block_size - 1);
-        const bool ok = n < L;
-        const bool second = tau >= 16;
-        cp_async16(sk + tau * KROW + col, (second ? kb1 : kb0) + off * k_sn, ok);
-        cp_async16(sv + tau * KROW + col, (second ? vb1 : vb0) + off * v_sn, ok);
+        cp_async16(dst + Gm::off(tau, col), (tau >= 16 ? b1 : b0) + (n & (block_size - 1)) * sn, n < L);
       }
     } else {  // D 80 / 96: piece p = lane + 32 i of the chunk's CHUNK x LPR pieces (row p / LPR)
 #pragma unroll
       for (int i = 0; i < LPR; ++i) {
         const int p = lane + 32 * i, tau = p / LPR, col = (p % LPR) * 16;
         const int n = c * CHUNK + tau;
-        const int off = n & (block_size - 1);
-        const bool ok = n < L;
         const int64_t pg = tau >= 16 ? pa1 : pa0;
-        cp_async16(sk + tau * KROW + col, kc + pg * k_sb + kvh * k_sh + off * k_sn + col, ok);
-        cp_async16(sv + tau * KROW + col, vc + pg * v_sb + kvh * v_sh + off * v_sn + col, ok);
+        cp_async16(dst + Gm::off(tau, col), src + pg * sb + kvh * sh + (n & (block_size - 1)) * sn + col, n < L);
       }
     }
+  };
+  auto slot = [&](int i) { return wring + i * STAGE_BYTES; };
+  // Both matrices of chunk c into stage st (2-stage ring: slots 2 st, 2 st + 1), one commit group.
+  auto issue = [&](int c, int st, int pa0, int pa1) {
+    copy(kc, k_sb, k_sn, k_sh, c, slot(2 * st), pa0, pa1);
+    copy(vc, v_sb, v_sn, v_sh, c, slot(2 * st + 1), pa0, pa1);
     cp_async_commit();
   };
   int c = c_begin + warp;
   int pc0 = 0, pc1 = 0, pn0 = 0, pn1 = 0;
   load_pages(c, pc0, pc1);
-  if (c < c_end) issue(c, 0, pc0, pc1);  // the first chunk is already in flight during the q prologue
+  // The first chunk is already in flight during the q prologue.
+#if KVQ_RING3
+  int sK = 0, sV = 1, sF = 2;  // slots of K(c), V(c) and the free one
+  if (c < c_end) {
+    copy(kc, k_sb, k_sn, k_sh, c, slot(sK), pc0, pc1);
+    cp_async_commit();
+    copy(vc, v_sb, v_sn, v_sh, c, slot(sV), pc0, pc1);
+    cp_async_commit();
+  }
+#else
+  if (c < c_end) issue(c, 0, pc0, pc1);
+#endif
   load_pages(c + NWARPS, pn0, pn1);
 
   // ---- prologue: fold s_k into q, quantize per row (8 threads per row, CPT channels each) ----
@@ -327,7 +389,18 @@ __global__ void __launch_bounds__(NWARPS * 32)
   for (int j = 0; j < NTILES; ++j) acc[j][0] = acc[j][1] = acc[j][2] = acc[j][3] = 0.f;
 
   for (int st = 0; c < c_end; c += NWARPS, st ^= 1) {
-    if (c + NWARPS < c_end) {
+    const bool more = c + NWARPS < c_end;
+#if KVQ_RING3
+    // Commit groups: K(c), V(c), then K(c+NW) now and V(c+NW) after QK (empty groups at the end keep the
+    // count): wait_group 2 leaves the two newest in flight.
+    if (more) copy(kc, k_sb, k_sn, k_sh, c + NWARPS, slot(sF), pn0, pn1);
+    cp_async_commit();
+    cp_async_wait<2>();  // K(c)
+    __syncwarp();
+    const int8_t* sk = slot(sK);
+    const int8_t* sv = slot(sV);
+#else
+    if (more) {
       issue(c + NWARPS, st ^ 1, pn0, pn1);
       load_pages(c + 2 * NWARPS, pn0, pn1);
       cp_async_wait<1>();
@@ -335,19 +408,19 @@ __global__ void __launch_bounds__(NWARPS * 32)
       cp_async_wait<0>();
     }
     __syncwarp();
-    const int8_t* sk = wring + (2 * st) * STAGE_BYTES;
-    const int8_t* sv = sk + STAGE_BYTES;
+    const int8_t* sk = slot(2 * st);
+    const int8_t* sv = slot(2 * st + 1);
+#endif
 
     // QK: 4 n-tiles of 8 (permuted) tokens x KSTEPS k-steps of 32 channels.
     int sacc[4][4];
 #pragma unroll
     for (int j = 0; j < 4; ++j) {
       sacc[j][0] = sacc[j][1] = sacc[j][2] = sacc[j][3] = 0;
-      const int8_t* kr = &sk[krow[j] * KROW + 4 * t];
 #pragma unroll
       for (int s = 0; s < KSTEPS; ++s)
-        mma_s8(sacc[j], a[s], *reinterpret_cast<const uint32_t*>(kr + 32 * s),
-               *reinterpret_cast<const uint32_t*>(kr + 32 * s + 16));
+        mma_s8(sacc[j], a[s], *reinterpret_cast<const uint32_t*>(sk + Gm::off(krow[j], 32 * s + 4 * t)),
+               *reinterpret_cast<const uint32_t*>(sk + Gm::off(krow[j], 32 * s + 16 + 4 * t)));
     }
     // Accumulator (j, e) is the score of token (j >= 2 ? 16 : 0) + 4t + 2(j & 1) + e.
     float s0[8], s1[8], mx0 = -INFINITY, mx1 = -INFINITY;
@@ -398,6 +471,16 @@ __global__ void __launch_bounds__(NWARPS * 32)
     // A fragment slots 4t..4t+3 / 16+4t..16+4t+3 hold tokens 4t.. / 16+4t.. (natural order).
     const uint32_t pa[4] = {pack4(q0[0], q0[1], q0[2], q0[3]), pack4(q1[0], q1[1], q1[2], q1[3]),
                             pack4(q0[4], q0[5], q0[6], q0[7]), pack4(q1[4], q1[5], q1[6], q1[7])};
+#if KVQ_RING3
+    __syncwarp();  // every lane is done with K(c): its slot takes V(c+NW)
+    if (more) {
+      copy(vc, v_sb, v_sn, v_sh, c + NWARPS, slot(sK), pn0, pn1);
+      load_pages(c + 2 * NWARPS, pn0, pn1);
+    }
+    cp_async_commit();
+    cp_async_wait<2>();  // V(c)
+    __syncwarp();
+#endif
     // PV: for each group of 4 n-tiles, read V[4 tokens][4 channels] twice (tokens 4t.. and 16+4t..)
     // as 32-bit words and transpose the 4x4 bytes into the B fragments of those 4 tiles.
 #pragma unroll
@@ -405,11 +488,11 @@ __global__ void __launch_bounds__(NWARPS * 32)
       uint32_t b0[4], b1[4];
 #pragma unroll
       for (int half = 0; half < 2; ++half) {
-        const int8_t* vp = &sv[(16 * half + 4 * t) * KROW + 32 * qg + 4 * g];
-        const uint32_t w0 = *reinterpret_cast<const uint32_t*>(vp);
-        const uint32_t w1 = *reinterpret_cast<const uint32_t*>(vp + KROW);
-        const uint32_t w2 = *reinterpret_cast<const uint32_t*>(vp + 2 * KROW);
-        const uint32_t w3 = *reinterpret_cast<const uint32_t*>(vp + 3 * KROW);
+        const int r0 = 16 * half + 4 * t, vb = 32 * qg + 4 * g;
+        const uint32_t w0 = *reinterpret_cast<const uint32_t*>(sv + Gm::off(r0, vb));
+        const uint32_t w1 = *reinterpret_cast<const uint32_t*>(sv + Gm::off(r0 + 1, vb));
+        const uint32_t w2 = *reinterpret_cast<const uint32_t*>(sv + Gm::off(r0 + 2, vb));
+        const uint32_t w3 = *reinterpret_cast<const uint32_t*>(sv + Gm::off(r0 + 3, vb));
         const uint32_t lo01 = __byte_perm(w0, w1, 0x5140), hi01 = __byte_perm(w0, w1, 0x7362);
         const uint32_t lo23 = __byte_perm(w2, w3, 0x5140), hi23 = __byte_perm(w2, w3, 0x7362);
         uint32_t* b = half ? b1 : b0;
@@ -432,6 +515,12 @@ __global__ void __launch_bounds__(NWARPS * 32)
     m0 = mn0;
     m1 = mn1;
     __syncwarp();  // this stage is refilled by the next iteration's issue
+#if KVQ_RING3
+    const int nf = sV;  // V(c)'s slot is free now; K(c+NW) went to sF, V(c+NW) to sK
+    sV = sK;
+    sK = sF;
+    sF = nf;
+#endif
   }
 
   // ---- combine the 4 warps: weights exp2(m_w - M) ----
@@ -473,7 +562,7 @@ __global__ void __launch_bounds__(NWARPS * 32)
 #pragma unroll
   for (int w = 0; w < NWARPS; ++w) Lr += s_l[w * 16 + row] * exp2f(s_m[w * 16 + row] - Mr);
   const int head = kvh * G + R % G;
-  if (num_splits == 1) {
+  if (S == 1) {
     const float inv = 1.f / fmaxf(Lr, 1e-30f);
     uint32_t o[OCPT / 2];
 #pragma unroll
@@ -516,13 +605,15 @@ constexpr int MAX_SEGMENTS = 64;
 template <int D>
 __global__ void split_reduce_kernel(__nv_bfloat16* __restrict__ out, const float* __restrict__ segm_out,
                                     const float* __restrict__ segm_max, const float* __restrict__ segm_sum,
-                                    const int* __restrict__ cu_q, int64_t o_st, int64_t o_sh, int64_t seg_st,
-                                    int64_t seg_sh, int S, int qmax) {
+                                    const int* __restrict__ cu_q, const int* __restrict__ seq_lens, int64_t o_st,
+                                    int64_t o_sh, int64_t seg_st, int64_t seg_sh, int S, int qmax) {
   __shared__ float s_w[MAX_SEGMENTS];
   __shared__ float s_inv;
   const int seq = blockIdx.x, h = blockIdx.y, r = blockIdx.z, d = threadIdx.x;
   const int tok = cu_q[seq], qlen = cu_q[seq + 1] - tok;
-  if (qlen > qmax || r >= qlen) return;
+  if (qlen == 0 || qlen > qmax || r >= qlen) return;
+  S = segments_for(S, seq_lens[seq]);
+  if (S == 1) return;  // the attention kernel wrote this request's output
   const int64_t base = (tok + r) * seg_st + h * seg_sh;
   if (d < 32) {
     float M = -1e30f;
@@ -664,12 +755,21 @@ void int8_decode_attention(torch::Tensor q, torch::Tensor kc, torch::Tensor vc, 
   while ((1 << lbs) < bs) ++lbs;
   if (num_seqs == 0) return;
   const bool split = segm_max.has_value();
-  const int S = split ? segm_max->size(2) : 1;
+  int S = split ? segm_max->size(2) : 1;
   TORCH_CHECK(S <= MAX_SEGMENTS, "at most ", MAX_SEGMENTS, " split-KV segments");
   const float sm_log2 = static_cast<float>(softmax_scale * 1.4426950408889634);
   auto stream = c10::cuda::getCurrentCUDAStream();
   // m tiles for the longest short query: max_query_len is fixed for a captured graph (uniform batch).
   const int mtiles = (G * static_cast<int>(std::min(max_query_len, qmax)) + 15) / 16;
+  if (split && KVQ_SPLIT_WAVES > 0) {
+    // Segments only as far as they fill the GPU: about KVQ_SPLIT_WAVES waves of CTAs (2 resident per SM).
+    // Depends on the batch size only, so a captured graph keeps it; the kernels then drop segments of
+    // short requests (segments_for).
+    static int sms = 0;
+    if (sms == 0) C10_CUDA_CHECK(cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, q.get_device()));
+    const int ctas = num_seqs * Hkv * mtiles, target = KVQ_SPLIT_WAVES * 2 * sms;
+    S = std::max(1, std::min(S, (target + ctas - 1) / ctas));
+  }
   dim3 grid(num_seqs, Hkv, S * mtiles);
   const int64_t seg_st = split ? segm_max->stride(0) : 0, seg_sh = split ? segm_max->stride(1) : 0;
   float* so = split ? segm_out->data_ptr<float>() : nullptr;
@@ -693,10 +793,10 @@ void int8_decode_attention(torch::Tensor q, torch::Tensor kc, torch::Tensor vc, 
     else if (pk) launch(int8_decode_attn_kernel<D, true, false>, smem);
     else if (pv) launch(int8_decode_attn_kernel<D, false, true>, smem);
     else launch(int8_decode_attn_kernel<D, false, false>, smem);
-    if (split) {
+    if (split && S > 1) {
       split_reduce_kernel<D><<<dim3(num_seqs, Hq, std::min(max_query_len, qmax)), D, 0, stream>>>(
-          reinterpret_cast<__nv_bfloat16*>(out.data_ptr()), so, sx, ss, cu_q.data_ptr<int>(), out.stride(0),
-          out.stride(1), seg_st, seg_sh, S, static_cast<int>(qmax));
+          reinterpret_cast<__nv_bfloat16*>(out.data_ptr()), so, sx, ss, cu_q.data_ptr<int>(), seq_lens.data_ptr<int>(),
+          out.stride(0), out.stride(1), seg_st, seg_sh, S, static_cast<int>(qmax));
     }
   });
   C10_CUDA_KERNEL_LAUNCH_CHECK();
