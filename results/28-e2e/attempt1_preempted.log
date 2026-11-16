@@ -1,0 +1,20 @@
+330 passed in 157.07s (0:02:37)
++ python3 scripts/bench_e2e.py --label fa2_bf16 --points '4096:64,128;16384:16,32' --out-len 16
+{"ctx": 4096, "batch": 64, "prefill_s": 17.495277414999975, "total_s": 18.59900101300002, "tpot_ms": 73.58157320000298, "tpot_req_ms": 429.6283646552084, "kv_limited": false}
+{"ctx": 4096, "batch": 128, "prefill_s": 35.699852652000004, "total_s": 37.96056096500001, "tpot_ms": 150.71388753333395, "tpot_req_ms": 515.8817870385418, "kv_limited": false}
+{"ctx": 16384, "batch": 16, "prefill_s": 22.085606438000013, "total_s": 23.156247401999963, "tpot_ms": 71.37606426666328, "tpot_req_ms": 517.5087452791659, "kv_limited": false}
+{"ctx": 16384, "batch": 32, "prefill_s": 44.46454851799996, "total_s": 46.52447358400002, "tpot_ms": 137.32833773333746, "tpot_req_ms": 625.8712244645835, "kv_limited": false}
++ python3 scripts/bench_e2e.py --label ours_fa2path --points '4096:64,128;16384:16,32' --out-len 16 --env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel_smooth --env KVQ_LONG=fa2 --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
+{"ctx": 4096, "batch": 64, "prefill_s": 17.85440836700002, "total_s": 18.345021636999945, "tpot_ms": 32.70755133332841, "tpot_req_ms": 419.3750438020826, "kv_limited": false}
+{"ctx": 4096, "batch": 128, "prefill_s": 36.130598435000024, "total_s": 36.687281996000024, "tpot_ms": 37.11223739999999, "tpot_req_ms": 496.2394578020832, "kv_limited": false}
+{"ctx": 16384, "batch": 16, "prefill_s": 22.220895073000065, "total_s": 22.862439145000053, "tpot_ms": 42.76960479999919, "tpot_req_ms": 507.30350125000047, "kv_limited": false}
+{"ctx": 16384, "batch": 32, "prefill_s": 44.555020413999955, "total_s": 45.47866603500006, "tpot_ms": 61.576374733340344, "tpot_req_ms": 609.7425652666667, "kv_limited": false}
++ python3 scripts/bench_e2e.py --label ours_prefill --points '4096:64,128;16384:16,32' --out-len 16 --env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel_smooth --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
+{"ctx": 4096, "batch": 64, "prefill_s": 17.836848288000056, "total_s": 18.300369477999993, "tpot_ms": 30.90141266666251, "tpot_req_ms": 419.559705546875, "kv_limited": false}
+{"ctx": 4096, "batch": 128, "prefill_s": 36.149793423999995, "total_s": 36.45762991699996, "tpot_ms": 20.52243286666453, "tpot_req_ms": 493.1477031916669, "kv_limited": false}
+{"ctx": 16384, "batch": 16, "prefill_s": 21.679983113999924, "total_s": 22.15030041800003, "tpot_ms": 31.354486933340315, "tpot_req_ms": 491.6435094708338, "kv_limited": false}
+{"ctx": 16384, "batch": 32, "prefill_s": 43.37990694399991, "total_s": 44.09018361299991, "tpot_ms": 47.35177793333302, "tpot_req_ms": 590.8415443812492, "kv_limited": false}
++ python3 scripts/bench_e2e.py --label fa2_bf16 --throughput 512 --llm '{"max_num_seqs":512}'
+{"requests": 512, "ctx": 6144, "out": 1024, "wall_s": 533.08789262, "output_tok_per_s": 983.4926046120637, "max_concurrent_by_kv": 143}
++ python3 scripts/bench_e2e.py --label ours_fa2path --throughput 512 --env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel_smooth --env KVQ_LONG=fa2 --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"max_num_seqs":512}'
+Container terminated due to preemption. Your Function will be restarted with the same input. For more details, see https://modal.com/docs/guide/preemption

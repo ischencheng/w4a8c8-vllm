@@ -1,0 +1,119 @@
++ export KVQ_PTXAS_V=1
++ KVQ_PTXAS_V=1
++ STEPS='compile tests bench ncu'
++ for s in $STEPS
++ case $s in
++ python -c 'from kvq import cuda_kernels as ck; ck.prefill_ext()'
++ grep -E 'Compiling entry|registers|spill' /tmp/out/compile.log
++ sed 's/ptxas info    : //'
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi8ELi2ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 205 registers, used 1 barriers, 1024 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi8ELi2ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 183 registers, used 1 barriers, 1024 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi8ELi1ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 123 registers, used 1 barriers, 512 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi8ELi1ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 105 registers, used 1 barriers, 512 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi4ELi2ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 209 registers, used 1 barriers, 512 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi4ELi2ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    8 bytes stack frame, 4 bytes spill stores, 4 bytes spill loads
+Used 168 registers, used 1 barriers, 8 bytes cumulative stack size, 512 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi4ELi1ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 127 registers, used 1 barriers, 256 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi4ELi1ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 121 registers, used 1 barriers, 256 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi8ELi2ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    96 bytes stack frame, 224 bytes spill stores, 216 bytes spill loads
+Used 255 registers, used 1 barriers, 96 bytes cumulative stack size, 1024 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi8ELi2ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    8 bytes stack frame, 8 bytes spill stores, 48 bytes spill loads
+Used 255 registers, used 1 barriers, 8 bytes cumulative stack size, 1024 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi8ELi1ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 169 registers, used 1 barriers, 512 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi8ELi1ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 165 registers, used 1 barriers, 512 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi4ELi2ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    112 bytes stack frame, 240 bytes spill stores, 232 bytes spill loads
+Used 255 registers, used 1 barriers, 112 bytes cumulative stack size, 512 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi4ELi2ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    24 bytes stack frame, 20 bytes spill stores, 60 bytes spill loads
+Used 255 registers, used 1 barriers, 24 bytes cumulative stack size, 512 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi4ELi1ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 167 registers, used 1 barriers, 256 bytes smem, 540 bytes cmem[0]
+Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi4ELi1ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 170 registers, used 1 barriers, 256 bytes smem, 540 bytes cmem[0]
++ for s in $STEPS
++ case $s in
++ python -m pytest -q --tb=line tests/test_prefill_kernel.py
++ tail -15
+........................................................................ [ 30%]
+........................................................................ [ 61%]
+........................................................................ [ 91%]
+....................                                                     [100%]
+236 passed in 8.41s
++ for s in $STEPS
++ case $s in
++ python scripts/bench_prefill.py --methods alt0-i8_nw4_mt2,alt1-i8_nw4_mt2,i8_nw4_mt2,alt0-i8_nw8_mt2,alt1-i8_nw8_mt2,i8_nw8_mt2,f16_nw8_mt2,fa2_bf16 --label a100_v5
+ninja: no work to do.
+{"q_len": 1024, "L": 1024, "B": 1, "tflop": 0.0075235328, "alt0-i8_nw4_mt2": {"ms": 0.10444799810647964, "tflops": 72.03137385486437, "rel_l2_vs_fa2_bf16": 0.0123240752145648}, "alt1-i8_nw4_mt2": {"ms": 0.12083200365304947, "tflops": 62.26440489725444, "rel_l2_vs_fa2_bf16": 0.0123240752145648}, "i8_nw4_mt2": {"ms": 0.11878400295972824, "tflops": 63.33792945629833, "rel_l2_vs_fa2_bf16": 0.012325102463364601}, "alt0-i8_nw8_mt2": {"ms": 0.10495999827980995, "tflops": 71.68000117476396, "rel_l2_vs_fa2_bf16": 0.0123240752145648}, "alt1-i8_nw8_mt2": {"ms": 0.10547199845314026, "tflops": 71.33203988111215, "rel_l2_vs_fa2_bf16": 0.0123240752145648}, "i8_nw8_mt2": {"ms": 0.10239999741315842, "tflops": 73.47200185605888, "rel_l2_vs_fa2_bf16": 0.012325102463364601}, "f16_nw8_mt2": {"ms": 0.11980800330638885, "tflops": 62.796579463559105, "rel_l2_vs_fa2_bf16": 0.010834483429789543}, "fa2_bf16": {"ms": 0.10342399775981903, "tflops": 72.74455603110468, "rel_l2_vs_fa2_bf16": 0.0}}
+{"q_len": 2048, "L": 2048, "B": 1, "tflop": 0.030079451136, "alt0-i8_nw4_mt2": {"ms": 0.2242559939622879, "tflops": 134.12997621396164, "rel_l2_vs_fa2_bf16": 0.012688797898590565}, "alt1-i8_nw4_mt2": {"ms": 0.3399679958820343, "tflops": 88.47730227652748, "rel_l2_vs_fa2_bf16": 0.012688797898590565}, "i8_nw4_mt2": {"ms": 0.32972800731658936, "tflops": 91.22504145399795, "rel_l2_vs_fa2_bf16": 0.012690013274550438}, "alt0-i8_nw8_mt2": {"ms": 0.23654399812221527, "tflops": 127.16218282764815, "rel_l2_vs_fa2_bf16": 0.012688797898590565}, "alt1-i8_nw8_mt2": {"ms": 0.23654399812221527, "tflops": 127.16218282764815, "rel_l2_vs_fa2_bf16": 0.012688797898590565}, "i8_nw8_mt2": {"ms": 0.2314240038394928, "tflops": 129.97550226839047, "rel_l2_vs_fa2_bf16": 0.012690013274550438}, "f16_nw8_mt2": {"ms": 0.2672640085220337, "tflops": 112.54583549180062, "rel_l2_vs_fa2_bf16": 0.01124484371393919}, "fa2_bf16": {"ms": 0.24934399873018265, "tflops": 120.63434969032176, "rel_l2_vs_fa2_bf16": 0.0}}
+{"q_len": 4096, "L": 4096, "B": 1, "tflop": 0.120288444416, "alt0-i8_nw4_mt2": {"ms": 0.7132160067558289, "tflops": 168.65640041247846, "rel_l2_vs_fa2_bf16": 0.01317413616925478}, "alt1-i8_nw4_mt2": {"ms": 1.1008000373840332, "tflops": 109.27365582386449, "rel_l2_vs_fa2_bf16": 0.01317413616925478}, "i8_nw4_mt2": {"ms": 1.0721280574798584, "tflops": 112.19596724177681, "rel_l2_vs_fa2_bf16": 0.013174000196158886}, "alt0-i8_nw8_mt2": {"ms": 0.7434239983558655, "tflops": 161.80328410439586, "rel_l2_vs_fa2_bf16": 0.01317413616925478}, "alt1-i8_nw8_mt2": {"ms": 0.7393280267715454, "tflops": 162.69969493956367, "rel_l2_vs_fa2_bf16": 0.01317413616925478}, "i8_nw8_mt2": {"ms": 0.7275519967079163, "tflops": 165.3331239008215, "rel_l2_vs_fa2_bf16": 0.013174000196158886}, "f16_nw8_mt2": {"ms": 0.899071991443634, "tflops": 133.79178259446567, "rel_l2_vs_fa2_bf16": 0.011802318505942822}, "fa2_bf16": {"ms": 0.7751680016517639, "tflops": 155.1772572651139, "rel_l2_vs_fa2_bf16": 0.0}}
+{"q_len": 8192, "L": 8192, "B": 1, "tflop": 0.481095057408, "alt0-i8_nw4_mt2": {"ms": 2.6178559064865112, "tflops": 183.77446070119632, "rel_l2_vs_fa2_bf16": 0.014062676578760147}, "alt1-i8_nw4_mt2": {"ms": 4.092927932739258, "tflops": 117.54300718557226, "rel_l2_vs_fa2_bf16": 0.014062676578760147}, "i8_nw4_mt2": {"ms": 3.8543360233306885, "tflops": 124.81917884063107, "rel_l2_vs_fa2_bf16": 0.014063217677175999}, "alt0-i8_nw8_mt2": {"ms": 2.6398720741271973, "tflops": 182.24180714024226, "rel_l2_vs_fa2_bf16": 0.014062676578760147}, "alt1-i8_nw8_mt2": {"ms": 2.6398720741271973, "tflops": 182.24180714024226, "rel_l2_vs_fa2_bf16": 0.014062676578760147}, "i8_nw8_mt2": {"ms": 2.6275839805603027, "tflops": 183.09407462037117, "rel_l2_vs_fa2_bf16": 0.014063217677175999}, "f16_nw8_mt2": {"ms": 3.407871961593628, "tflops": 141.17169389868297, "rel_l2_vs_fa2_bf16": 0.012657140381634235}, "fa2_bf16": {"ms": 2.9567999839782715, "tflops": 162.70801542710487, "rel_l2_vs_fa2_bf16": 0.0}}
+{"q_len": 16384, "L": 16384, "B": 1, "tflop": 1.92426278912, "alt0-i8_nw4_mt2": {"ms": 10.054143905639648, "tflops": 191.39001860124836, "rel_l2_vs_fa2_bf16": 0.014515899121761322}, "alt1-i8_nw4_mt2": {"ms": 14.850048065185547, "tflops": 129.57956638748138, "rel_l2_vs_fa2_bf16": 0.014515899121761322}, "i8_nw4_mt2": {"ms": 14.665727615356445, "tflops": 131.20813638357154, "rel_l2_vs_fa2_bf16": 0.014516450464725494}, "alt0-i8_nw8_mt2": {"ms": 10.074111938476562, "tflops": 191.01066186991295, "rel_l2_vs_fa2_bf16": 0.014515899121761322}, "alt1-i8_nw8_mt2": {"ms": 10.002431869506836, "tflops": 192.37949472930273, "rel_l2_vs_fa2_bf16": 0.014515899121761322}, "i8_nw8_mt2": {"ms": 10.090496063232422, "tflops": 190.7005143316587, "rel_l2_vs_fa2_bf16": 0.014516450464725494}, "f16_nw8_mt2": {"ms": 13.513216018676758, "tflops": 142.39858124523846, "rel_l2_vs_fa2_bf16": 0.013168882578611374}, "fa2_bf16": {"ms": 11.718144416809082, "tflops": 164.21224390781043, "rel_l2_vs_fa2_bf16": 0.0}}
+{"q_len": 32768, "L": 32768, "B": 1, "tflop": 7.696816275456, "alt0-i8_nw4_mt2": {"ms": 38.9857292175293, "tflops": 197.42650528633055, "rel_l2_vs_fa2_bf16": 0.015085289254784584}, "alt1-i8_nw4_mt2": {"ms": 57.04191970825195, "tflops": 134.93263050791998, "rel_l2_vs_fa2_bf16": 0.015085289254784584}, "i8_nw4_mt2": {"ms": 57.222145080566406, "tflops": 134.50765022211596, "rel_l2_vs_fa2_bf16": 0.015085491351783276}, "alt0-i8_nw8_mt2": {"ms": 38.96422576904297, "tflops": 197.5354603753249, "rel_l2_vs_fa2_bf16": 0.015085289254784584}, "alt1-i8_nw8_mt2": {"ms": 38.73689651489258, "tflops": 198.69470628595462, "rel_l2_vs_fa2_bf16": 0.015085289254784584}, "i8_nw8_mt2": {"ms": 39.44243240356445, "tflops": 195.14050747946345, "rel_l2_vs_fa2_bf16": 0.015085491351783276}, "f16_nw8_mt2": {"ms": 52.89779281616211, "tflops": 145.50354307229915, "rel_l2_vs_fa2_bf16": 0.013771452009677887}, "fa2_bf16": {"ms": 45.64582443237305, "tflops": 168.6203803123171, "rel_l2_vs_fa2_bf16": 0.0}}
+{"q_len": 8192, "L": 16384, "B": 1, "tflop": 1.443167731712, "alt0-i8_nw4_mt2": {"ms": 7.780864000320435, "tflops": 185.47653983575177, "rel_l2_vs_fa2_bf16": 0.015270550735294819}, "alt1-i8_nw4_mt2": {"ms": 11.099647998809814, "tflops": 130.01923411145535, "rel_l2_vs_fa2_bf16": 0.015270550735294819}, "i8_nw4_mt2": {"ms": 10.997247695922852, "tflops": 131.22990148226302, "rel_l2_vs_fa2_bf16": 0.015270567499101162}, "alt0-i8_nw8_mt2": {"ms": 7.747583866119385, "tflops": 186.2732635942223, "rel_l2_vs_fa2_bf16": 0.015270550735294819}, "alt1-i8_nw8_mt2": {"ms": 7.752191781997681, "tflops": 186.16254245197564, "rel_l2_vs_fa2_bf16": 0.015270550735294819}, "i8_nw8_mt2": {"ms": 7.802880048751831, "tflops": 184.95321249271964, "rel_l2_vs_fa2_bf16": 0.015270567499101162}, "f16_nw8_mt2": {"ms": 10.391551971435547, "tflops": 138.87894086263543, "rel_l2_vs_fa2_bf16": 0.013715323060750961}, "fa2_bf16": {"ms": 8.976895809173584, "tflops": 160.76467438078225, "rel_l2_vs_fa2_bf16": 0.0}}
+{"q_len": 2048, "L": 2048, "B": 8, "tflop": 0.240635609088, "alt0-i8_nw4_mt2": {"ms": 1.751039981842041, "tflops": 137.42439440752153, "rel_l2_vs_fa2_bf16": 0.014202103950083256}, "alt1-i8_nw4_mt2": {"ms": 2.593791961669922, "tflops": 92.77367369628026, "rel_l2_vs_fa2_bf16": 0.014202103950083256}, "i8_nw4_mt2": {"ms": 2.4832000732421875, "tflops": 96.90544538918863, "rel_l2_vs_fa2_bf16": 0.014202323742210865}, "alt0-i8_nw8_mt2": {"ms": 1.6629760265350342, "tflops": 144.70179079453524, "rel_l2_vs_fa2_bf16": 0.014202103950083256}, "alt1-i8_nw8_mt2": {"ms": 1.65939199924469, "tflops": 145.01432404008867, "rel_l2_vs_fa2_bf16": 0.014202103950083256}, "i8_nw8_mt2": {"ms": 1.6343040466308594, "tflops": 147.2404168514871, "rel_l2_vs_fa2_bf16": 0.014202323742210865}, "f16_nw8_mt2": {"ms": 1.958911955356598, "tflops": 122.84146228725986, "rel_l2_vs_fa2_bf16": 0.012927626259624958}, "fa2_bf16": {"ms": 1.6368640065193176, "tflops": 147.01014142261923, "rel_l2_vs_fa2_bf16": 0.0}}
++ for s in $STEPS
++ case $s in
++ bash scripts/ncu_prefill.sh 8192
++ grep -E 'int8_prefill_kernel|flash_fwd|Duration|Compute \(SM\) Throughput|Registers Per|Achieved Occupancy|Theoretical Occupancy|Issue Slots Busy|Executed Ipc A' /tmp/out/prefill_details.txt
++ head -60
+  void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, 0, 0, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t>>, 1, 0, 0, 0, 1, 0, 0, 0>(flash::Flash_fwd_params) (128, 1, 28)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 8.0
+    Duration                         ms         2.68
+    Compute (SM) Throughput           %        59.98
+    Executed Ipc Active   inst/cycle         1.23
+    Issue Slots Busy               %        29.22
+    Registers Per Thread             register/thread             254
+    Theoretical Occupancy                     %        12.50
+    Achieved Occupancy                        %        12.32
+  void <unnamed>::int8_prefill_kernel<128, 8, 2, 1>(const __nv_bfloat16 *, const signed char *, const signed char *, __nv_bfloat16 *, const int *, const int *, const int *, const int *, const float *, const float *, float, long, long, long, long, long, long, long, long, long, long, int, int, int, int, int) (4, 224, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.0
+    Duration                         ms         2.61
+    Compute (SM) Throughput           %        44.99
+    Executed Ipc Active   inst/cycle         1.26
+    Issue Slots Busy               %        31.12
+    Registers Per Thread             register/thread             255
+    Theoretical Occupancy                     %        12.50
+    Achieved Occupancy                        %        12.45
+  void <unnamed>::int8_prefill_kernel<128, 8, 2, 0>(const __nv_bfloat16 *, const signed char *, const signed char *, __nv_bfloat16 *, const int *, const int *, const int *, const int *, const float *, const float *, float, long, long, long, long, long, long, long, long, long, long, int, int, int, int, int) (4, 224, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.0
+    Duration                         ms         3.33
+    Compute (SM) Throughput           %        46.71
+    Executed Ipc Active   inst/cycle         1.03
+    Issue Slots Busy               %        25.47
+    Registers Per Thread             register/thread             255
+    Theoretical Occupancy                     %        12.50
+    Achieved Occupancy                        %        12.45
+++ ls /opt/nvidia/nsight-compute/2025.3.1/ncu /usr/local/cuda/bin/ncu
+++ head -1
++ NCU=/opt/nvidia/nsight-compute/2025.3.1/ncu
++ /opt/nvidia/nsight-compute/2025.3.1/ncu --import /tmp/out/prefill.ncu-rep --page raw --csv --print-metric-instances details --metrics sass__inst_executed_per_opcode
++ python3 scripts/ncu_opmix.py /tmp/out/opcodes.csv
+== void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64,   total 465M, per mma 3.90
+  HMMA 119.3M, LDSM 63.4M, MUFU 31.7M, FMUL 31.7M, FMNMX 31.7M, FFMA 30.8M, FADD 29.8M, IADD3 22.3M, IMAD 18.3M, F2FP 15.4M, LDGSTS 15.0M, ISETP 6.0M, LEA 5.3M, USHF 4.9M, BRA 3.8M, UIADD3 3.7M, LDS 3.2M, FSEL 2.8M, ULDC 2.4M, LOP3 2.3M, MOV 2.2M, PLOP3 2.0M, SHFL 1.9M, SHF 1.3M
+== void <unnamed>::int8_prefill_kernel<128, 8, 2, 1>(const __nv_bfloat16   total 489M, per mma 5.53
+  FADD 66.4M, HMMA 58.9M, IADD3 41.0M, FFMA 38.1M, FMNMX 34.3M, MUFU 34.2M, IMMA 29.5M, IMAD 23.2M, LDSM 22.1M, F2FP 15.2M, BRA 10.8M, SHF 10.5M, LOP3 9.6M, PRMT 9.0M, ISETP 8.1M, SHFL 7.6M, HADD2 7.4M, FMUL 7.4M, FSETP 7.4M, LEA 6.7M, MOV 6.3M, FSEL 3.9M, LDG 3.8M, BSYNC 2.9M
+== void <unnamed>::int8_prefill_kernel<128, 8, 2, 0>(const __nv_bfloat16   total 514M, per mma 4.36
+  HMMA 117.9M, FADD 37.0M, FMNMX 34.3M, MUFU 33.4M, FFMA 33.3M, LDSM 29.6M, IMAD 22.3M, PRMT 15.8M, F2FP 15.7M, HADD2 14.8M, LDL 14.8M, LOP3 13.4M, IADD3 11.9M, SHF 11.3M, BRA 9.9M, UIADD3 9.8M, STL 9.4M, FMUL 8.3M, LEA 8.1M, ISETP 8.1M, SHFL 7.6M, FSETP 7.4M, MOV 4.8M, FSEL 3.9M
+
+[modal_app] exit=0 wall=234s

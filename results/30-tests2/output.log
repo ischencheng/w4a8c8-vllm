@@ -1,0 +1,70 @@
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/cpp_extension.py", line 2893, in _run_ninja_build
+    subprocess.run(
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ninja', '-v']' returned non-zero exit status 2.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/root/repo/scripts/_prev_kernel/dbg_qq.py", line 7, in <module>
+    qi, qs = ck.quant_q(q, ks, D)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/root/repo/kvq/cuda_kernels.py", line 48, in quant_q
+    return tuple(ext().quant_q(q, k_scale, group or q.shape[-1]))
+                 ^^^^^
+  File "/root/repo/kvq/cuda_kernels.py", line 38, in ext
+    _EXT = load(name=name, sources=[src], extra_cuda_cflags=["-O3", "-lineinfo"], verbose=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/cpp_extension.py", line 1927, in load
+    return _jit_compile(
+           ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/cpp_extension.py", line 2382, in _jit_compile
+    _write_ninja_file_and_build_library(
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/cpp_extension.py", line 2543, in _write_ninja_file_and_build_library
+    _run_ninja_build(
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/cpp_extension.py", line 2910, in _run_ninja_build
+    raise RuntimeError(message) from e
+RuntimeError: Error building extension 'kvq_int8_kv': [1/2] /usr/local/cuda/bin/nvcc -MD -MF int8_kv.cuda.o.d -DTORCH_EXTENSION_NAME=kvq_int8_kv -DTORCH_API_INCLUDE_EXTENSION_H -isystem /usr/local/lib/python3.12/dist-packages/torch/include -isystem /usr/local/lib/python3.12/dist-packages/torch/include/torch/csrc/api/include -isystem /usr/local/cuda/include -isystem /usr/include/python3.12 -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr -gencode=arch=compute_80,code=sm_80 --compiler-options '-fPIC' -O3 -lineinfo -std=c++20 -c /root/repo/kvq/cuda/int8_kv.cu -o int8_kv.cuda.o 
+FAILED: [code=2] int8_kv.cuda.o 
+/usr/local/cuda/bin/nvcc -MD -MF int8_kv.cuda.o.d -DTORCH_EXTENSION_NAME=kvq_int8_kv -DTORCH_API_INCLUDE_EXTENSION_H -isystem /usr/local/lib/python3.12/dist-packages/torch/include -isystem /usr/local/lib/python3.12/dist-packages/torch/include/torch/csrc/api/include -isystem /usr/local/cuda/include -isystem /usr/include/python3.12 -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr -gencode=arch=compute_80,code=sm_80 --compiler-options '-fPIC' -O3 -lineinfo -std=c++20 -c /root/repo/kvq/cuda/int8_kv.cu -o int8_kv.cuda.o 
+/root/repo/kvq/cuda/int8_kv.cu(462): error: "b" has already been declared in the current scope
+          uint32_t* b = half ? b1 : b0;
+                    ^
+
+1 error detected in the compilation of "/root/repo/kvq/cuda/int8_kv.cu".
+ninja: build stopped: subcommand failed.
+
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-mixed-shape2]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-mixed-shape3]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-mixed-shape4]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-mixed-shape5]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-prefill-shape0]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-prefill-shape1]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-prefill-shape2]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-prefill-shape3]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-prefill-shape4]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-prefill-shape5]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-serving-shape0]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-serving-shape1]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-serving-shape2]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-serving-shape3]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-serving-shape4]
+FAILED tests/test_cuda_kernels.py::test_mixed_batch_matches_ref[False-serving-shape5]
+FAILED tests/test_cuda_kernels.py::test_long_path_uses_gpu_lengths - ImportEr...
+FAILED tests/test_cuda_kernels.py::test_cuda_decode_on_real_dumps[qwen2.5-7b:0]
+FAILED tests/test_cuda_kernels.py::test_cuda_decode_on_real_dumps[qwen2.5-7b:14]
+FAILED tests/test_cuda_kernels.py::test_cuda_decode_on_real_dumps[qwen2.5-7b:27]
+FAILED tests/test_cuda_kernels.py::test_cuda_decode_on_real_dumps[qwen2.5-1.5b:0]
+FAILED tests/test_cuda_kernels.py::test_cuda_decode_on_real_dumps[qwen2.5-1.5b:14]
+FAILED tests/test_cuda_kernels.py::test_cuda_decode_on_real_dumps[qwen2.5-1.5b:27]
+FAILED tests/test_cudagraph.py::test_replay_matches_eager_with_new_inputs[1]
+FAILED tests/test_cudagraph.py::test_replay_matches_eager_with_new_inputs[4]
+FAILED tests/test_cudagraph.py::test_replay_matches_eager_with_new_inputs[5]
+FAILED tests/test_cudagraph.py::test_scales_must_be_updated_in_place - Import...
+FAILED tests/test_cudagraph.py::test_scales_copy_in_place_reaches_graph - Imp...
+FAILED tests/test_cudagraph.py::test_quant_cache_capture_skips_padded_slots
+141 failed, 1 passed in 37.43s
+
+[modal_app] exit=0 wall=65s

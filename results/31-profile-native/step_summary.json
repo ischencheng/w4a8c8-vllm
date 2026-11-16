@@ -1,0 +1,339 @@
+{
+ "fa2_bf16": [
+  {
+   "trace": "rank0.1794812386537281873.pt.trace.json.gz",
+   "steps": 12,
+   "step_names": [
+    [
+     "execute_context_#(#)_generation_#(#)",
+     12
+    ]
+   ],
+   "step_period_ms": 31.209902876420458,
+   "gpu_window_ms_per_step": 33.3514921875,
+   "gpu_busy_ms_per_step": 32.94596061197917,
+   "kernel_sum_ms_per_step": 32.99596241666667,
+   "kernels_per_step": 417.0,
+   "by_category_ms_per_step": {
+    "attention": 19.92622466666665,
+    "gemm": 11.83634058333334,
+    "other": 0.5821996666666677,
+    "norm_act": 0.5107296666666661,
+    "sampling": 0.1404678333333333
+   },
+   "top_kernels_ms_per_step": [
+    [
+     "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, false, false,",
+     19.81957225
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+     6.882830249999994
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+     2.9902287499999995
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_128x64_ldg8_relu_f2f_stages_64x4_tn",
+     0.9842000833333323
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x4_tn",
+     0.8173620833333319
+    ],
+    [
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native:",
+     0.279323
+    ],
+    [
+     "triton_poi_fused_mul_silu_slice_1",
+     0.2485769999999994
+    ],
+    [
+     "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_",
+     0.16171941666666706
+    ],
+    [
+     "triton_red_fused_fused_add_rms_norm_2",
+     0.13110675
+    ],
+    [
+     "triton_red_fused_fused_add_rms_norm_0",
+     0.12579391666666678
+    ],
+    [
+     "triton_poi_fused_3",
+     0.10801033333333337
+    ],
+    [
+     "_gumbel_sample_kernel",
+     0.10696149999999999
+    ]
+   ],
+   "launch_api_per_step": {
+    "cudaStreamIsCapturing": 13.0,
+    "cudaLaunchKernel": 10.0,
+    "cudaEventQuery": 9.583333333333334,
+    "cuLaunchKernelEx": 8.0,
+    "cudaEventRecordWithFlags": 7.0,
+    "cudaMemcpyAsync": 5.0,
+    "cudaPointerGetAttributes": 2.0,
+    "cudaGraphLaunch": 1.0
+   }
+  }
+ ],
+ "ours_int8": [
+  {
+   "trace": "rank0.1794813624843789448.pt.trace.json.gz",
+   "steps": 12,
+   "step_names": [
+    [
+     "execute_context_#(#)_generation_#(#)",
+     12
+    ]
+   ],
+   "step_period_ms": 22.044347611860793,
+   "gpu_window_ms_per_step": 23.188866658528646,
+   "gpu_busy_ms_per_step": 22.94138020833333,
+   "kernel_sum_ms_per_step": 22.980250499999997,
+   "kernels_per_step": 333.0,
+   "by_category_ms_per_step": {
+    "gemm": 11.814572249999985,
+    "attention": 10.240958583333336,
+    "norm_act": 0.5120854166666663,
+    "other": 0.19376883333333333,
+    "kv_write": 0.12725291666666683,
+    "sampling": 0.09161250000000003
+   },
+   "top_kernels_ms_per_step": [
+    [
+     "void (anonymous namespace)::int8_decode_attn_kernel<128, true, true>(__nv_bfloat16 const*,",
+     10.240958583333336
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+     6.874975583333334
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+     2.9937336666666683
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_128x64_ldg8_relu_f2f_stages_64x4_tn",
+     0.9836577500000007
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x4_tn",
+     0.8009923333333336
+    ],
+    [
+     "triton_poi_fused_mul_silu_slice_1",
+     0.2507289166666667
+    ],
+    [
+     "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_",
+     0.16121291666666648
+    ],
+    [
+     "triton_red_fused_fused_add_rms_norm_2",
+     0.13065008333333342
+    ],
+    [
+     "void (anonymous namespace)::quant_cache_kernel<128, true, true>(__nv_bfloat16 const*, __nv",
+     0.12725291666666683
+    ],
+    [
+     "triton_red_fused_fused_add_rms_norm_0",
+     0.1255945000000002
+    ],
+    [
+     "triton_poi_fused_3",
+     0.10728949999999998
+    ],
+    [
+     "_gumbel_sample_kernel",
+     0.06932208333333334
+    ]
+   ],
+   "launch_api_per_step": {
+    "cudaStreamIsCapturing": 13.0,
+    "cudaLaunchKernel": 10.0,
+    "cudaEventQuery": 9.583333333333334,
+    "cuLaunchKernelEx": 8.0,
+    "cudaEventRecordWithFlags": 7.0,
+    "cudaMemcpyAsync": 5.0,
+    "cudaPointerGetAttributes": 2.0,
+    "cudaGraphLaunch": 1.0
+   }
+  }
+ ],
+ "triton_bf16": [
+  {
+   "trace": "rank0.1794812744660675348.pt.trace.json.gz",
+   "steps": 12,
+   "step_names": [
+    [
+     "execute_context_#(#)_generation_#(#)",
+     12
+    ]
+   ],
+   "step_period_ms": 32.09020392400568,
+   "gpu_window_ms_per_step": 34.46027307128906,
+   "gpu_busy_ms_per_step": 34.245531901041666,
+   "kernel_sum_ms_per_step": 34.283820500000004,
+   "kernels_per_step": 333.0,
+   "by_category_ms_per_step": {
+    "attention": 21.83757449999998,
+    "gemm": 11.677726916666675,
+    "norm_act": 0.4944538333333335,
+    "other": 0.18686849999999983,
+    "sampling": 0.08719674999999999
+   },
+   "top_kernels_ms_per_step": [
+    [
+     "kernel_unified_attention",
+     21.76196874999999
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+     6.777866999999999
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+     2.970364499999999
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_128x64_ldg8_relu_f2f_stages_64x4_tn",
+     0.9768355000000002
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x4_tn",
+     0.7952467499999992
+    ],
+    [
+     "triton_poi_fused_mul_silu_slice_1",
+     0.23983466666666667
+    ],
+    [
+     "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_",
+     0.15741316666666685
+    ],
+    [
+     "triton_red_fused_fused_add_rms_norm_2",
+     0.1276005833333334
+    ],
+    [
+     "triton_red_fused_fused_add_rms_norm_0",
+     0.12180741666666665
+    ],
+    [
+     "triton_poi_fused_3",
+     0.10515816666666662
+    ],
+    [
+     "reshape_and_cache_kernel_flash",
+     0.07560574999999994
+    ],
+    [
+     "_gumbel_sample_kernel",
+     0.06505799999999999
+    ]
+   ],
+   "launch_api_per_step": {
+    "cudaStreamIsCapturing": 13.0,
+    "cudaLaunchKernel": 10.0,
+    "cudaEventQuery": 9.583333333333334,
+    "cuLaunchKernelEx": 8.0,
+    "cudaEventRecordWithFlags": 7.0,
+    "cudaMemcpyAsync": 5.0,
+    "cudaPointerGetAttributes": 2.0,
+    "cudaGraphLaunch": 1.0
+   }
+  }
+ ],
+ "vllm_int8_pth": [
+  {
+   "trace": "rank0.1794813240766440795.pt.trace.json.gz",
+   "steps": 12,
+   "step_names": [
+    [
+     "execute_context_#(#)_generation_#(#)",
+     12
+    ]
+   ],
+   "step_period_ms": 53.558906915838065,
+   "gpu_window_ms_per_step": 58.01434069824219,
+   "gpu_busy_ms_per_step": 57.571546427408855,
+   "kernel_sum_ms_per_step": 57.61219341666667,
+   "kernels_per_step": 333.0,
+   "by_category_ms_per_step": {
+    "attention": 45.040516000000004,
+    "gemm": 11.696691833333329,
+    "norm_act": 0.4933065833333329,
+    "other": 0.2951940833333329,
+    "sampling": 0.08648491666666666
+   },
+   "top_kernels_ms_per_step": [
+    [
+     "kernel_unified_attention",
+     45.040516000000004
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+     6.8062409166666695
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+     2.9695647499999995
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_128x64_ldg8_relu_f2f_stages_64x4_tn",
+     0.9726975000000003
+    ],
+    [
+     "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x4_tn",
+     0.7908238333333328
+    ],
+    [
+     "triton_poi_fused_mul_silu_slice_1",
+     0.24061991666666702
+    ],
+    [
+     "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_",
+     0.1573648333333329
+    ],
+    [
+     "triton_red_fused_fused_add_rms_norm_2",
+     0.12746616666666674
+    ],
+    [
+     "triton_red_fused_fused_add_rms_norm_0",
+     0.12035916666666681
+    ],
+    [
+     "triton_poi_fused_3",
+     0.10482333333333334
+    ],
+    [
+     "_reshape_cache_per_token_head",
+     0.10223199999999986
+    ],
+    [
+     "_gumbel_sample_kernel",
+     0.06398899999999999
+    ]
+   ],
+   "launch_api_per_step": {
+    "cudaStreamIsCapturing": 13.0,
+    "cudaLaunchKernel": 10.0,
+    "cudaEventQuery": 9.583333333333334,
+    "cuLaunchKernelEx": 8.0,
+    "cudaEventRecordWithFlags": 7.0,
+    "cudaMemcpyAsync": 5.0,
+    "cudaPointerGetAttributes": 2.0,
+    "cudaGraphLaunch": 1.0
+   }
+  }
+ ]
+}

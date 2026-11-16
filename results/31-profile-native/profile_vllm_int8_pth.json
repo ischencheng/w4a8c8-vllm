@@ -1,0 +1,33 @@
+{
+ "label": "vllm_int8_pth",
+ "ctx": 4096,
+ "batch": 128,
+ "cfg": {
+  "cudagraph_mode": "FULL_AND_PIECEWISE",
+  "capture_sizes": [
+   448,
+   464,
+   480,
+   496,
+   512
+  ],
+  "max_num_batched_tokens": 8192,
+  "attn_backend": "",
+  "num_gpu_blocks": 125388,
+  "block_size": 16
+ },
+ "llm": {
+  "kv_cache_dtype": "int8_per_token_head",
+  "attention_config": {
+   "backend": "TRITON_ATTN"
+  }
+ },
+ "env": [],
+ "tpot_pure_ms": 58.86993521484385,
+ "samples_ms": [
+  58.757980328124404,
+  58.981890101563295
+ ],
+ "profiled_run_s": 67.20131685000001,
+ "prefill_steps_est": 64.0
+}

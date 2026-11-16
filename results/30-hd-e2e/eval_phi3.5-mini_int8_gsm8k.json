@@ -1,0 +1,26 @@
+{
+ "label": "phi3.5-mini_int8",
+ "task": "gsm8k",
+ "model": "microsoft/Phi-3.5-mini-instruct",
+ "n_prompts": 1319,
+ "n_samples": 1319,
+ "accuracy": 0.8749052312357847,
+ "wall_s": 96.05812931060791,
+ "dp": 1,
+ "gen_tokens": 347018,
+ "env": [
+  "KVQ_SCALES=/cache/scales/phi3.5-mini/math_per_channel_max_smooth.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel_smooth"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ }
+}

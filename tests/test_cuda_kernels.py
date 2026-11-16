@@ -23,7 +23,10 @@ def short_rows(cu, limit=ck.SHORT_Q):
     return torch.repeat_interleave(q_lens <= limit, q_lens)
 
 
-@pytest.mark.parametrize("D", [128, 64])
+HEAD_DIMS = [128, 64, 80, 96, 256]
+
+
+@pytest.mark.parametrize("D", HEAD_DIMS)
 @pytest.mark.parametrize("per_channel", [True, False])
 def test_quant_cache_matches_torch(per_channel, D):
     g = torch.Generator(device="cuda").manual_seed(0)
@@ -43,24 +46,30 @@ def test_quant_cache_matches_torch(per_channel, D):
     assert torch.equal(kc, ref_k) and torch.equal(vc, ref_v)
 
 
-@pytest.mark.parametrize("group", [128, 32])
-def test_quant_q_matches_torch(group):
+@pytest.mark.parametrize("D,group", [(D, D) for D in HEAD_DIMS] + [(D, 32) for D in HEAD_DIMS if D % 32 == 0])
+def test_quant_q_matches_torch(D, group):
     g = torch.Generator(device="cuda").manual_seed(1)
-    q = torch.randn(37, 28, 128, generator=g, device="cuda").to(torch.bfloat16)
-    ks = torch.rand(4, 128, generator=g, device="cuda") + 0.01
+    q = torch.randn(37, 28, D, generator=g, device="cuda").to(torch.bfloat16)
+    ks = torch.rand(4, D, generator=g, device="cuda") + 0.01
     qi, qs = ck.quant_q(q, ks, group)
-    qf = (q.float().reshape(37, 4, 7, 128) * ks[None, :, None, :]).reshape(37, 28, 128 // group, group)
+    qf = (q.float().reshape(37, 4, 7, D) * ks[None, :, None, :]).reshape(37, 28, D // group, group)
     s = quant.scale_from_absmax(qf.abs().amax(-1, keepdim=True))
-    assert torch.equal(qi.reshape(37, 28, -1, group), quant.quantize(qf, s))
     assert torch.allclose(qs, s[..., 0])
+    # The kernel divides by 127 (IEEE); the reference scale can be 1 ulp off, which flips the rounding of
+    # values sitting on a .5 tie (D 80: one element of 82880, x/s = 38.500004). Allow only those.
+    ref, got = quant.quantize(qf, s), qi.reshape(37, 28, -1, group)
+    bad = got != ref
+    frac = (qf / s).abs().frac()
+    assert ((got.int() - ref.int()).abs() <= 1).all() and ((frac[bad] - 0.5).abs() < 1e-4).all(), int(bad.sum())
 
 
-@pytest.mark.parametrize("shape", [(28, 4, 128), (12, 2, 128), (32, 8, 128), (16, 1, 128), (14, 2, 64), (16, 4, 64)])
+@pytest.mark.parametrize("shape", [(28, 4, 128), (12, 2, 128), (32, 8, 128), (16, 1, 128), (14, 2, 64), (16, 4, 64),
+                                   (14, 2, 256), (8, 8, 256), (16, 16, 80), (12, 2, 80), (32, 32, 96), (12, 4, 96)])
 @pytest.mark.parametrize("case", ["decode", "short"])
 @pytest.mark.parametrize("variant", ["single", "segments", "per_head"])
 def test_short_queries_match_ref(shape, case, variant):
     """Decode and short multi-token queries (causal inside the request, several m tiles when q_len * G > 16),
-    head_dim 128 and 64 (q heads, kv heads, head_dim)."""
+    head_dim 64 / 80 / 96 / 128 / 256 (q heads, kv heads, head_dim); "segments" adds the split-KV reduce."""
     hq, hkv, d = shape
     q_lens, seq_lens = CASES[case]
     q, k, v, cu, sl, bt = random_paged_case(hq, hkv, q_lens, seq_lens, head_dim=d, scale=3.0)
@@ -85,7 +94,8 @@ def test_short_kernel_leaves_long_requests_alone():
     assert (out[~short] == 7.0).all() and not (out[short] == 7.0).any()
 
 
-def test_plan_long_page_table():
+def test_plan_long_page_table(monkeypatch):
+    monkeypatch.setattr(ck, "LONG_PATH", "fa2")   # the temporary-cache page table exists on that path only
     cu = torch.tensor([0, 1, 13, 14, 314], dtype=torch.int32)        # q_lens 1, 12, 1, 300
     sl = torch.tensor([50, 40, 9, 330], dtype=torch.int32)
     plan = ck.plan_long(cu, sl, 16)
@@ -97,31 +107,39 @@ def test_plan_long_page_table():
     assert ck.plan_long(torch.tensor([0, 1, 9]), torch.tensor([5, 8]), 16) is None   # q_len 8 is short
 
 
-@pytest.mark.parametrize("shape", [(28, 4, 128), (12, 2, 128), (14, 2, 64)])
+@pytest.mark.parametrize("long_path", ["int8", "fa2"])   # head sizes without a prefill kernel take fa2
+@pytest.mark.parametrize("shape", [(28, 4, 128), (12, 2, 128), (14, 2, 64), (8, 8, 256), (16, 16, 80), (12, 4, 96)])
 @pytest.mark.parametrize("case", ["mixed", "prefill", "serving"])
 @pytest.mark.parametrize("per_channel", [True, False])
-def test_mixed_batch_matches_ref(shape, case, per_channel):
-    """Whole batch the way the backend runs it: long requests dequantize + FlashAttention, short ones INT8."""
+def test_mixed_batch_matches_ref(shape, case, per_channel, long_path, monkeypatch):
+    """Whole batch the way the backend runs it: long requests on the prefill kernel (or dequantize +
+    FlashAttention), short ones on the decode kernel. The reference dequantizes for long rows
+    (implementation A); tests/test_prefill_kernel.py checks the prefill kernel against its own numerics."""
+    monkeypatch.setattr(ck, "LONG_PATH", long_path)
     hq, hkv, d = shape
     q_lens, seq_lens = CASES[case]
     q, k, v, cu, sl, bt = random_paged_case(hq, hkv, q_lens, seq_lens, head_dim=d, scale=3.0)
     st = make_static(k, v, per_channel=per_channel)
     kq, vq = to_int8(k, v, st)
     ref = reference(st, per_channel)(q, kq, vq, cu, sl, bt, d ** -0.5)
-    plan = ck.plan_long(cu.cpu(), sl.cpu(), kq.shape[1])
+    plan = ck.plan_long(cu.cpu(), sl.cpu(), kq.shape[1], head_dim=d)
     assert plan is not None and plan.has_short == (case != "prefill")
+    assert plan.path == (long_path if d in ck.PREFILL_HEAD_DIMS else "fa2")
     out = ck.paged_attention(q, kq, vq, torch.empty_like(q), cu, sl, bt, max(q_lens), d ** -0.5, st, plan)
     short = short_rows(cu)
     res = {"all": compare(ref, out)["rel_l2"], "long": compare(ref[~short], out[~short])["rel_l2"]}
     if short.any():
         res["short"] = compare(ref[short], out[short])["rel_l2"]
-    record("cuda_mixed", heads=shape, case=case, per_channel=per_channel, **res)
-    assert res["long"] < 1e-2 and res.get("short", 0) < 5e-3   # long rows: bf16 FlashAttention on bf16 K/V
+    record("cuda_mixed", heads=shape, case=case, per_channel=per_channel, long_path=plan.path, **res)
+    # long rows vs bf16 attention on dequantized K/V; the prefill kernel's int8 q' adds its rounding
+    assert res["long"] < (1e-2 if plan.path == "fa2" else 5e-2) and res.get("short", 0) < 5e-3
 
 
-def test_long_path_uses_gpu_lengths():
+@pytest.mark.parametrize("long_path", ["int8", "fa2"])
+def test_long_path_uses_gpu_lengths(long_path, monkeypatch):
     """vLLM's host-side lengths can be upper bounds (async spec decode counts every draft as accepted):
-    the plan may copy extra pages, but FlashAttention must use the exact GPU lengths."""
+    the plan may copy extra pages or misorder the work, but the kernels must use the exact GPU lengths."""
+    monkeypatch.setattr(ck, "LONG_PATH", long_path)
     q_lens, seq_lens = CASES["mixed"]
     q, k, v, cu, sl, bt = random_paged_case(28, 4, q_lens, seq_lens, scale=3.0)
     st = make_static(k, v)
@@ -130,7 +148,7 @@ def test_long_path_uses_gpu_lengths():
     bt = torch.cat([bt, bt[:, :1].expand(-1, 2)], 1)                # vLLM's tables are wider than the request
     plan = ck.plan_long(cu.cpu(), (sl + 5).cpu(), kq.shape[1])      # optimistic host lengths
     out = ck.paged_attention(q, kq, vq, torch.empty_like(q), cu, sl, bt, max(q_lens), SCALE, st, plan)
-    assert compare(ref, out)["rel_l2"] < 1e-2
+    assert compare(ref, out)["rel_l2"] < (1e-2 if long_path == "fa2" else 5e-2)
 
 
 def test_cuda_decode_on_real_dumps(dump):

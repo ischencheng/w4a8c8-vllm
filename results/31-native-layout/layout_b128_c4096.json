@@ -1,0 +1,201 @@
+{
+ "layer": "model.layers.0.self_attn.attn",
+ "kv_cache": {
+  "shape": [
+   98404,
+   4,
+   16,
+   264
+  ],
+  "stride": [
+   16896,
+   264,
+   1056,
+   1
+  ],
+  "dtype": "torch.int8"
+ },
+ "k_view": {
+  "shape": [
+   98404,
+   16,
+   4,
+   132
+  ],
+  "stride": [
+   16896,
+   1056,
+   264,
+   1
+  ]
+ },
+ "k_scale_view": {
+  "shape": [
+   98404,
+   16,
+   4
+  ],
+  "stride": [
+   4224,
+   264,
+   66
+  ],
+  "byte_offset_mod16": 0
+ },
+ "kv_quant_mode": "2",
+ "strides": {
+  "engine_packed": {
+   "k": [
+    16896,
+    1056,
+    264,
+    1
+   ],
+   "k_scale": [
+    4224,
+    264,
+    66
+   ]
+  },
+  "packed_pad16": {
+   "k": [
+    18432,
+    1152,
+    288,
+    1
+   ],
+   "k_scale": [
+    4608,
+    288,
+    72
+   ]
+  },
+  "separate_contiguous": {
+   "k": [
+    8192,
+    512,
+    128,
+    1
+   ],
+   "k_scale": [
+    64,
+    4,
+    1
+   ]
+  }
+ },
+ "kernel_us": {
+  "engine_packed": 1594.9428635731078,
+  "packed_pad16": 645.36188906572,
+  "separate_contiguous": 607.1708660517165
+ },
+ "max_abs_diff_vs_contiguous": {
+  "engine_packed": 0.0,
+  "packed_pad16": 0.0,
+  "separate_contiguous": 0.0
+ },
+ "effective_GBps": {
+  "engine_packed": 336.60824112361144,
+  "packed_pad16": 831.8912552726337,
+  "separate_contiguous": 884.2171817154866
+ },
+ "batch": 128,
+ "ctx": 4096,
+ "triton_cache": "/root/.cache/vllm/torch_compile_cache/torch_aot_compile/7ed86d2bf8388f58ff0730f3b127620122552847c7921c4f05f7b72f319e7c42/inductor_cache/triton/0",
+ "ptx": [
+  {
+   "file": "ISHPVKKUI2BWAPFRGMXYQ6ZKUYBMAWBRIMLWF5X5ATIJXV2BZD4Q.ptx",
+   "loads": {
+    "v4.b32": 2,
+    "b32": 70,
+    "b8": 64
+   },
+   "mentions_int8": true,
+   "lines": 2664,
+   "num_warps": 4,
+   "num_stages": 3
+  },
+  {
+   "file": "4Q5PZ47GANTHCUJWUZR5XN2IK6IBYCQ4SS33ANNXCLQ7Z3SDT4IQ.ptx",
+   "loads": {
+    "v4.b32": 2,
+    "b32": 70,
+    "b8": 64
+   },
+   "mentions_int8": true,
+   "lines": 2664,
+   "num_warps": 4,
+   "num_stages": 3
+  },
+  {
+   "file": "J6EQH37ZWRPQTOK3VLK7SQBPAPVGNNNDEQXQKZ5PRMIT6QI6LBRA.ptx",
+   "loads": {
+    "v4.b32": 2,
+    "b32": 24,
+    "b8": 32
+   },
+   "mentions_int8": true,
+   "lines": 2253,
+   "num_warps": 4,
+   "num_stages": 3
+  },
+  {
+   "file": "YJXB2IVCNMUEL2LJVP3ZVZGHRI6GREBVOAWYWTFRZYLDMC26O4JQ.ptx",
+   "loads": {
+    "v4.b32": 2,
+    "b32": 24,
+    "b8": 32
+   },
+   "mentions_int8": true,
+   "lines": 2253,
+   "num_warps": 4,
+   "num_stages": 3
+  },
+  {
+   "file": "7P3P2RUMIBXZC46TG7PCMMT73QFTL3KQWFUN4DR2JAPOU4ASKF7A.ptx",
+   "loads": {
+    "v4.b32": 2,
+    "b32": 24,
+    "b8": 32
+   },
+   "mentions_int8": true,
+   "lines": 2253,
+   "num_warps": 4,
+   "num_stages": 3
+  },
+  {
+   "file": "TVBKYEWUSFXR74VU4VHNRUGDCYXDUDJBX3QJMGZZOS767GF4FO7A.ptx",
+   "loads": {
+    "v4.b32": 2,
+    "b32": 70,
+    "b8": 64
+   },
+   "mentions_int8": true,
+   "lines": 2664,
+   "num_warps": 4,
+   "num_stages": 3
+  },
+  {
+   "file": "GQ3GGJ6T5TDO7ILMPLSMUYBPYTFSWK6BBF3QE24AC4MOXQ2HVNQQ.ptx",
+   "loads": {
+    "v4.b32": 2,
+    "b32": 6
+   },
+   "mentions_int8": true,
+   "lines": 1840,
+   "num_warps": 4,
+   "num_stages": 3
+  },
+  {
+   "file": "ZJZJRQHFQDXMALDGGP7GL75R3B7AHLCIPP3DH5BBMTZCRA6RTMXA.ptx",
+   "loads": {
+    "v4.b32": 2,
+    "b32": 6
+   },
+   "mentions_int8": true,
+   "lines": 1830,
+   "num_warps": 4,
+   "num_stages": 3
+  }
+ ]
+}

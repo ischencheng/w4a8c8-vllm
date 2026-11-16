@@ -1,0 +1,31 @@
+++ ls /opt/nvidia/nsight-compute/2025.3.1/ncu /usr/local/cuda/bin/ncu
+++ head -1
++ NCU=/opt/nvidia/nsight-compute/2025.3.1/ncu
++ /opt/nvidia/nsight-compute/2025.3.1/ncu --import scripts/_prev_kernel/prefill.ncu-rep --page raw --csv --print-metric-instances details --metrics sass__inst_executed_per_opcode
++ python3 -
+== void flash::flash_fwd_splitkv_kernel<Flash_fwd_ker
+464776032 (HMMA: 119275520; LDSM: 63365120; MUFU: 31711232; FMUL: 31682560; FMNMX: 31653888; FFMA: 30750720; FADD: 29847552; IADD3: 22284192; IMAD: 18266752; F2FP: 15368192; LDGSTS: 15024128; ISETP: 6021120; LEA: 5274304; USHF: 4857440; BRA: 3799264; UIADD3: 3672928; LDS: 3211264; FSEL: 2780736; ULDC: 2363648; LOP3: 2322208; MOV: 2219840; PLOP3: 1964256; SHFL: 1921024; SHF: 1261568; UISETP: 1247456; UMOV: 1075200; LDG: 1032192; BSYNC: 989184; BSSY: 974848; FSETP: 960512; ULEA: 946848; BAR: 946176; LDGDEPBAR: 931840; I2F: 931840; F2I: 931840; DEPBAR: 931840; STS: 788480; UIMAD: 401408; SEL: 199360; STG: 143360; R2UR: 114688; S2UR: 86016; S2R: 57120; IMNMX: 43008; EXIT: 43008; USEL: 28672; IABS: 28672; UPLOP3: 14336; ULOP3: 14336; R2P: 14336)
+== void <unnamed>::int8_prefill_kernel<128, 4, 2, 1>(
+831703217 (IMAD: 103847949; IADD3: 82340874; FADD: 62720000; HMMA: 58949632; ISETP: 51635210; FMUL: 40769024; SHF: 40502794; FFMA: 38090752; FMNMX: 38019072; MUFU: 34220032; IMMA: 29474816; FSEL: 29474816; LOP3: 29435417; LDS: 24326144; LDSM: 22106112; BRA: 18692126; LEA: 17817088; PRMT: 16416768; F2FP: 15196160; HADD2: 14811136; BSYNC: 10802186; SHFL: 7598080; LDGSTS: 7405568; BSSY: 7099397; LDG: 5688320; STS: 3817472; FSETP: 3684377; MOV: 3008531; IMNMX: 2775040; VOTE: 1842176; S2R: 1409536; WARPSYNC: 1383936; F2I: 1032192; FCHK: 974848; BAR: 940032; CS2R: 480256; CALL: 462853; LDGDEPBAR: 462848; DEPBAR: 462848; STG: 458752; SEL: 301056; IABS: 279552; LDL: 186368; I2F: 114688; ULDC: 43008; PLOP3: 28682; ULOP3: 28672; UISETP: 28672; STL: 28672; EXIT: 21504; USHF: 7168; RET: 5)
+== void <unnamed>::int8_prefill_kernel<128, 4, 2, 0>(
+880702208 (IMAD: 129246720; HMMA: 117899264; ISETP: 51649536; IADD3: 42633216; FMUL: 41684224; SHF: 38160384; FMNMX: 38019072; LOP3: 36912640; MUFU: 33359872; FFMA: 33331200; FADD: 33302528; PRMT: 30539776; HADD2: 29622272; LDSM: 29589504; FSEL: 29474816; LDS: 25948160; LEA: 18250752; BRA: 17774592; F2FP: 15654912; LDL: 10191360; BSYNC: 9884672; SHFL: 7598080; STS: 7577600; LDGSTS: 7405568; STL: 6992896; BSSY: 6181888; MOV: 6126080; LDG: 5688320; UIADD3: 3781120; FSETP: 3684352; S2R: 3375616; VOTE: 1842176; WARPSYNC: 1383936; BAR: 940032; IMNMX: 932864; CS2R: 903168; LDGDEPBAR: 462848; DEPBAR: 462848; CALL: 462848; STG: 458752; SEL: 301056; IABS: 279552; I2F: 114688; F2I: 114688; ULDC: 86016; UISETP: 86016; UIMAD: 71680; R2UR: 57344; USHF: 43008; ULOP3: 43008; PLOP3: 43008; ULEA: 21504; EXIT: 21504; UMOV: 14336; USEL: 7168; S2UR: 7168)
+++ python3 -c 'import torch.utils.cpp_extension as c; print('\'' '\''.join('\''-I'\''+p for p in c.include_paths()))'
++ TORCH_INC='-I/usr/local/lib/python3.12/dist-packages/torch/include -I/usr/local/lib/python3.12/dist-packages/torch/include/torch/csrc/api/include'
+++ python3 -c 'import sysconfig; print(sysconfig.get_paths()['\''include'\''])'
++ PYINC=/usr/include/python3.12
++ nvcc -arch=sm_80 -O3 -std=c++17 --cubin -o /tmp/p.cubin kvq/cuda/int8_prefill.cu -I/usr/local/lib/python3.12/dist-packages/torch/include -I/usr/local/lib/python3.12/dist-packages/torch/include/torch/csrc/api/include -I/usr/include/python3.12 -DTORCH_EXTENSION_NAME=x
++ tail -3
+    static constexpr int KU = BN / 16;
+                         ^
+
++++ find / -name nvdisasm -type f
++++ head -1
+++ dirname /usr/local/lib/python3.12/dist-packages/triton/backends/nvidia/bin/nvdisasm
++ export PATH=/usr/local/cuda/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/lib/python3.12/dist-packages/triton/backends/nvidia/bin
++ PATH=/usr/local/cuda/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/lib/python3.12/dist-packages/triton/backends/nvidia/bin
++ cuobjdump -sass /tmp/p.cubin
++ python3 -
+_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128 4096
+[('FFMA', 680), ('IMAD', 466), ('MOV', 323), ('IMNMX', 260), ('PRMT', 224), ('BRA', 161), ('FMNMX', 160), ('LDG', 153), ('IADD3', 152), ('BSSY', 152), ('BSYNC', 149), ('MUFU', 138), ('F2I', 138), ('FMUL', 136), ('FCHK', 136), ('CALL', 136), ('ISETP', 108), ('CS2R', 67), ('SHF', 62), ('LDS', 54), ('LOP3', 45), ('LEA', 41), ('SEL', 36), ('IABS', 25), ('SHFL', 24), ('LDL', 17), ('STS', 16), ('I2F', 10), ('LDGSTS', 7), ('S2R', 4), ('STL', 4), ('ULDC', 3), ('BAR', 3), ('EXIT', 1), ('USHF', 1), ('LDGDEPBAR', 1), ('DEPBAR', 1), ('WARPSYNC', 1), ('UIADD3', 1)]
+
+[modal_app] exit=0 wall=57s
