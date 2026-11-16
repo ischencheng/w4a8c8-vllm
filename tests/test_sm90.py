@@ -30,7 +30,7 @@ def run_sm80(q, kq, vq, cu, sl, bt, st, d, segm=None, max_query_len=1):
     return out
 
 
-@pytest.mark.parametrize("cfg", [0, 1, 2])
+@pytest.mark.parametrize("cfg", [0, 1, 2, 3, 10, 20])
 @pytest.mark.parametrize("shape", [(28, 4, 128), (12, 2, 128), (32, 8, 128), (16, 1, 128), (14, 2, 64), (16, 4, 64)])
 @pytest.mark.parametrize("case", ["decode", "short"])
 @pytest.mark.parametrize("variant", ["single", "segments", "per_head"])
@@ -52,7 +52,7 @@ def test_sm90_matches_ref(cfg, shape, case, variant):
     assert err["rel_l2"] < 1.5 * err_old["rel_l2"] + 1e-4
 
 
-@pytest.mark.parametrize("cfg", [0, 1, 2])
+@pytest.mark.parametrize("cfg", [0, 1, 2, 3])
 @pytest.mark.parametrize("block_size", [32, 64])
 def test_sm90_larger_pages(cfg, block_size):
     q_lens, seq_lens = CASES["short"]
@@ -65,7 +65,7 @@ def test_sm90_larger_pages(cfg, block_size):
     assert compare(ref, out)["rel_l2"] < 5e-3
 
 
-@pytest.mark.parametrize("cfg", [0, 1, 2])
+@pytest.mark.parametrize("cfg", [0, 2, 3])
 @pytest.mark.parametrize("min_ch", [1, 3, 8, 64])
 @pytest.mark.parametrize("S", [16, 64])
 def test_sm90_split_choice(cfg, min_ch, S):

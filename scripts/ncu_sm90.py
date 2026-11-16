@@ -1,5 +1,6 @@
 """One call per implementation for Nsight Compute (scripts/ext_sm90_ncu.sh): decode at batch x ctx from
-argv (default 128 x 32768), sm_80 kernel, Hopper kernel cfg 0 / 1 / 2, FlashAttention-3 FP8."""
+argv (default 128 x 32768), sm_80 kernel, Hopper kernel cfgs from $CFGS, FlashAttention-3 FP8."""
+import os
 import sys
 
 import torch
@@ -23,7 +24,7 @@ kf8, vf8 = k.to(torch.float8_e4m3fn), v.to(torch.float8_e4m3fn)
 ones = torch.ones(batch, HKV, device="cuda")
 fns = [lambda: ck.ext().int8_decode_attention(q, kq, vq, out, cu, sl, bt, st["k_scale"], st["v_scale"], SCALE, *sg,
                                               1, ck.SHORT_Q)]
-for c in (0, 1, 2):
+for c in [int(x) for x in os.environ.get("CFGS", "0,3,10,20,1,2").split(",")]:
     fns.append(lambda c=c: ck.ext_sm90().int8_decode_attention(q, kq, vq, out, cu, sl, bt, st["k_scale"],
                                                                st["v_scale"], SCALE, *sg, 1, ck.SHORT_Q, c, min_ch))
 fns.append(lambda: flash_attn_varlen_func(q=q.to(torch.float8_e4m3fn), k=kf8, v=vf8, out=out, cu_seqlens_q=cu,

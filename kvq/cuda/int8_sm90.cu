@@ -157,8 +157,8 @@ __device__ __forceinline__ int num_splits(int nch, int Smax, int min_ch) { retur
 
 // ---------------------------------------------------------------- attention kernel
 // Grid (num_seqs, num_kv_heads, Smax x m groups); NC consumer warps + 1 producer warp.
-template <int D, int NC, int NST, bool PC_K, bool PC_V, bool WG>
-__global__ void __launch_bounds__((NC + 1) * 32)
+template <int D, int NC, int NST, bool PC_K, bool PC_V, bool WG, int MINB>
+__global__ void __launch_bounds__((NC + 1) * 32, MINB)
     sm90_attn_kernel(const __grid_constant__ CUtensorMap tk, const __grid_constant__ CUtensorMap tv, const Params p) {
   using Gm = Geo<D, NC, NST>;
   constexpr int KSTEPS = Gm::KSTEPS, NTILES = Gm::NTILES, CPT = Gm::CPT, BOX = Gm::BOX, STAGE = Gm::STAGE;
@@ -202,6 +202,10 @@ __global__ void __launch_bounds__((NC + 1) * 32)
 
   // ------------------------------------------------------------ producer warp
   if (warp == NC) {
+    if (lane == 0) {
+      asm volatile("prefetch.tensormap [%0];\n" ::"l"(reinterpret_cast<uint64_t>(&tk)) : "memory");
+      asm volatile("prefetch.tensormap [%0];\n" ::"l"(reinterpret_cast<uint64_t>(&tv)) : "memory");
+    }
     const int* bt = p.block_table + static_cast<int64_t>(seq) * p.bt_stride;
     int pa = 0, pb = 0;
     for (int i = 0; i < nch; ++i) {
@@ -582,11 +586,13 @@ PFN_cuTensorMapEncodeTiled_v12000 encode_fn() {
 
 // 4-D map over a [num_blocks, block, H, D] int8 view (any strides, D contiguous); a box is 16 tokens
 // of one head. Cached per (pointer, shape, strides): one per layer and K/V in a vLLM run.
-const CUtensorMap& tensor_map(const torch::Tensor& c) {
-  using Key = std::tuple<uintptr_t, int64_t, int64_t, int64_t, int64_t, int64_t, int64_t, int64_t>;
+// L2 promotion: a box row is 128 bytes of one head, rows 512+ bytes apart (one token of all kv heads, or
+// K and V interleaved), so the 256B promotion fetched lines another CTA may never use (ncu: +33% DRAM bytes).
+const CUtensorMap& tensor_map(const torch::Tensor& c, int l2) {
+  using Key = std::tuple<uintptr_t, int64_t, int64_t, int64_t, int64_t, int64_t, int64_t, int64_t, int>;
   static std::map<Key, CUtensorMap> cache;
   const Key key{reinterpret_cast<uintptr_t>(c.data_ptr()), c.size(0), c.size(1), c.size(2), c.size(3),
-                c.stride(0), c.stride(1), c.stride(2)};
+                c.stride(0), c.stride(1), c.stride(2), l2};
   auto it = cache.find(key);
   if (it != cache.end()) return it->second;
   const int D = c.size(3);
@@ -600,29 +606,36 @@ const CUtensorMap& tensor_map(const torch::Tensor& c) {
   const CUresult r = encode_fn()(&m, CU_TENSOR_MAP_DATA_TYPE_UINT8, 4, c.data_ptr(), dims, strides, box, estr,
                                  CU_TENSOR_MAP_INTERLEAVE_NONE,
                                  D == 128 ? CU_TENSOR_MAP_SWIZZLE_128B : CU_TENSOR_MAP_SWIZZLE_64B,
-                                 CU_TENSOR_MAP_L2_PROMOTION_L2_256B, CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE);
+                                 l2 == 1   ? CU_TENSOR_MAP_L2_PROMOTION_NONE
+                                 : l2 == 2 ? CU_TENSOR_MAP_L2_PROMOTION_L2_256B
+                                           : CU_TENSOR_MAP_L2_PROMOTION_L2_128B,
+                                 CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE);
   TORCH_CHECK(r == CUDA_SUCCESS, "cuTensorMapEncodeTiled failed: ", static_cast<int>(r), " (strides ", c.stride(0),
               ", ", c.stride(1), ", ", c.stride(2), ")");
   return cache.emplace(key, m).first->second;
 }
 
-template <int D, int NC, int NST, bool WG>
+template <int D, int NC, int NST, bool WG, int MINB>
 void launch_cfg(const Params& prm, const CUtensorMap& tk, const CUtensorMap& tv, dim3 grid, bool pk, bool pv,
                 cudaStream_t stream) {
   constexpr size_t smem = Geo<D, NC, NST>::SMEM;
   auto go = [&](auto kernel) {
     cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, static_cast<int>(smem));
+    // the default carveout left 168 KB of shared memory per SM: room for 2 CTAs of ~76 KB, not 3
+    cudaFuncSetAttribute(kernel, cudaFuncAttributePreferredSharedMemoryCarveout, 100);
     kernel<<<grid, (NC + 1) * 32, smem, stream>>>(tk, tv, prm);
   };
-  if (pk && pv) go(sm90_attn_kernel<D, NC, NST, true, true, WG>);
-  else if (pk) go(sm90_attn_kernel<D, NC, NST, true, false, WG>);
-  else if (pv) go(sm90_attn_kernel<D, NC, NST, false, true, WG>);
-  else go(sm90_attn_kernel<D, NC, NST, false, false, WG>);
+  if (pk && pv) go(sm90_attn_kernel<D, NC, NST, true, true, WG, MINB>);
+  else if (pk) go(sm90_attn_kernel<D, NC, NST, true, false, WG, MINB>);
+  else if (pv) go(sm90_attn_kernel<D, NC, NST, false, true, WG, MINB>);
+  else go(sm90_attn_kernel<D, NC, NST, false, false, WG, MINB>);
 }
 
 }  // namespace
 
-// cfg: 0 = 4 consumer warps x 8 stages, 1 = 8 consumer warps x 16 stages, 2 = wgmma QK (8 warps, 16 stages)
+// cfg = variant + 10 * l2. variant: 0 = 4 consumer warps x 8 stages (2 CTAs/SM by registers), 1 = 8 x 16,
+// 2 = wgmma QK (8 warps, 16 stages), 3 = as 0 with registers capped for 3 CTAs/SM.
+// l2: TMA L2 promotion, 0 = 128B, 1 = none, 2 = 256B.
 void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor vc, torch::Tensor out,
                                 torch::Tensor cu_q, torch::Tensor seq_lens, torch::Tensor block_table,
                                 torch::Tensor ks, torch::Tensor vs, double softmax_scale,
@@ -642,14 +655,24 @@ void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor
   TORCH_CHECK(Smax <= MAX_SEGMENTS, "at most ", MAX_SEGMENTS, " split-KV segments");
   const int qm = static_cast<int>(std::min(max_query_len, qmax));
   const int mtiles = (G * qm + 15) / 16;
-  const bool wg = cfg == 2;
-  const int NC = cfg == 0 ? 4 : 8;
+  const int variant = cfg % 10, l2 = cfg / 10 % 10;
+  const bool wg = variant == 2;
+  const int NC = (variant == 0 || variant == 3) ? 4 : 8;
   int MT;
   if (wg) {
     MT = 4;  // one warpgroup = one 64-row tile
   } else {
+    // Share the stages among as many m tiles as possible (each chunk is read once for all of them),
+    // but not below ~2 CTAs per SM: a small batch needs the parallelism more than the reuse.
+    static const int num_sms = [] {
+      int dev = 0, n = 0;
+      cudaGetDevice(&dev);
+      cudaDeviceGetAttribute(&n, cudaDevAttrMultiProcessorCount, dev);
+      return n;
+    }();
     MT = 1;
     while (MT < mtiles && MT < NC) MT <<= 1;
+    while (MT > 1 && static_cast<int64_t>(num_seqs) * Hkv * Smax * ((mtiles + MT - 1) / MT) < 2 * num_sms) MT >>= 1;
   }
   const int mgroups = (mtiles + MT - 1) / MT;
   Params prm;
@@ -678,19 +701,21 @@ void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor
   prm.qmax = static_cast<int>(qmax);
   prm.MT = MT;
   prm.min_ch = static_cast<int>(std::max<int64_t>(1, min_ch));
-  const CUtensorMap& tk = tensor_map(kc);
-  const CUtensorMap& tv = tensor_map(vc);
+  const CUtensorMap& tk = tensor_map(kc, l2);
+  const CUtensorMap& tv = tensor_map(vc, l2);
   const bool pk = ks.size(-1) > 1, pv = vs.size(-1) > 1;
   auto stream = c10::cuda::getCurrentCUDAStream();
   dim3 grid(num_seqs, Hkv, Smax * mgroups);
   if (D == 128) {
-    if (cfg == 0) launch_cfg<128, 4, 8, false>(prm, tk, tv, grid, pk, pv, stream);
-    else if (cfg == 1) launch_cfg<128, 8, 16, false>(prm, tk, tv, grid, pk, pv, stream);
-    else launch_cfg<128, 8, 16, true>(prm, tk, tv, grid, pk, pv, stream);
+    if (variant == 0) launch_cfg<128, 4, 8, false, 2>(prm, tk, tv, grid, pk, pv, stream);
+    else if (variant == 1) launch_cfg<128, 8, 16, false, 1>(prm, tk, tv, grid, pk, pv, stream);
+    else if (variant == 2) launch_cfg<128, 8, 16, true, 1>(prm, tk, tv, grid, pk, pv, stream);
+    else launch_cfg<128, 4, 8, false, 3>(prm, tk, tv, grid, pk, pv, stream);
   } else {
-    if (cfg == 0) launch_cfg<64, 4, 8, false>(prm, tk, tv, grid, pk, pv, stream);
-    else if (cfg == 1) launch_cfg<64, 8, 16, false>(prm, tk, tv, grid, pk, pv, stream);
-    else launch_cfg<64, 8, 16, true>(prm, tk, tv, grid, pk, pv, stream);
+    if (variant == 0) launch_cfg<64, 4, 8, false, 2>(prm, tk, tv, grid, pk, pv, stream);
+    else if (variant == 1) launch_cfg<64, 8, 16, false, 1>(prm, tk, tv, grid, pk, pv, stream);
+    else if (variant == 2) launch_cfg<64, 8, 16, true, 1>(prm, tk, tv, grid, pk, pv, stream);
+    else launch_cfg<64, 4, 8, false, 3>(prm, tk, tv, grid, pk, pv, stream);
   }
   if (split) {
     auto red = D == 128 ? sm90_split_reduce_kernel<128> : sm90_split_reduce_kernel<64>;
