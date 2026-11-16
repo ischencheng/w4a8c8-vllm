@@ -44,9 +44,26 @@ def static_for(k, v):
             "k_mu": mu.contiguous()}
 
 
+GRAPH = os.environ.get("BENCH_GRAPH", "1") == "1"
+
+
 def bench(fn):
+    """us per call. With BENCH_GRAPH=1 (default) the call is captured in a CUDA graph and the replay is
+    timed, as vLLM runs decode: host launch overhead (two cudaFuncSetAttribute + tensor-map lookup for
+    the Hopper kernel, FA3's scheduler kernel) does not count."""
     fn()
-    return triton.testing.do_bench(fn, warmup=25, rep=100) * 1e3  # us
+    torch.cuda.synchronize()
+    if not GRAPH:
+        return triton.testing.do_bench(fn, warmup=25, rep=100) * 1e3
+    s = torch.cuda.Stream()
+    s.wait_stream(torch.cuda.current_stream())
+    with torch.cuda.stream(s):
+        fn()
+    torch.cuda.current_stream().wait_stream(s)
+    g = torch.cuda.CUDAGraph()
+    with torch.cuda.graph(g):
+        fn()
+    return triton.testing.do_bench(g.replay, warmup=25, rep=100) * 1e3
 
 
 def row(batch, ctx, q_len, cfgs, min_chs):

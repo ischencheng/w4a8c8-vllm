@@ -149,11 +149,14 @@ struct Params {
   const float* vs;
   float sm_scale_log2;
   int64_t q_st, q_sh, o_st, o_sh, seg_st, seg_sh;
-  int bt_stride, block_size, lbs, G, Smax, qmax, MT, min_ch;
+  int bt_stride, block_size, lbs, G, Smax, qmax, MT, min_ch, s_cap;
 };
 
-// Splits of a request with nch chunks: at least min_ch chunks each, at most the scratch's segments.
-__device__ __forceinline__ int num_splits(int nch, int Smax, int min_ch) { return max(1, min(Smax, nch / min_ch)); }
+// Splits of a request with nch chunks: at least min_ch chunks each, at most the scratch's segments and
+// s_cap (set on the host so the grid is a few waves: every extra CTA pays a pipeline ramp and drain).
+__device__ __forceinline__ int num_splits(int nch, int Smax, int min_ch, int s_cap) {
+  return max(1, min(min(Smax, s_cap), nch / min_ch));
+}
 
 // ---------------------------------------------------------------- attention kernel
 // Grid (num_seqs, num_kv_heads, Smax x m groups); NC consumer warps + 1 producer warp.
@@ -182,7 +185,7 @@ __global__ void __launch_bounds__((NC + 1) * 32, MINB)
   if (row0 >= nrows) return;
   const int L = p.seq_lens[seq];
   const int nch_all = (L + CHUNK - 1) / CHUNK;
-  const int S = num_splits(nch_all, p.Smax, p.min_ch);
+  const int S = num_splits(nch_all, p.Smax, p.min_ch, p.s_cap);
   if (split >= S) return;
   const int per = (nch_all + S - 1) / S;
   const int c0 = split * per, nch = max(0, min(nch_all, c0 + per) - c0);
@@ -536,13 +539,13 @@ __global__ void sm90_split_reduce_kernel(__nv_bfloat16* __restrict__ out, const 
                                          const float* __restrict__ segm_max, const float* __restrict__ segm_sum,
                                          const int* __restrict__ cu_q, const int* __restrict__ seq_lens,
                                          int64_t o_st, int64_t o_sh, int64_t seg_st, int64_t seg_sh, int Smax,
-                                         int qmax, int min_ch) {
+                                         int qmax, int min_ch, int s_cap) {
   __shared__ float s_w[MAX_SEGMENTS];
   __shared__ float s_inv;
   const int seq = blockIdx.x, h = blockIdx.y, r = blockIdx.z, d = threadIdx.x;
   const int tok = cu_q[seq], qlen = cu_q[seq + 1] - tok;
   if (qlen > qmax || r >= qlen) return;
-  const int S = num_splits((seq_lens[seq] + CHUNK - 1) / CHUNK, Smax, min_ch);
+  const int S = num_splits((seq_lens[seq] + CHUNK - 1) / CHUNK, Smax, min_ch, s_cap);
   if (S == 1) return;  // written by the attention kernel
   const int64_t base = (tok + r) * seg_st + h * seg_sh;
   if (d < 32) {
@@ -655,21 +658,21 @@ void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor
   TORCH_CHECK(Smax <= MAX_SEGMENTS, "at most ", MAX_SEGMENTS, " split-KV segments");
   const int qm = static_cast<int>(std::min(max_query_len, qmax));
   const int mtiles = (G * qm + 15) / 16;
-  const int variant = cfg % 10, l2 = cfg / 10 % 10;
+  const int variant = cfg % 10, l2 = cfg / 10 % 10, waves = cfg / 100 % 10;
   const bool wg = variant == 2;
   const int NC = (variant == 0 || variant == 3) ? 4 : 8;
+  static const int num_sms = [] {
+    int dev = 0, n = 0;
+    cudaGetDevice(&dev);
+    cudaDeviceGetAttribute(&n, cudaDevAttrMultiProcessorCount, dev);
+    return n;
+  }();
   int MT;
   if (wg) {
     MT = 4;  // one warpgroup = one 64-row tile
   } else {
     // Share the stages among as many m tiles as possible (each chunk is read once for all of them),
     // but not below ~2 CTAs per SM: a small batch needs the parallelism more than the reuse.
-    static const int num_sms = [] {
-      int dev = 0, n = 0;
-      cudaGetDevice(&dev);
-      cudaDeviceGetAttribute(&n, cudaDevAttrMultiProcessorCount, dev);
-      return n;
-    }();
     MT = 1;
     while (MT < mtiles && MT < NC) MT <<= 1;
     while (MT > 1 && static_cast<int64_t>(num_seqs) * Hkv * Smax * ((mtiles + MT - 1) / MT) < 2 * num_sms) MT >>= 1;
@@ -701,6 +704,10 @@ void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor
   prm.qmax = static_cast<int>(qmax);
   prm.MT = MT;
   prm.min_ch = static_cast<int>(std::max<int64_t>(1, min_ch));
+  // waves > 0: at most ~waves x 2 CTAs per SM in the grid (2 CTAs of this kernel fit on an SM)
+  const int64_t base_ctas = static_cast<int64_t>(num_seqs) * Hkv * mgroups;
+  prm.s_cap = waves == 0 ? MAX_SEGMENTS
+                         : static_cast<int>(std::max<int64_t>(1, (waves * 2 * num_sms + base_ctas - 1) / base_ctas));
   const CUtensorMap& tk = tensor_map(kc, l2);
   const CUtensorMap& tv = tensor_map(vc, l2);
   const bool pk = ks.size(-1) > 1, pv = vs.size(-1) > 1;
@@ -721,7 +728,7 @@ void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor
     auto red = D == 128 ? sm90_split_reduce_kernel<128> : sm90_split_reduce_kernel<64>;
     red<<<dim3(num_seqs, Hq, qm), D, 0, stream>>>(prm.out, prm.segm_out, prm.segm_max, prm.segm_sum, prm.cu_q,
                                                    prm.seq_lens, prm.o_st, prm.o_sh, prm.seg_st, prm.seg_sh, Smax,
-                                                   prm.qmax, prm.min_ch);
+                                                   prm.qmax, prm.min_ch, prm.s_cap);
   }
 }
 
