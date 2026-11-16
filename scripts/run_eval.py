@@ -51,6 +51,8 @@ def main():
     ap.add_argument("--env", action="append", default=[])
     ap.add_argument("--llm", default="{}", help="extra LLM(...) kwargs as JSON")
     ap.add_argument("--dp", type=int, default=1, help="offline data parallel engines")
+    ap.add_argument("--order-seed", type=int, default=None,
+                    help="shuffle the prompts before generation: same inputs, different batches (noise control)")
     args = ap.parse_args()
     for kv in args.env:
         k, v = kv.split("=", 1)
@@ -59,6 +61,10 @@ def main():
     from kvq import data, dp, evaluate
 
     rows = data.load(args.task, args.n)
+    if args.order_seed is not None:
+        import random
+
+        random.Random(args.order_seed).shuffle(rows)
     # disable_log_stats=False: offline LLM turns stats off by default, and get_metrics() (spec-decode
     # acceptance counters) then raises "Stat logging disabled".
     kwargs = dict(max_model_len=args.max_model_len, gpu_memory_utilization=0.85, seed=0, disable_log_stats=False)

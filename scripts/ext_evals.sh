@@ -24,6 +24,20 @@ if [ "$SUITE" = qwen ] || [ "$SUITE" = all ]; then
   python3 scripts/run_eval.py --label qwen_$ARM --task mmlu --max-tokens 1024 $NM $(arm_args $S) --llm "$(llm_arg)"
 fi
 
+# Noise scale of the greedy comparisons: GPQA with 8 samples per question (temperature 0.6), and on the
+# bf16 arm the same three tasks again with the prompts shuffled (same inputs, different batches).
+if [ "$SUITE" = qwen2 ]; then
+  S=/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors
+  python3 scripts/run_eval.py --label qwen_${ARM}_k8 --task gpqa --max-tokens 2048 --temperature 0.6 --samples 8 \
+    $(arm_args $S) --llm "$(llm_arg)"
+  if [ "$ARM" = bf16 ]; then
+    for task in humaneval gpqa mmlu; do
+      python3 scripts/run_eval.py --label qwen_bf16_reorder --task $task --max-tokens $([ $task = gpqa ] && echo 2048 || echo 1024) \
+        --order-seed 1
+    done
+  fi
+fi
+
 if [ "$SUITE" = r1 ] || [ "$SUITE" = all ]; then
   M=deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
   T=r1-distill-qwen-7b

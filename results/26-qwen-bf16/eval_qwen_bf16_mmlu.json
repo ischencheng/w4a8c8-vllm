@@ -1,0 +1,43 @@
+{
+ "label": "qwen_bf16",
+ "task": "mmlu",
+ "model": "Qwen/Qwen2.5-7B-Instruct",
+ "n_prompts": 14042,
+ "n_samples": 14042,
+ "accuracy": 0.7494658880501353,
+ "wall_s": 656.5214052200317,
+ "dp": 1,
+ "gen_tokens": 3992514,
+ "truncated": 31,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false
+ },
+ "unparsed": 84,
+ "by_category": {
+  "STEM": {
+   "n": 3018,
+   "accuracy": 0.8154406891981445
+  },
+  "humanities": {
+   "n": 4705,
+   "accuracy": 0.6527098831030819
+  },
+  "other": {
+   "n": 3242,
+   "accuracy": 0.7800740283775447
+  },
+  "social sciences": {
+   "n": 3077,
+   "accuracy": 0.8004549886252844
+  }
+ }
+}
