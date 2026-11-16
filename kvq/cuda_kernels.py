@@ -119,8 +119,10 @@ class LongPlan:
             t_last = np.minimum(ql - 1, (mb * bm + bm - 1) // G)
             keys = self.seq_lens[req] - ql + 1 + t_last
             order = np.argsort(-keys, kind="stable")
-            w = np.stack([req[order], mb[order]], 1).astype(np.int32)
-            self._work[key] = torch.from_numpy(np.ascontiguousarray(w)).to(device)
+            w = torch.from_numpy(np.ascontiguousarray(np.stack([req[order], mb[order]], 1).astype(np.int32)))
+            if torch.device(device).type == "cuda":  # pinned + async: no host wait for the queued layers
+                w = w.pin_memory().to(device, non_blocking=True)
+            self._work[key] = w
         return self._work[key]
 
 

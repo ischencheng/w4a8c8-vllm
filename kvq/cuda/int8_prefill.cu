@@ -169,21 +169,29 @@ __global__ void __launch_bounds__(NW * 32)
 
   // cp.async of key tile `tile` into stage st: thread i copies 16-byte segments i, i + NT, ... of the
   // tile's BN tokens x (K row, V row); consecutive threads read consecutive bytes of a token's K|V.
+  // NT is a multiple of 2 * SEGS, so a thread always copies the same segment (K or V, same 16 bytes)
+  // of tokens tau0, tau0 + TSTEP, ...: the source base, strides and smem offsets are fixed per thread.
+  static_assert(NT % (2 * SEGS) == 0, "a thread keeps one segment");
+  constexpr int TSTEP = NT / (2 * SEGS), NCOPY = BN / TSTEP;
+  const int seg = threadIdx.x % (2 * SEGS), tau0 = threadIdx.x / (2 * SEGS);
+  const bool seg_k = seg < SEGS;
+  const int8_t* src0 = seg_k ? kc + kvh * k_sh + 16 * seg : vc + kvh * v_sh + 16 * (seg - SEGS);
+  const int64_t src_sb = seg_k ? k_sb : v_sb;
+  const int src_sn = static_cast<int>(seg_k ? k_sn : v_sn);
+  const unsigned dst0 = static_cast<unsigned>(
+      __cvta_generic_to_shared((seg_k ? sK8 : sV8) + tau0 * K8ROW + 16 * (seg_k ? seg : seg - SEGS)));
+  const int bmask = block_size - 1;
   auto issue = [&](int tile, int st) {
-    int8_t* dk = sK8 + st * STAGE;
-    int8_t* dv = sV8 + st * STAGE;
+    const unsigned dst = dst0 + st * STAGE;
+    const int n0 = tile * BN + tau0;
 #pragma unroll
-    for (int i = threadIdx.x; i < BN * 2 * SEGS; i += NT) {
-      const int tau = i / (2 * SEGS), s = i % (2 * SEGS);
-      const int n = tile * BN + tau;
+    for (int j = 0; j < NCOPY; ++j) {
+      const int n = n0 + j * TSTEP;
       const bool ok = n < L;
-      const int64_t page = ok ? bt[n >> lbs] : 0;
-      const int off = n & (block_size - 1);
-      if (s < SEGS)
-        cp_async16(dk + tau * K8ROW + 16 * s, kc + page * k_sb + off * k_sn + kvh * k_sh + 16 * s, ok);
-      else
-        cp_async16(dv + tau * K8ROW + 16 * (s - SEGS),
-                   vc + page * v_sb + off * v_sn + kvh * v_sh + 16 * (s - SEGS), ok);
+      const int page = ok ? __ldg(bt + (n >> lbs)) : 0;
+      const int8_t* src = src0 + page * src_sb + (n & bmask) * src_sn;
+      asm volatile("cp.async.cg.shared.global [%0], [%1], 16, %2;\n" ::"r"(dst + j * TSTEP * K8ROW), "l"(src),
+                   "r"(ok ? 16 : 0));
     }
     cp_async_commit();
   };
@@ -350,7 +358,10 @@ __global__ void __launch_bounds__(NW * 32)
           }
         }
       }
-      // ---- online softmax (fp32; each row's 4 threads hold partial sums) ----
+      // ---- online softmax (fp32; each row's 4 threads hold partial sums). Two copies of the code: the
+      // causal mask only runs on sub-chunks that reach some row's limit (a warp-uniform branch). ----
+      auto softmax = [&](auto mask_tag) {
+      constexpr bool MASK = decltype(mask_tag)::value;
 #pragma unroll
       for (int mt = 0; mt < MT; ++mt) {
         // raw scores (int32 or fp32 accumulator) as floats; -inf past each row's causal limit
@@ -366,7 +377,7 @@ __global__ void __launch_bounds__(NW * 32)
               r0[2 * j + e] = cf[mt][j][e];
               r1[2 * j + e] = cf[mt][j][2 + e];
             }
-            if (masked) {
+            if constexpr (MASK) {
               const int n = kbase + 8 * j + 2 * t + e;
               if (n >= lim0[mt]) r0[2 * j + e] = -INFINITY;
               if (n >= lim1[mt]) r1[2 * j + e] = -INFINITY;
@@ -406,6 +417,9 @@ __global__ void __launch_bounds__(NW * 32)
           }
         }
       }
+      };
+      if (masked) softmax(std::true_type{});
+      else softmax(std::false_type{});
       // ---- PV: P (fp16, straight from the QK accumulator layout) x V (fp16 tile, ldmatrix.trans) ----
 #pragma unroll
       for (int u = 0; u < KUS; ++u) {
