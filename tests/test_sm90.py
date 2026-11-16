@@ -94,3 +94,12 @@ def test_sm90_leaves_long_requests_alone():
 
 def test_dispatch_uses_sm90():
     assert ck.use_sm90(torch.cuda.current_device())
+
+
+def test_small_batches_keep_sm80_kernel():
+    """Below SM90_MIN_BATCH requests decode_attention runs the sm_80 kernel (bit-identical to calling it)."""
+    q, k, v, cu, sl, bt = random_paged_case(28, 4, [1] * 4, [100, 900, 3000, 33], scale=3.0)
+    st = make_static(k, v)
+    kq, vq = to_int8(k, v, st)
+    out = ck.decode_attention(q, kq, vq, torch.empty_like(q), cu, sl, bt, 128 ** -0.5, st)
+    assert torch.equal(out, run_sm80(q, kq, vq, cu, sl, bt, st, 128))

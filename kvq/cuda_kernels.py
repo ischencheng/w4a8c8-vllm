@@ -29,6 +29,10 @@ _EXT90 = None
 SM90 = os.environ.get("KVQ_SM90", "1") == "1"
 SM90_CFG = int(os.environ.get("KVQ_SM90_CFG", 100))   # variant 0, 128B L2 promotion, splits capped at one wave
 SM90_MIN_CH = int(os.environ.get("KVQ_SM90_MINCH", 4))
+# Below this many requests the sm_80 kernel stays: at batch <= 4 with <= 4k context the Hopper kernel's fixed
+# per-CTA cost (barrier setup, producer hand-off, first TMA) made it 3-5 us slower (results/29-final5-h100);
+# from batch 8 it was faster at 1k, 4k and 32k. The batch is fixed for a captured graph.
+SM90_MIN_BATCH = int(os.environ.get("KVQ_SM90_MIN_BATCH", 8))
 
 
 def ext():
@@ -76,7 +80,7 @@ def decode_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_tab
     """INT8 attention for the requests with at most SHORT_Q query tokens (others are skipped).
     max_query_len bounds the short queries' length (it sets the number of m tiles)."""
     so, sm, ss = segm if segm is not None else (None, None, None)
-    if use_sm90(q.device):
+    if use_sm90(q.device) and cu_seqlens_q.shape[0] - 1 >= SM90_MIN_BATCH:
         ext_sm90().int8_decode_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table,
                                          static["k_scale"], static["v_scale"], softmax_scale, so, sm, ss,
                                          max_query_len, SHORT_Q, SM90_CFG, SM90_MIN_CH)
