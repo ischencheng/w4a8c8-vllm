@@ -1,0 +1,21 @@
+{
+ "label": "qwen_pair_f16qk",
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel",
+  "KVQ_PREFILL_QK=f16"
+ ],
+ "nll": {
+  "gsm8k": 0.07087658286253226,
+  "aime24": 0.062327987903477204
+ },
+ "tokens": {
+  "gsm8k": 57864,
+  "aime24": 31140
+ },
+ "ppl": {
+  "gsm8k": 1.073448735722567,
+  "aime24": 1.064311368741558
+ }
+}
