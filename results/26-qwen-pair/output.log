@@ -1,0 +1,659 @@
++ ARM=int8
++ SUITE=qwenpair
++ INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ '[' -n '' ']'
++ K=8
++ LONG=32768
++ '[' qwenpair = qwen ']'
++ '[' qwenpair = all ']'
++ '[' qwenpair = qwen2 ']'
++ '[' qwenpair = r1 ']'
++ '[' qwenpair = all ']'
++ '[' qwenpair = r1pair ']'
++ '[' qwenpair = qwenpair ']'
++ S=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors
++ R=/cache/refs/qwen2.5-7b
++ P='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel'
++ python3 scripts/run_eval.py --label qwen_int8_pair --task gsm8k --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+(MainProcess pid=7) INFO 11-16 07:56:22 [api_utils.py:286] non-default args: {'kv_cache_dtype': 'int8_static', 'max_model_len': 4096, 'gpu_memory_utilization': 0.85, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.CUSTOM: None>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, indexer_kv_dtype='auto', indexer_sparse_logits=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'model': 'Qwen/Qwen2.5-7B-Instruct'}
+(MainProcess pid=7) INFO 11-16 07:56:39 [model.py:733] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=7) INFO 11-16 07:56:39 [model.py:2152] Using max model len 4096
+(MainProcess pid=7) INFO 11-16 07:56:39 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=7) INFO 11-16 07:56:39 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]
+Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 564.10it/s]
+(EngineCore pid=64) INFO 11-16 07:56:43 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='Qwen/Qwen2.5-7B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-7B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=int8_static, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=Qwen/Qwen2.5-7B-Instruct, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=64) INFO 11-16 07:56:46 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_bbc1cb1f575e49a1a517694b36430f52 backend=nccl
+(EngineCore pid=64) INFO 11-16 07:56:46 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=64) INFO 11-16 07:56:46 [gpu_worker.py:518] Using V2 Model Runner
+(EngineCore pid=64) INFO 11-16 07:56:47 [model_runner.py:392] Loading model from scratch...
+(EngineCore pid=64) INFO 11-16 07:56:48 [cuda.py:446] Using AttentionBackendEnum.CUSTOM backend.
+(EngineCore pid=64) INFO 11-16 07:58:02 [base_loader.py:82] Initializing model took 74.453368 seconds
+(EngineCore pid=64) INFO 11-16 07:58:02 [weight_utils.py:1108] Filesystem type for checkpoints: 9P. Checkpoint size: 14.19 GiB. Available RAM: 1017.89 GiB.
+(EngineCore pid=64) INFO 11-16 07:58:02 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:03<00:09,  3.06s/it]
+
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:06<00:06,  3.10s/it]
+
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:09<00:03,  3.03s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:11<00:00,  2.85s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:11<00:00,  2.93s/it]
+
+(EngineCore pid=64) INFO 11-16 07:58:14 [default_loader.py:501] Loading weights took 11.90 seconds
+(EngineCore pid=64) INFO 11-16 07:58:16 [model_runner.py:424] Model loading took 14.29 GiB memory and 88.579281 seconds
+(EngineCore pid=64) INFO 11-16 07:58:16 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=64) WARNING 11-16 07:58:16 [torch_utils.py:284] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(EngineCore pid=64) INFO 11-16 07:58:16 [utils.py:347] Using LBNHC KV cache layout.
+(EngineCore pid=64) INFO 11-16 07:58:18 [monitor.py:40] [backbone] Starting torch.compile
+(EngineCore pid=64) INFO 11-16 07:58:28 [backends.py:1104] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/469d8b323a/rank_0_0/backbone for vLLM's torch.compile
+(EngineCore pid=64) INFO 11-16 07:58:28 [backends.py:1166] [backbone] Dynamo bytecode transform time: 10.85 s
+(EngineCore pid=64) INFO 11-16 07:58:38 [backends.py:398] [backbone] Compiling a graph for compile range (1, 8192) takes 8.77 s
+(EngineCore pid=64) INFO 11-16 07:58:42 [backends.py:927] collected artifacts: 29 entries, 3 artifacts, 4812590 bytes total
+(EngineCore pid=64) INFO 11-16 07:58:42 [decorators.py:743] [backbone] saved AOT compiled function to /root/.cache/vllm/torch_compile_cache/torch_aot_compile/73ee5085070d786c8e277de33db7450cd2cee7bea2c220c2c4e34b0e065e65b6/rank_0_0/model
+(EngineCore pid=64) INFO 11-16 07:58:42 [monitor.py:62] [backbone] torch.compile took 24.85 s in total
+(EngineCore pid=64) INFO 11-16 07:58:43 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.20 s
+(EngineCore pid=64) INFO 11-16 07:58:45 [backend.py:103] kvq: static INT8 scales for 28 layers from /cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel, kernel cuda)
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:03, 12.62it/s]
+Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:03, 14.21it/s]
+Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 15.29it/s]
+Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 15.15it/s]
+Capturing CUDA graphs (PIECEWISE):  20%|█▉        | 10/51 [00:00<00:02, 16.22it/s]
+Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:02, 16.49it/s]
+Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:02, 17.42it/s]
+Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:00<00:01, 17.84it/s]
+Capturing CUDA graphs (PIECEWISE):  37%|███▋      | 19/51 [00:01<00:01, 19.64it/s]
+Capturing CUDA graphs (PIECEWISE):  43%|████▎     | 22/51 [00:01<00:01, 20.26it/s]
+Capturing CUDA graphs (PIECEWISE):  49%|████▉     | 25/51 [00:01<00:01, 19.77it/s]
+Capturing CUDA graphs (PIECEWISE):  55%|█████▍    | 28/51 [00:01<00:01, 20.38it/s]
+Capturing CUDA graphs (PIECEWISE):  61%|██████    | 31/51 [00:01<00:00, 20.92it/s]
+Capturing CUDA graphs (PIECEWISE):  67%|██████▋   | 34/51 [00:01<00:00, 22.09it/s]
+Capturing CUDA graphs (PIECEWISE):  73%|███████▎  | 37/51 [00:01<00:00, 21.79it/s]
+Capturing CUDA graphs (PIECEWISE):  78%|███████▊  | 40/51 [00:02<00:00, 23.01it/s]
+Capturing CUDA graphs (PIECEWISE):  84%|████████▍ | 43/51 [00:02<00:00, 23.86it/s]
+Capturing CUDA graphs (PIECEWISE):  90%|█████████ | 46/51 [00:02<00:00, 24.92it/s]
+Capturing CUDA graphs (PIECEWISE):  96%|█████████▌| 49/51 [00:02<00:00, 24.53it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 20.59it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 26.06it/s]
+(EngineCore pid=64) INFO 11-16 07:58:49 [model_runner.py:1127] Graph capturing finished in 4 secs, took 0.33 GiB
+(EngineCore pid=64) INFO 11-16 07:58:49 [gpu_worker.py:759] Available KV cache memory: 51.28 GiB
+(EngineCore pid=64) INFO 11-16 07:58:49 [gpu_worker.py:774] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8450 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8550. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=64) INFO 11-16 07:58:49 [kv_cache_utils.py:2327] GPU KV cache size: 1,920,528 tokens, Maximum concurrency for 4,096 tokens per request: 468.88x
+(EngineCore pid=64) INFO 11-16 07:58:49 [backend.py:103] kvq: static INT8 scales for 28 layers from /cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel, kernel cuda)
+(EngineCore pid=64) INFO 11-16 07:58:49 [kernel_warmup.py:176] JIT kernel warmup starting.
+(EngineCore pid=64) INFO 11-16 07:58:49 [kernel_warmup.py:189] JIT kernel warmup finished in 0.00s.
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:03, 14.66it/s]
+Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:02, 15.70it/s]
+Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 16.88it/s]
+Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 17.43it/s]
+Capturing CUDA graphs (PIECEWISE):  22%|██▏       | 11/51 [00:00<00:02, 18.83it/s]
+Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:01, 19.61it/s]
+Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:00<00:01, 17.52it/s]
+Capturing CUDA graphs (PIECEWISE):  37%|███▋      | 19/51 [00:01<00:01, 19.10it/s]
+Capturing CUDA graphs (PIECEWISE):  43%|████▎     | 22/51 [00:01<00:01, 20.55it/s]
+Capturing CUDA graphs (PIECEWISE):  49%|████▉     | 25/51 [00:01<00:01, 21.41it/s]
+Capturing CUDA graphs (PIECEWISE):  55%|█████▍    | 28/51 [00:01<00:01, 22.03it/s]
+Capturing CUDA graphs (PIECEWISE):  61%|██████    | 31/51 [00:01<00:00, 22.21it/s]
+Capturing CUDA graphs (PIECEWISE):  67%|██████▋   | 34/51 [00:01<00:00, 23.26it/s]
+Capturing CUDA graphs (PIECEWISE):  73%|███████▎  | 37/51 [00:01<00:00, 24.35it/s]
+Capturing CUDA graphs (PIECEWISE):  78%|███████▊  | 40/51 [00:01<00:00, 25.43it/s]
+Capturing CUDA graphs (PIECEWISE):  84%|████████▍ | 43/51 [00:01<00:00, 26.54it/s]
+Capturing CUDA graphs (PIECEWISE):  90%|█████████ | 46/51 [00:02<00:00, 27.31it/s]
+Capturing CUDA graphs (PIECEWISE):  98%|█████████▊| 50/51 [00:02<00:00, 28.54it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 22.64it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL):  11%|█▏        | 4/35 [00:00<00:01, 29.63it/s]
+Capturing CUDA graphs (FULL):  20%|██        | 7/35 [00:00<00:00, 29.09it/s]
+Capturing CUDA graphs (FULL):  31%|███▏      | 11/35 [00:00<00:00, 29.88it/s]
+Capturing CUDA graphs (FULL):  43%|████▎     | 15/35 [00:00<00:00, 29.86it/s]
+Capturing CUDA graphs (FULL):  51%|█████▏    | 18/35 [00:00<00:00, 28.98it/s]
+Capturing CUDA graphs (FULL):  63%|██████▎   | 22/35 [00:00<00:00, 30.35it/s]
+Capturing CUDA graphs (FULL):  74%|███████▍  | 26/35 [00:00<00:00, 31.86it/s]
+Capturing CUDA graphs (FULL):  86%|████████▌ | 30/35 [00:00<00:00, 32.60it/s]
+Capturing CUDA graphs (FULL):  97%|█████████▋| 34/35 [00:01<00:00, 33.85it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:01<00:00, 31.85it/s]
+(EngineCore pid=64) INFO 11-16 07:58:57 [model_runner.py:1127] Graph capturing finished in 4 secs, took 0.22 GiB
+(EngineCore pid=64) INFO 11-16 07:58:57 [gpu_worker.py:971] CUDA graph pool memory: 0.22 GiB (actual), 0.4 GiB (estimated), difference: 0.18 GiB (81.2%).
+(EngineCore pid=64) INFO 11-16 07:58:57 [gpu_worker.py:1034] Free memory on device (78.86/79.27 GiB) on startup. Desired GPU memory utilization is (0.85, 67.38 GiB). Actual usage is 14.58 GiB for consumed memory (weights + non-torch), 1.51 GiB for peak activation, and 0.22 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=54673624576` (50.92 GiB) to fit into requested memory, or `--kv-cache-memory=66995899904` (62.39 GiB) to fully utilize gpu memory. Current kv cache memory in use is 51.28 GiB.
+(EngineCore pid=64) INFO 11-16 07:58:59 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=64) INFO 11-16 07:58:59 [core.py:395] init engine (profile, create kv cache, warmup model) took 43.84 s (compilation: 24.85 s)
+(EngineCore pid=64) WARNING 11-16 07:59:00 [serial_utils.py:78] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+(EngineCore pid=64) INFO 11-16 07:59:00 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=7) WARNING 11-16 07:59:00 [serial_utils.py:78] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+(MainProcess pid=7) INFO 11-16 07:59:00 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Rendering conversations:   0%|          | 0/1319 [00:00<?, ?it/s]
+Rendering conversations:  10%|█         | 137/1319 [00:00<00:00, 1369.49it/s]
+Rendering conversations:  22%|██▏       | 284/1319 [00:00<00:00, 1425.61it/s]
+Rendering conversations:  32%|███▏      | 427/1319 [00:00<00:00, 1424.54it/s]
+Rendering conversations:  44%|████▍     | 578/1319 [00:00<00:00, 1457.40it/s]
+Rendering conversations:  55%|█████▌    | 730/1319 [00:00<00:00, 1477.35it/s]
+Rendering conversations:  67%|██████▋   | 878/1319 [00:00<00:00, 1464.86it/s]
+Rendering conversations:  78%|███████▊  | 1025/1319 [00:00<00:00, 1452.28it/s]
+Rendering conversations:  89%|████████▉ | 1173/1319 [00:00<00:00, 1460.64it/s]
+Rendering conversations: 100%|██████████| 1319/1319 [00:00<00:00, 1449.58it/s]
+
+Processed prompts:   0%|          | 0/1319 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]
+Processed prompts:   0%|          | 1/1319 [00:03<1:06:26,  3.02s/it, est. speed input: 32.73 toks/s, output: 41.66 toks/s]
+Processed prompts:   0%|          | 2/1319 [00:03<31:45,  1.45s/it, est. speed input: 51.97 toks/s, output: 79.89 toks/s]  
+Processed prompts:   0%|          | 5/1319 [00:03<10:25,  2.10it/s, est. speed input: 114.33 toks/s, output: 195.40 toks/s]
+Processed prompts:   1%|          | 8/1319 [00:03<05:38,  3.87it/s, est. speed input: 170.58 toks/s, output: 312.82 toks/s]
+Processed prompts:   1%|          | 11/1319 [00:03<03:45,  5.81it/s, est. speed input: 226.25 toks/s, output: 422.76 toks/s]
+Processed prompts:   1%|          | 14/1319 [00:04<02:36,  8.32it/s, est. speed input: 283.09 toks/s, output: 535.20 toks/s]
+Processed prompts:   1%|▏         | 17/1319 [00:04<02:01, 10.74it/s, est. speed input: 336.14 toks/s, output: 641.53 toks/s]
+Processed prompts:   2%|▏         | 21/1319 [00:04<01:25, 15.15it/s, est. speed input: 408.91 toks/s, output: 788.01 toks/s]
+Processed prompts:   2%|▏         | 25/1319 [00:04<01:19, 16.28it/s, est. speed input: 476.29 toks/s, output: 908.79 toks/s]
+Processed prompts:   2%|▏         | 28/1319 [00:04<01:19, 16.16it/s, est. speed input: 511.20 toks/s, output: 991.32 toks/s]
+Processed prompts:   2%|▏         | 32/1319 [00:04<01:09, 18.51it/s, est. speed input: 564.63 toks/s, output: 1118.06 toks/s]
+Processed prompts:   3%|▎         | 35/1319 [00:04<01:07, 19.16it/s, est. speed input: 593.61 toks/s, output: 1205.75 toks/s]
+Processed prompts:   3%|▎         | 40/1319 [00:05<00:56, 22.71it/s, est. speed input: 672.46 toks/s, output: 1365.41 toks/s]
+Processed prompts:   3%|▎         | 43/1319 [00:05<00:54, 23.49it/s, est. speed input: 724.57 toks/s, output: 1453.71 toks/s]
+Processed prompts:   3%|▎         | 46/1319 [00:05<00:52, 24.12it/s, est. speed input: 760.38 toks/s, output: 1540.00 toks/s]
+Processed prompts:   4%|▍         | 52/1319 [00:05<00:41, 30.34it/s, est. speed input: 833.51 toks/s, output: 1735.97 toks/s]
+Processed prompts:   4%|▍         | 58/1319 [00:05<00:35, 35.87it/s, est. speed input: 919.93 toks/s, output: 1930.40 toks/s]
+Processed prompts:   5%|▍         | 62/1319 [00:05<00:36, 34.03it/s, est. speed input: 966.78 toks/s, output: 2038.02 toks/s]
+Processed prompts:   5%|▌         | 67/1319 [00:05<00:35, 35.19it/s, est. speed input: 1025.67 toks/s, output: 2181.58 toks/s]
+Processed prompts:   5%|▌         | 72/1319 [00:06<00:39, 31.95it/s, est. speed input: 1073.66 toks/s, output: 2302.27 toks/s]
+Processed prompts:   6%|▌         | 77/1319 [00:06<00:35, 34.57it/s, est. speed input: 1136.36 toks/s, output: 2447.70 toks/s]
+Processed prompts:   6%|▋         | 85/1319 [00:06<00:31, 39.80it/s, est. speed input: 1234.35 toks/s, output: 2684.97 toks/s]
+Processed prompts:   7%|▋         | 90/1319 [00:06<00:37, 32.74it/s, est. speed input: 1263.37 toks/s, output: 2777.36 toks/s]
+Processed prompts:   7%|▋         | 94/1319 [00:06<00:36, 33.22it/s, est. speed input: 1300.71 toks/s, output: 2879.68 toks/s]
+Processed prompts:   7%|▋         | 98/1319 [00:06<00:39, 30.57it/s, est. speed input: 1328.33 toks/s, output: 2960.38 toks/s]
+Processed prompts:   8%|▊         | 103/1319 [00:06<00:36, 33.32it/s, est. speed input: 1380.32 toks/s, output: 3095.07 toks/s]
+Processed prompts:   8%|▊         | 107/1319 [00:07<00:34, 34.66it/s, est. speed input: 1415.57 toks/s, output: 3197.71 toks/s]
+Processed prompts:   8%|▊         | 111/1319 [00:07<00:34, 34.70it/s, est. speed input: 1441.55 toks/s, output: 3294.15 toks/s]
+Processed prompts:   9%|▊         | 115/1319 [00:07<00:35, 33.97it/s, est. speed input: 1473.26 toks/s, output: 3384.30 toks/s]
+Processed prompts:   9%|▉         | 121/1319 [00:07<00:32, 36.96it/s, est. speed input: 1535.93 toks/s, output: 3540.63 toks/s]
+Processed prompts:   9%|▉         | 125/1319 [00:07<00:32, 36.38it/s, est. speed input: 1560.67 toks/s, output: 3632.68 toks/s]
+Processed prompts:  10%|▉         | 129/1319 [00:07<00:32, 36.68it/s, est. speed input: 1598.76 toks/s, output: 3726.96 toks/s]
+Processed prompts:  10%|█         | 133/1319 [00:07<00:34, 34.84it/s, est. speed input: 1618.27 toks/s, output: 3809.57 toks/s]
+Processed prompts:  10%|█         | 137/1319 [00:07<00:32, 35.92it/s, est. speed input: 1661.86 toks/s, output: 3904.38 toks/s]
+Processed prompts:  11%|█         | 141/1319 [00:08<00:34, 33.85it/s, est. speed input: 1684.05 toks/s, output: 3982.13 toks/s]
+Processed prompts:  11%|█         | 145/1319 [00:08<00:34, 33.89it/s, est. speed input: 1706.64 toks/s, output: 4068.58 toks/s]
+Processed prompts:  11%|█▏        | 150/1319 [00:08<00:32, 35.91it/s, est. speed input: 1740.58 toks/s, output: 4186.59 toks/s]
+Processed prompts:  12%|█▏        | 157/1319 [00:08<00:26, 44.05it/s, est. speed input: 1798.51 toks/s, output: 4382.25 toks/s]
+Processed prompts:  12%|█▏        | 163/1319 [00:08<00:26, 43.21it/s, est. speed input: 1844.40 toks/s, output: 4520.42 toks/s]
+Processed prompts:  13%|█▎        | 169/1319 [00:08<00:26, 43.44it/s, est. speed input: 1895.18 toks/s, output: 4640.99 toks/s]
+Processed prompts:  13%|█▎        | 174/1319 [00:08<00:28, 39.71it/s, est. speed input: 1927.31 toks/s, output: 4735.67 toks/s]
+Processed prompts:  14%|█▎        | 179/1319 [00:09<00:35, 32.50it/s, est. speed input: 1941.65 toks/s, output: 4793.09 toks/s]
+Processed prompts:  14%|█▍        | 184/1319 [00:09<00:31, 35.54it/s, est. speed input: 1982.60 toks/s, output: 4911.70 toks/s]
+Processed prompts:  14%|█▍        | 188/1319 [00:09<00:34, 32.35it/s, est. speed input: 1991.85 toks/s, output: 4948.31 toks/s]
+Processed prompts:  15%|█▍        | 192/1319 [00:09<00:45, 24.95it/s, est. speed input: 1989.20 toks/s, output: 4936.35 toks/s]
+Processed prompts:  15%|█▌        | 198/1319 [00:09<00:42, 26.50it/s, est. speed input: 2010.43 toks/s, output: 5042.76 toks/s]
+Processed prompts:  15%|█▌        | 202/1319 [00:09<00:45, 24.62it/s, est. speed input: 2021.55 toks/s, output: 5082.55 toks/s](MainProcess pid=7) INFO 11-16 07:59:11 [loggers.py:335] Engine 000: Avg prompt throughput: 3578.6 tokens/s, Avg generation throughput: 7907.4 tokens/s, Running: 255 reqs, Waiting: 861 reqs, GPU KV cache usage: 3.4%, Prefix cache hit rate: 15.2%
+
+Processed prompts:  16%|█▌        | 205/1319 [00:10<00:48, 23.19it/s, est. speed input: 2021.92 toks/s, output: 5108.99 toks/s]
+Processed prompts:  16%|█▌        | 208/1319 [00:10<00:46, 24.12it/s, est. speed input: 2034.99 toks/s, output: 5160.06 toks/s]
+Processed prompts:  16%|█▌        | 211/1319 [00:10<00:44, 24.64it/s, est. speed input: 2053.39 toks/s, output: 5207.97 toks/s]
+Processed prompts:  16%|█▌        | 214/1319 [00:10<00:47, 23.35it/s, est. speed input: 2051.83 toks/s, output: 5239.57 toks/s]
+Processed prompts:  16%|█▋        | 217/1319 [00:10<00:46, 23.79it/s, est. speed input: 2053.55 toks/s, output: 5253.48 toks/s]
+Processed prompts:  17%|█▋        | 220/1319 [00:10<00:53, 20.42it/s, est. speed input: 2041.68 toks/s, output: 5239.88 toks/s]
+Processed prompts:  17%|█▋        | 223/1319 [00:10<00:48, 22.42it/s, est. speed input: 2051.73 toks/s, output: 5276.86 toks/s]
+Processed prompts:  17%|█▋        | 226/1319 [00:11<00:48, 22.71it/s, est. speed input: 2060.48 toks/s, output: 5306.31 toks/s]
+Processed prompts:  17%|█▋        | 230/1319 [00:11<00:41, 26.27it/s, est. speed input: 2091.03 toks/s, output: 5393.87 toks/s]
+Processed prompts:  18%|█▊        | 233/1319 [00:11<00:55, 19.66it/s, est. speed input: 2071.43 toks/s, output: 5365.06 toks/s]
+Processed prompts:  18%|█▊        | 236/1319 [00:11<00:53, 20.23it/s, est. speed input: 2069.69 toks/s, output: 5347.17 toks/s]
+Processed prompts:  18%|█▊        | 240/1319 [00:11<00:47, 22.71it/s, est. speed input: 2090.64 toks/s, output: 5405.59 toks/s]
+Processed prompts:  19%|█▊        | 245/1319 [00:11<00:40, 26.55it/s, est. speed input: 2114.86 toks/s, output: 5482.55 toks/s]
+Processed prompts:  19%|█▉        | 251/1319 [00:12<00:39, 26.85it/s, est. speed input: 2127.36 toks/s, output: 5535.16 toks/s]
+Processed prompts:  19%|█▉        | 255/1319 [00:12<00:38, 27.61it/s, est. speed input: 2147.75 toks/s, output: 5601.63 toks/s]
+Processed prompts:  20%|█▉        | 258/1319 [00:12<00:45, 23.10it/s, est. speed input: 2133.95 toks/s, output: 5579.23 toks/s]
+Processed prompts:  20%|█▉        | 261/1319 [00:12<00:46, 22.94it/s, est. speed input: 2132.99 toks/s, output: 5572.42 toks/s]
+Processed prompts:  20%|██        | 264/1319 [00:12<00:44, 23.81it/s, est. speed input: 2138.40 toks/s, output: 5611.88 toks/s]
+Processed prompts:  20%|██        | 268/1319 [00:12<00:42, 24.54it/s, est. speed input: 2143.35 toks/s, output: 5654.23 toks/s]
+Processed prompts:  21%|██        | 271/1319 [00:12<00:45, 23.29it/s, est. speed input: 2139.17 toks/s, output: 5637.23 toks/s]
+Processed prompts:  21%|██        | 275/1319 [00:13<00:41, 24.90it/s, est. speed input: 2147.47 toks/s, output: 5644.11 toks/s]
+Processed prompts:  21%|██        | 278/1319 [00:13<00:40, 25.60it/s, est. speed input: 2159.50 toks/s, output: 5686.74 toks/s]
+Processed prompts:  21%|██▏       | 281/1319 [00:13<00:56, 18.36it/s, est. speed input: 2135.71 toks/s, output: 5636.12 toks/s]
+Processed prompts:  22%|██▏       | 284/1319 [00:13<00:51, 20.11it/s, est. speed input: 2138.09 toks/s, output: 5643.85 toks/s]
+Processed prompts:  22%|██▏       | 288/1319 [00:13<00:44, 23.03it/s, est. speed input: 2148.08 toks/s, output: 5663.55 toks/s]
+Processed prompts:  22%|██▏       | 291/1319 [00:13<00:48, 21.05it/s, est. speed input: 2147.07 toks/s, output: 5680.09 toks/s]
+Processed prompts:  23%|██▎       | 298/1319 [00:13<00:33, 30.68it/s, est. speed input: 2176.64 toks/s, output: 5777.50 toks/s]
+Processed prompts:  23%|██▎       | 302/1319 [00:14<00:36, 27.61it/s, est. speed input: 2175.46 toks/s, output: 5768.96 toks/s]
+Processed prompts:  23%|██▎       | 306/1319 [00:14<00:34, 29.49it/s, est. speed input: 2189.55 toks/s, output: 5788.76 toks/s]
+Processed prompts:  24%|██▎       | 310/1319 [00:14<00:40, 24.79it/s, est. speed input: 2183.03 toks/s, output: 5772.77 toks/s]
+Processed prompts:  24%|██▍       | 317/1319 [00:14<00:32, 31.02it/s, est. speed input: 2207.75 toks/s, output: 5836.08 toks/s]
+Processed prompts:  24%|██▍       | 321/1319 [00:14<00:35, 28.40it/s, est. speed input: 2209.07 toks/s, output: 5852.74 toks/s]
+Processed prompts:  25%|██▍       | 326/1319 [00:14<00:32, 30.73it/s, est. speed input: 2219.46 toks/s, output: 5894.44 toks/s]
+Processed prompts:  25%|██▌       | 330/1319 [00:15<00:37, 26.61it/s, est. speed input: 2215.51 toks/s, output: 5905.98 toks/s]
+Processed prompts:  26%|██▌       | 337/1319 [00:15<00:30, 31.99it/s, est. speed input: 2242.17 toks/s, output: 5984.75 toks/s]
+Processed prompts:  26%|██▌       | 342/1319 [00:15<00:30, 31.73it/s, est. speed input: 2254.24 toks/s, output: 5998.71 toks/s]
+Processed prompts:  26%|██▌       | 346/1319 [00:15<00:31, 31.02it/s, est. speed input: 2260.56 toks/s, output: 6025.64 toks/s]
+Processed prompts:  27%|██▋       | 351/1319 [00:15<00:29, 32.76it/s, est. speed input: 2271.86 toks/s, output: 6061.81 toks/s]
+Processed prompts:  27%|██▋       | 355/1319 [00:15<00:30, 31.61it/s, est. speed input: 2279.52 toks/s, output: 6094.75 toks/s]
+Processed prompts:  27%|██▋       | 359/1319 [00:15<00:30, 31.39it/s, est. speed input: 2289.66 toks/s, output: 6121.82 toks/s]
+Processed prompts:  28%|██▊       | 363/1319 [00:16<00:32, 29.76it/s, est. speed input: 2294.30 toks/s, output: 6140.24 toks/s]
+Processed prompts:  28%|██▊       | 367/1319 [00:16<00:31, 30.34it/s, est. speed input: 2303.83 toks/s, output: 6174.33 toks/s]
+Processed prompts:  28%|██▊       | 375/1319 [00:16<00:28, 33.48it/s, est. speed input: 2332.08 toks/s, output: 6251.05 toks/s]
+Processed prompts:  29%|██▊       | 379/1319 [00:16<00:27, 34.74it/s, est. speed input: 2345.39 toks/s, output: 6286.75 toks/s]
+Processed prompts:  29%|██▉       | 383/1319 [00:16<00:29, 31.78it/s, est. speed input: 2347.02 toks/s, output: 6306.59 toks/s]
+Processed prompts:  29%|██▉       | 388/1319 [00:16<00:27, 34.25it/s, est. speed input: 2363.53 toks/s, output: 6367.04 toks/s]
+Processed prompts:  30%|██▉       | 393/1319 [00:16<00:25, 36.41it/s, est. speed input: 2376.72 toks/s, output: 6401.62 toks/s]
+Processed prompts:  30%|███       | 398/1319 [00:17<00:24, 37.98it/s, est. speed input: 2387.97 toks/s, output: 6428.39 toks/s]
+Processed prompts:  31%|███       | 403/1319 [00:17<00:24, 37.74it/s, est. speed input: 2402.08 toks/s, output: 6464.21 toks/s]
+Processed prompts:  31%|███       | 407/1319 [00:17<00:27, 32.83it/s, est. speed input: 2403.17 toks/s, output: 6465.42 toks/s]
+Processed prompts:  31%|███       | 411/1319 [00:17<00:30, 29.37it/s, est. speed input: 2402.27 toks/s, output: 6470.13 toks/s]
+Processed prompts:  31%|███▏      | 415/1319 [00:17<00:29, 30.19it/s, est. speed input: 2408.82 toks/s, output: 6489.70 toks/s]
+Processed prompts:  32%|███▏      | 419/1319 [00:17<00:28, 31.21it/s, est. speed input: 2413.89 toks/s, output: 6512.62 toks/s]
+Processed prompts:  32%|███▏      | 423/1319 [00:17<00:28, 31.50it/s, est. speed input: 2421.84 toks/s, output: 6534.49 toks/s]
+Processed prompts:  32%|███▏      | 427/1319 [00:18<00:28, 30.86it/s, est. speed input: 2429.40 toks/s, output: 6550.89 toks/s]
+Processed prompts:  33%|███▎      | 432/1319 [00:18<00:27, 32.73it/s, est. speed input: 2442.68 toks/s, output: 6587.25 toks/s]
+Processed prompts:  33%|███▎      | 436/1319 [00:18<00:27, 31.77it/s, est. speed input: 2445.10 toks/s, output: 6597.02 toks/s]
+Processed prompts:  33%|███▎      | 440/1319 [00:18<00:30, 29.21it/s, est. speed input: 2445.81 toks/s, output: 6589.23 toks/s]
+Processed prompts:  34%|███▎      | 444/1319 [00:18<00:29, 29.29it/s, est. speed input: 2450.90 toks/s, output: 6607.34 toks/s]
+Processed prompts:  34%|███▍      | 448/1319 [00:18<00:30, 28.86it/s, est. speed input: 2453.54 toks/s, output: 6618.85 toks/s]
+Processed prompts:  34%|███▍      | 451/1319 [00:18<00:34, 25.13it/s, est. speed input: 2447.89 toks/s, output: 6609.32 toks/s]
+Processed prompts:  34%|███▍      | 455/1319 [00:19<00:35, 24.53it/s, est. speed input: 2449.02 toks/s, output: 6624.48 toks/s]
+Processed prompts:  35%|███▍      | 458/1319 [00:19<00:37, 23.07it/s, est. speed input: 2443.11 toks/s, output: 6609.23 toks/s]
+Processed prompts:  35%|███▌      | 462/1319 [00:19<00:32, 26.32it/s, est. speed input: 2451.67 toks/s, output: 6635.74 toks/s]
+Processed prompts:  35%|███▌      | 466/1319 [00:19<00:30, 28.01it/s, est. speed input: 2461.79 toks/s, output: 6664.81 toks/s]
+Processed prompts:  36%|███▌      | 470/1319 [00:19<00:29, 28.90it/s, est. speed input: 2468.07 toks/s, output: 6689.12 toks/s]
+Processed prompts:  36%|███▌      | 473/1319 [00:19<00:29, 28.36it/s, est. speed input: 2471.11 toks/s, output: 6705.84 toks/s]
+Processed prompts:  36%|███▌      | 477/1319 [00:19<00:29, 28.79it/s, est. speed input: 2476.23 toks/s, output: 6716.81 toks/s](MainProcess pid=7) INFO 11-16 07:59:21 [loggers.py:335] Engine 000: Avg prompt throughput: 2422.5 tokens/s, Avg generation throughput: 8208.3 tokens/s, Running: 255 reqs, Waiting: 583 reqs, GPU KV cache usage: 3.2%, Prefix cache hit rate: 15.3%
+
+Processed prompts:  36%|███▋      | 481/1319 [00:20<00:28, 29.40it/s, est. speed input: 2482.14 toks/s, output: 6738.53 toks/s]
+Processed prompts:  37%|███▋      | 484/1319 [00:20<00:29, 28.67it/s, est. speed input: 2482.96 toks/s, output: 6755.85 toks/s]
+Processed prompts:  37%|███▋      | 487/1319 [00:20<00:35, 23.41it/s, est. speed input: 2475.09 toks/s, output: 6729.15 toks/s]
+Processed prompts:  37%|███▋      | 490/1319 [00:20<00:35, 23.22it/s, est. speed input: 2477.01 toks/s, output: 6731.71 toks/s]
+Processed prompts:  37%|███▋      | 494/1319 [00:20<00:32, 25.05it/s, est. speed input: 2481.86 toks/s, output: 6747.96 toks/s]
+Processed prompts:  38%|███▊      | 497/1319 [00:20<00:36, 22.83it/s, est. speed input: 2477.11 toks/s, output: 6729.80 toks/s]
+Processed prompts:  38%|███▊      | 501/1319 [00:20<00:31, 26.23it/s, est. speed input: 2482.95 toks/s, output: 6743.00 toks/s]
+Processed prompts:  38%|███▊      | 504/1319 [00:20<00:30, 26.47it/s, est. speed input: 2483.33 toks/s, output: 6747.04 toks/s]
+Processed prompts:  39%|███▊      | 511/1319 [00:21<00:26, 30.26it/s, est. speed input: 2491.46 toks/s, output: 6761.11 toks/s]
+Processed prompts:  39%|███▉      | 515/1319 [00:21<00:26, 30.08it/s, est. speed input: 2496.31 toks/s, output: 6761.65 toks/s]
+Processed prompts:  39%|███▉      | 518/1319 [00:21<00:27, 28.67it/s, est. speed input: 2498.17 toks/s, output: 6754.85 toks/s]
+Processed prompts:  40%|███▉      | 524/1319 [00:21<00:23, 33.46it/s, est. speed input: 2513.20 toks/s, output: 6790.26 toks/s]
+Processed prompts:  40%|████      | 528/1319 [00:21<00:22, 34.51it/s, est. speed input: 2519.16 toks/s, output: 6810.79 toks/s]
+Processed prompts:  40%|████      | 532/1319 [00:21<00:34, 22.80it/s, est. speed input: 2500.75 toks/s, output: 6771.74 toks/s]
+Processed prompts:  41%|████      | 536/1319 [00:22<00:31, 24.47it/s, est. speed input: 2506.95 toks/s, output: 6798.46 toks/s]
+Processed prompts:  41%|████      | 539/1319 [00:22<00:38, 20.14it/s, est. speed input: 2497.62 toks/s, output: 6763.02 toks/s]
+Processed prompts:  41%|████      | 542/1319 [00:22<00:35, 21.91it/s, est. speed input: 2498.94 toks/s, output: 6766.69 toks/s]
+Processed prompts:  41%|████▏     | 545/1319 [00:22<00:38, 20.17it/s, est. speed input: 2495.62 toks/s, output: 6755.54 toks/s]
+Processed prompts:  42%|████▏     | 548/1319 [00:22<00:35, 21.53it/s, est. speed input: 2495.29 toks/s, output: 6751.54 toks/s]
+Processed prompts:  42%|████▏     | 553/1319 [00:22<00:28, 26.82it/s, est. speed input: 2504.92 toks/s, output: 6789.09 toks/s]
+Processed prompts:  42%|████▏     | 556/1319 [00:23<00:30, 25.41it/s, est. speed input: 2501.28 toks/s, output: 6786.38 toks/s]
+Processed prompts:  43%|████▎     | 561/1319 [00:23<00:26, 29.07it/s, est. speed input: 2511.13 toks/s, output: 6814.19 toks/s]
+Processed prompts:  43%|████▎     | 565/1319 [00:23<00:25, 29.31it/s, est. speed input: 2513.92 toks/s, output: 6822.74 toks/s]
+Processed prompts:  43%|████▎     | 569/1319 [00:23<00:24, 30.50it/s, est. speed input: 2518.77 toks/s, output: 6839.45 toks/s]
+Processed prompts:  44%|████▎     | 574/1319 [00:23<00:21, 34.67it/s, est. speed input: 2528.44 toks/s, output: 6864.01 toks/s]
+Processed prompts:  44%|████▍     | 578/1319 [00:23<00:21, 35.13it/s, est. speed input: 2532.78 toks/s, output: 6872.43 toks/s]
+Processed prompts:  44%|████▍     | 582/1319 [00:23<00:26, 27.96it/s, est. speed input: 2529.90 toks/s, output: 6862.13 toks/s]
+Processed prompts:  44%|████▍     | 586/1319 [00:23<00:26, 28.19it/s, est. speed input: 2529.61 toks/s, output: 6868.13 toks/s]
+Processed prompts:  45%|████▍     | 591/1319 [00:24<00:23, 31.16it/s, est. speed input: 2536.04 toks/s, output: 6889.25 toks/s]
+Processed prompts:  45%|████▌     | 595/1319 [00:24<00:21, 32.98it/s, est. speed input: 2546.80 toks/s, output: 6918.11 toks/s]
+Processed prompts:  45%|████▌     | 599/1319 [00:24<00:20, 34.57it/s, est. speed input: 2553.04 toks/s, output: 6937.01 toks/s]
+Processed prompts:  46%|████▌     | 603/1319 [00:24<00:24, 28.90it/s, est. speed input: 2547.50 toks/s, output: 6925.87 toks/s]
+Processed prompts:  46%|████▌     | 607/1319 [00:24<00:27, 25.81it/s, est. speed input: 2542.71 toks/s, output: 6918.65 toks/s]
+Processed prompts:  46%|████▋     | 611/1319 [00:24<00:24, 28.65it/s, est. speed input: 2551.14 toks/s, output: 6936.20 toks/s]
+Processed prompts:  47%|████▋     | 615/1319 [00:24<00:24, 28.53it/s, est. speed input: 2551.89 toks/s, output: 6940.76 toks/s]
+Processed prompts:  47%|████▋     | 619/1319 [00:25<00:25, 27.85it/s, est. speed input: 2552.05 toks/s, output: 6938.83 toks/s]
+Processed prompts:  47%|████▋     | 624/1319 [00:25<00:22, 30.27it/s, est. speed input: 2558.88 toks/s, output: 6954.28 toks/s]
+Processed prompts:  48%|████▊     | 628/1319 [00:25<00:23, 29.55it/s, est. speed input: 2559.78 toks/s, output: 6963.47 toks/s]
+Processed prompts:  48%|████▊     | 632/1319 [00:25<00:23, 29.37it/s, est. speed input: 2559.82 toks/s, output: 6964.78 toks/s]
+Processed prompts:  48%|████▊     | 635/1319 [00:25<00:30, 22.50it/s, est. speed input: 2550.01 toks/s, output: 6934.58 toks/s]
+Processed prompts:  49%|████▊     | 640/1319 [00:25<00:27, 24.93it/s, est. speed input: 2555.87 toks/s, output: 6952.81 toks/s]
+Processed prompts:  49%|████▉     | 645/1319 [00:26<00:22, 30.01it/s, est. speed input: 2565.87 toks/s, output: 6978.62 toks/s]
+Processed prompts:  49%|████▉     | 649/1319 [00:26<00:22, 29.79it/s, est. speed input: 2568.13 toks/s, output: 6986.40 toks/s]
+Processed prompts:  50%|████▉     | 653/1319 [00:26<00:27, 24.01it/s, est. speed input: 2559.84 toks/s, output: 6964.85 toks/s]
+Processed prompts:  50%|████▉     | 658/1319 [00:26<00:24, 27.42it/s, est. speed input: 2565.24 toks/s, output: 6978.57 toks/s]
+Processed prompts:  50%|█████     | 662/1319 [00:26<00:23, 27.49it/s, est. speed input: 2569.03 toks/s, output: 6985.69 toks/s]
+Processed prompts:  51%|█████     | 667/1319 [00:26<00:20, 31.32it/s, est. speed input: 2576.01 toks/s, output: 7009.88 toks/s]
+Processed prompts:  51%|█████     | 671/1319 [00:26<00:20, 31.05it/s, est. speed input: 2578.07 toks/s, output: 7017.53 toks/s]
+Processed prompts:  51%|█████     | 675/1319 [00:27<00:19, 32.62it/s, est. speed input: 2584.06 toks/s, output: 7040.62 toks/s]
+Processed prompts:  51%|█████▏    | 679/1319 [00:27<00:19, 32.72it/s, est. speed input: 2589.90 toks/s, output: 7066.40 toks/s]
+Processed prompts:  52%|█████▏    | 683/1319 [00:27<00:23, 26.84it/s, est. speed input: 2584.71 toks/s, output: 7051.59 toks/s]
+Processed prompts:  52%|█████▏    | 687/1319 [00:27<00:21, 29.40it/s, est. speed input: 2589.77 toks/s, output: 7068.38 toks/s]
+Processed prompts:  52%|█████▏    | 691/1319 [00:27<00:22, 27.38it/s, est. speed input: 2586.80 toks/s, output: 7062.49 toks/s]
+Processed prompts:  53%|█████▎    | 697/1319 [00:27<00:18, 32.85it/s, est. speed input: 2595.79 toks/s, output: 7086.25 toks/s]
+Processed prompts:  53%|█████▎    | 701/1319 [00:27<00:19, 31.67it/s, est. speed input: 2598.42 toks/s, output: 7099.37 toks/s]
+Processed prompts:  53%|█████▎    | 705/1319 [00:28<00:19, 30.90it/s, est. speed input: 2602.03 toks/s, output: 7128.99 toks/s]
+Processed prompts:  54%|█████▍    | 709/1319 [00:28<00:18, 32.87it/s, est. speed input: 2609.71 toks/s, output: 7144.80 toks/s]
+Processed prompts:  54%|█████▍    | 713/1319 [00:28<00:23, 25.50it/s, est. speed input: 2603.97 toks/s, output: 7125.33 toks/s]
+Processed prompts:  54%|█████▍    | 716/1319 [00:28<00:27, 22.01it/s, est. speed input: 2596.31 toks/s, output: 7104.80 toks/s]
+Processed prompts:  55%|█████▍    | 719/1319 [00:28<00:27, 21.98it/s, est. speed input: 2593.07 toks/s, output: 7092.69 toks/s]
+Processed prompts:  55%|█████▍    | 722/1319 [00:28<00:29, 20.20it/s, est. speed input: 2585.98 toks/s, output: 7080.79 toks/s]
+Processed prompts:  55%|█████▌    | 728/1319 [00:29<00:21, 26.96it/s, est. speed input: 2595.78 toks/s, output: 7116.51 toks/s]
+Processed prompts:  55%|█████▌    | 731/1319 [00:29<00:23, 25.56it/s, est. speed input: 2593.67 toks/s, output: 7111.01 toks/s]
+Processed prompts:  56%|█████▌    | 735/1319 [00:29<00:21, 27.69it/s, est. speed input: 2596.13 toks/s, output: 7125.44 toks/s]
+Processed prompts:  56%|█████▌    | 740/1319 [00:29<00:18, 31.05it/s, est. speed input: 2602.89 toks/s, output: 7150.22 toks/s]
+Processed prompts:  57%|█████▋    | 747/1319 [00:29<00:15, 37.69it/s, est. speed input: 2620.02 toks/s, output: 7195.90 toks/s]
+Processed prompts:  57%|█████▋    | 751/1319 [00:29<00:16, 33.79it/s, est. speed input: 2621.04 toks/s, output: 7195.81 toks/s]
+Processed prompts:  57%|█████▋    | 755/1319 [00:29<00:18, 30.21it/s, est. speed input: 2622.43 toks/s, output: 7193.36 toks/s](MainProcess pid=7) INFO 11-16 07:59:31 [loggers.py:335] Engine 000: Avg prompt throughput: 2496.9 tokens/s, Avg generation throughput: 8219.4 tokens/s, Running: 255 reqs, Waiting: 305 reqs, GPU KV cache usage: 3.4%, Prefix cache hit rate: 15.2%
+
+Processed prompts:  58%|█████▊    | 759/1319 [00:30<00:21, 26.54it/s, est. speed input: 2617.85 toks/s, output: 7184.76 toks/s]
+Processed prompts:  58%|█████▊    | 762/1319 [00:30<00:24, 22.65it/s, est. speed input: 2610.86 toks/s, output: 7166.07 toks/s]
+Processed prompts:  58%|█████▊    | 765/1319 [00:30<00:25, 21.96it/s, est. speed input: 2609.84 toks/s, output: 7160.42 toks/s]
+Processed prompts:  58%|█████▊    | 768/1319 [00:30<00:24, 22.22it/s, est. speed input: 2608.67 toks/s, output: 7156.55 toks/s]
+Processed prompts:  59%|█████▊    | 773/1319 [00:30<00:20, 27.10it/s, est. speed input: 2614.08 toks/s, output: 7172.14 toks/s]
+Processed prompts:  59%|█████▉    | 777/1319 [00:30<00:19, 27.88it/s, est. speed input: 2615.43 toks/s, output: 7179.28 toks/s]
+Processed prompts:  59%|█████▉    | 780/1319 [00:30<00:20, 26.23it/s, est. speed input: 2614.13 toks/s, output: 7179.28 toks/s]
+Processed prompts:  59%|█████▉    | 783/1319 [00:31<00:20, 25.92it/s, est. speed input: 2613.56 toks/s, output: 7173.32 toks/s]
+Processed prompts:  60%|█████▉    | 787/1319 [00:31<00:19, 26.81it/s, est. speed input: 2614.48 toks/s, output: 7177.76 toks/s]
+Processed prompts:  60%|█████▉    | 790/1319 [00:31<00:20, 25.77it/s, est. speed input: 2614.12 toks/s, output: 7176.02 toks/s]
+Processed prompts:  60%|██████    | 796/1319 [00:31<00:16, 31.05it/s, est. speed input: 2624.24 toks/s, output: 7203.98 toks/s]
+Processed prompts:  61%|██████    | 800/1319 [00:31<00:18, 28.25it/s, est. speed input: 2623.83 toks/s, output: 7205.72 toks/s]
+Processed prompts:  61%|██████    | 804/1319 [00:31<00:16, 30.43it/s, est. speed input: 2626.87 toks/s, output: 7215.99 toks/s]
+Processed prompts:  61%|██████▏   | 808/1319 [00:31<00:16, 31.30it/s, est. speed input: 2630.93 toks/s, output: 7221.73 toks/s]
+Processed prompts:  62%|██████▏   | 812/1319 [00:32<00:22, 22.95it/s, est. speed input: 2620.81 toks/s, output: 7197.14 toks/s]
+Processed prompts:  62%|██████▏   | 816/1319 [00:32<00:20, 24.96it/s, est. speed input: 2622.27 toks/s, output: 7198.86 toks/s]
+Processed prompts:  62%|██████▏   | 820/1319 [00:32<00:19, 25.14it/s, est. speed input: 2623.38 toks/s, output: 7199.20 toks/s]
+Processed prompts:  62%|██████▏   | 823/1319 [00:32<00:19, 26.09it/s, est. speed input: 2624.49 toks/s, output: 7202.25 toks/s]
+Processed prompts:  63%|██████▎   | 826/1319 [00:32<00:18, 26.66it/s, est. speed input: 2625.38 toks/s, output: 7200.99 toks/s]
+Processed prompts:  63%|██████▎   | 830/1319 [00:32<00:20, 24.33it/s, est. speed input: 2620.70 toks/s, output: 7187.01 toks/s]
+Processed prompts:  63%|██████▎   | 837/1319 [00:32<00:15, 31.86it/s, est. speed input: 2633.81 toks/s, output: 7214.29 toks/s]
+Processed prompts:  64%|██████▍   | 841/1319 [00:33<00:15, 31.77it/s, est. speed input: 2635.38 toks/s, output: 7221.87 toks/s]
+Processed prompts:  64%|██████▍   | 845/1319 [00:33<00:14, 31.97it/s, est. speed input: 2638.29 toks/s, output: 7225.42 toks/s]
+Processed prompts:  64%|██████▍   | 850/1319 [00:33<00:13, 35.08it/s, est. speed input: 2644.80 toks/s, output: 7240.18 toks/s]
+Processed prompts:  65%|██████▍   | 854/1319 [00:33<00:14, 32.18it/s, est. speed input: 2646.25 toks/s, output: 7240.46 toks/s]
+Processed prompts:  65%|██████▌   | 858/1319 [00:33<00:14, 31.46it/s, est. speed input: 2648.25 toks/s, output: 7249.35 toks/s]
+Processed prompts:  65%|██████▌   | 862/1319 [00:33<00:14, 32.63it/s, est. speed input: 2651.90 toks/s, output: 7258.67 toks/s]
+Processed prompts:  66%|██████▌   | 866/1319 [00:33<00:13, 32.61it/s, est. speed input: 2654.31 toks/s, output: 7270.25 toks/s]
+Processed prompts:  66%|██████▌   | 870/1319 [00:33<00:14, 30.71it/s, est. speed input: 2654.16 toks/s, output: 7270.27 toks/s]
+Processed prompts:  66%|██████▋   | 874/1319 [00:34<00:14, 30.47it/s, est. speed input: 2655.18 toks/s, output: 7269.95 toks/s]
+Processed prompts:  67%|██████▋   | 878/1319 [00:34<00:16, 26.53it/s, est. speed input: 2652.51 toks/s, output: 7264.05 toks/s]
+Processed prompts:  67%|██████▋   | 882/1319 [00:34<00:15, 27.80it/s, est. speed input: 2654.60 toks/s, output: 7274.42 toks/s]
+Processed prompts:  67%|██████▋   | 885/1319 [00:34<00:15, 27.86it/s, est. speed input: 2658.75 toks/s, output: 7279.59 toks/s]
+Processed prompts:  67%|██████▋   | 889/1319 [00:34<00:19, 22.39it/s, est. speed input: 2650.40 toks/s, output: 7256.06 toks/s]
+Processed prompts:  68%|██████▊   | 892/1319 [00:34<00:18, 23.26it/s, est. speed input: 2649.55 toks/s, output: 7252.08 toks/s]
+Processed prompts:  68%|██████▊   | 896/1319 [00:35<00:15, 26.46it/s, est. speed input: 2652.98 toks/s, output: 7266.01 toks/s]
+Processed prompts:  68%|██████▊   | 901/1319 [00:35<00:13, 31.98it/s, est. speed input: 2660.23 toks/s, output: 7287.21 toks/s]
+Processed prompts:  69%|██████▊   | 905/1319 [00:35<00:16, 24.44it/s, est. speed input: 2652.08 toks/s, output: 7274.56 toks/s]
+Processed prompts:  69%|██████▉   | 913/1319 [00:35<00:12, 33.39it/s, est. speed input: 2668.82 toks/s, output: 7321.04 toks/s]
+Processed prompts:  70%|██████▉   | 917/1319 [00:35<00:13, 30.68it/s, est. speed input: 2667.37 toks/s, output: 7315.71 toks/s]
+Processed prompts:  70%|██████▉   | 921/1319 [00:35<00:16, 23.70it/s, est. speed input: 2658.02 toks/s, output: 7291.04 toks/s]
+Processed prompts:  70%|███████   | 924/1319 [00:36<00:17, 23.11it/s, est. speed input: 2655.51 toks/s, output: 7285.77 toks/s]
+Processed prompts:  70%|███████   | 928/1319 [00:36<00:15, 24.74it/s, est. speed input: 2657.45 toks/s, output: 7291.44 toks/s]
+Processed prompts:  71%|███████   | 932/1319 [00:36<00:13, 27.74it/s, est. speed input: 2662.50 toks/s, output: 7304.83 toks/s]
+Processed prompts:  71%|███████   | 936/1319 [00:36<00:14, 25.55it/s, est. speed input: 2659.31 toks/s, output: 7298.62 toks/s]
+Processed prompts:  71%|███████▏  | 940/1319 [00:36<00:14, 26.96it/s, est. speed input: 2659.68 toks/s, output: 7299.90 toks/s]
+Processed prompts:  71%|███████▏  | 943/1319 [00:36<00:15, 24.27it/s, est. speed input: 2658.85 toks/s, output: 7298.92 toks/s]
+Processed prompts:  72%|███████▏  | 947/1319 [00:36<00:14, 25.73it/s, est. speed input: 2660.90 toks/s, output: 7305.15 toks/s]
+Processed prompts:  72%|███████▏  | 951/1319 [00:37<00:12, 28.81it/s, est. speed input: 2663.29 toks/s, output: 7312.38 toks/s]
+Processed prompts:  72%|███████▏  | 955/1319 [00:37<00:17, 20.55it/s, est. speed input: 2651.78 toks/s, output: 7278.97 toks/s]
+Processed prompts:  73%|███████▎  | 958/1319 [00:37<00:17, 20.86it/s, est. speed input: 2651.78 toks/s, output: 7276.96 toks/s]
+Processed prompts:  73%|███████▎  | 962/1319 [00:37<00:14, 24.25it/s, est. speed input: 2655.51 toks/s, output: 7290.97 toks/s]
+Processed prompts:  73%|███████▎  | 969/1319 [00:37<00:11, 30.75it/s, est. speed input: 2664.63 toks/s, output: 7316.57 toks/s]
+Processed prompts:  74%|███████▍  | 976/1319 [00:37<00:08, 38.26it/s, est. speed input: 2673.21 toks/s, output: 7341.30 toks/s]
+Processed prompts:  74%|███████▍  | 981/1319 [00:38<00:10, 32.58it/s, est. speed input: 2673.92 toks/s, output: 7338.35 toks/s]
+Processed prompts:  75%|███████▍  | 985/1319 [00:38<00:14, 23.01it/s, est. speed input: 2660.94 toks/s, output: 7298.90 toks/s]
+Processed prompts:  75%|███████▍  | 988/1319 [00:38<00:15, 21.90it/s, est. speed input: 2660.13 toks/s, output: 7308.39 toks/s]
+Processed prompts:  75%|███████▌  | 991/1319 [00:38<00:14, 21.99it/s, est. speed input: 2658.76 toks/s, output: 7300.04 toks/s]
+Processed prompts:  76%|███████▌  | 996/1319 [00:38<00:12, 25.69it/s, est. speed input: 2661.25 toks/s, output: 7305.27 toks/s]
+Processed prompts:  76%|███████▌  | 1000/1319 [00:38<00:11, 27.31it/s, est. speed input: 2666.71 toks/s, output: 7323.30 toks/s]
+Processed prompts:  76%|███████▌  | 1005/1319 [00:39<00:10, 30.88it/s, est. speed input: 2671.66 toks/s, output: 7338.74 toks/s]
+Processed prompts:  76%|███████▋  | 1009/1319 [00:39<00:14, 22.04it/s, est. speed input: 2659.29 toks/s, output: 7306.92 toks/s]
+Processed prompts:  77%|███████▋  | 1012/1319 [00:39<00:14, 20.58it/s, est. speed input: 2655.82 toks/s, output: 7298.33 toks/s]
+Processed prompts:  77%|███████▋  | 1015/1319 [00:39<00:13, 22.27it/s, est. speed input: 2656.08 toks/s, output: 7294.70 toks/s]
+Processed prompts:  77%|███████▋  | 1018/1319 [00:39<00:13, 22.51it/s, est. speed input: 2656.73 toks/s, output: 7295.39 toks/s]
+Processed prompts:  78%|███████▊  | 1024/1319 [00:39<00:10, 26.90it/s, est. speed input: 2662.12 toks/s, output: 7308.08 toks/s](MainProcess pid=7) INFO 11-16 07:59:41 [loggers.py:335] Engine 000: Avg prompt throughput: 2424.4 tokens/s, Avg generation throughput: 8232.3 tokens/s, Running: 255 reqs, Waiting: 36 reqs, GPU KV cache usage: 3.7%, Prefix cache hit rate: 15.2%
+
+Processed prompts:  78%|███████▊  | 1029/1319 [00:40<00:09, 30.51it/s, est. speed input: 2664.51 toks/s, output: 7316.31 toks/s]
+Processed prompts:  78%|███████▊  | 1034/1319 [00:40<00:08, 31.86it/s, est. speed input: 2668.12 toks/s, output: 7332.97 toks/s]
+Processed prompts:  79%|███████▊  | 1038/1319 [00:40<00:09, 28.84it/s, est. speed input: 2668.74 toks/s, output: 7336.21 toks/s]
+Processed prompts:  79%|███████▉  | 1044/1319 [00:40<00:08, 33.40it/s, est. speed input: 2676.10 toks/s, output: 7355.22 toks/s]
+Processed prompts:  79%|███████▉  | 1048/1319 [00:40<00:08, 32.99it/s, est. speed input: 2678.83 toks/s, output: 7357.28 toks/s]
+Processed prompts:  80%|███████▉  | 1052/1319 [00:40<00:09, 28.40it/s, est. speed input: 2678.51 toks/s, output: 7351.91 toks/s]
+Processed prompts:  80%|████████  | 1057/1319 [00:41<00:08, 30.31it/s, est. speed input: 2680.75 toks/s, output: 7364.49 toks/s]
+Processed prompts:  80%|████████  | 1061/1319 [00:41<00:08, 28.76it/s, est. speed input: 2681.91 toks/s, output: 7363.11 toks/s]
+Processed prompts:  81%|████████  | 1064/1319 [00:41<00:10, 25.05it/s, est. speed input: 2678.36 toks/s, output: 7364.71 toks/s]
+Processed prompts:  81%|████████  | 1071/1319 [00:41<00:07, 33.09it/s, est. speed input: 2688.39 toks/s, output: 7400.29 toks/s]
+Processed prompts:  82%|████████▏ | 1076/1319 [00:41<00:07, 33.43it/s, est. speed input: 2692.22 toks/s, output: 7405.54 toks/s]
+Processed prompts:  82%|████████▏ | 1083/1319 [00:41<00:05, 41.46it/s, est. speed input: 2705.47 toks/s, output: 7447.15 toks/s]
+Processed prompts:  82%|████████▏ | 1088/1319 [00:41<00:05, 43.20it/s, est. speed input: 2710.68 toks/s, output: 7466.85 toks/s]
+Processed prompts:  83%|████████▎ | 1095/1319 [00:41<00:04, 49.75it/s, est. speed input: 2719.73 toks/s, output: 7494.18 toks/s]
+Processed prompts:  83%|████████▎ | 1101/1319 [00:42<00:04, 47.02it/s, est. speed input: 2724.05 toks/s, output: 7505.51 toks/s]
+Processed prompts:  84%|████████▍ | 1106/1319 [00:42<00:04, 47.55it/s, est. speed input: 2729.56 toks/s, output: 7516.67 toks/s]
+Processed prompts:  84%|████████▍ | 1111/1319 [00:42<00:05, 41.19it/s, est. speed input: 2731.39 toks/s, output: 7525.22 toks/s]
+Processed prompts:  85%|████████▍ | 1117/1319 [00:42<00:05, 40.20it/s, est. speed input: 2735.19 toks/s, output: 7541.31 toks/s]
+Processed prompts:  85%|████████▌ | 1122/1319 [00:42<00:05, 34.35it/s, est. speed input: 2734.91 toks/s, output: 7541.69 toks/s]
+Processed prompts:  86%|████████▌ | 1128/1319 [00:42<00:04, 38.32it/s, est. speed input: 2741.67 toks/s, output: 7559.86 toks/s]
+Processed prompts:  86%|████████▌ | 1134/1319 [00:42<00:04, 41.65it/s, est. speed input: 2749.00 toks/s, output: 7588.96 toks/s]
+Processed prompts:  87%|████████▋ | 1141/1319 [00:43<00:03, 47.13it/s, est. speed input: 2759.55 toks/s, output: 7616.26 toks/s]
+Processed prompts:  87%|████████▋ | 1146/1319 [00:43<00:04, 40.65it/s, est. speed input: 2759.91 toks/s, output: 7616.26 toks/s]
+Processed prompts:  87%|████████▋ | 1152/1319 [00:43<00:03, 42.05it/s, est. speed input: 2765.53 toks/s, output: 7638.76 toks/s]
+Processed prompts:  88%|████████▊ | 1157/1319 [00:43<00:03, 42.75it/s, est. speed input: 2769.94 toks/s, output: 7652.63 toks/s]
+Processed prompts:  88%|████████▊ | 1163/1319 [00:43<00:03, 45.95it/s, est. speed input: 2779.70 toks/s, output: 7676.01 toks/s]
+Processed prompts:  89%|████████▊ | 1168/1319 [00:43<00:03, 45.91it/s, est. speed input: 2785.18 toks/s, output: 7688.24 toks/s]
+Processed prompts:  89%|████████▉ | 1173/1319 [00:43<00:04, 36.00it/s, est. speed input: 2783.11 toks/s, output: 7682.94 toks/s]
+Processed prompts:  89%|████████▉ | 1179/1319 [00:44<00:03, 39.00it/s, est. speed input: 2790.81 toks/s, output: 7701.83 toks/s]
+Processed prompts:  90%|████████▉ | 1185/1319 [00:44<00:03, 43.11it/s, est. speed input: 2801.60 toks/s, output: 7726.79 toks/s]
+Processed prompts:  90%|█████████ | 1190/1319 [00:44<00:02, 43.98it/s, est. speed input: 2806.18 toks/s, output: 7746.51 toks/s]
+Processed prompts:  91%|█████████ | 1196/1319 [00:44<00:02, 46.88it/s, est. speed input: 2812.84 toks/s, output: 7762.36 toks/s]
+Processed prompts:  91%|█████████ | 1201/1319 [00:44<00:02, 41.47it/s, est. speed input: 2816.39 toks/s, output: 7773.89 toks/s]
+Processed prompts:  92%|█████████▏| 1208/1319 [00:44<00:02, 47.37it/s, est. speed input: 2829.18 toks/s, output: 7798.87 toks/s]
+Processed prompts:  93%|█████████▎| 1221/1319 [00:44<00:01, 62.79it/s, est. speed input: 2849.22 toks/s, output: 7856.38 toks/s]
+Processed prompts:  93%|█████████▎| 1228/1319 [00:44<00:01, 55.92it/s, est. speed input: 2857.56 toks/s, output: 7882.11 toks/s]
+Processed prompts:  94%|█████████▍| 1237/1319 [00:45<00:01, 59.15it/s, est. speed input: 2873.15 toks/s, output: 7914.61 toks/s]
+Processed prompts:  95%|█████████▍| 1247/1319 [00:45<00:01, 66.30it/s, est. speed input: 2890.68 toks/s, output: 7976.88 toks/s]
+Processed prompts:  95%|█████████▌| 1255/1319 [00:45<00:00, 69.05it/s, est. speed input: 2900.96 toks/s, output: 8008.68 toks/s]
+Processed prompts:  96%|█████████▌| 1263/1319 [00:45<00:00, 58.62it/s, est. speed input: 2912.26 toks/s, output: 8043.52 toks/s]
+Processed prompts:  96%|█████████▋| 1270/1319 [00:45<00:00, 56.75it/s, est. speed input: 2919.85 toks/s, output: 8064.80 toks/s]
+Processed prompts:  97%|█████████▋| 1276/1319 [00:45<00:00, 53.38it/s, est. speed input: 2925.80 toks/s, output: 8091.49 toks/s]
+Processed prompts:  97%|█████████▋| 1282/1319 [00:45<00:00, 51.19it/s, est. speed input: 2932.65 toks/s, output: 8114.55 toks/s]
+Processed prompts:  98%|█████████▊| 1288/1319 [00:46<00:00, 36.44it/s, est. speed input: 2928.28 toks/s, output: 8111.37 toks/s]
+Processed prompts:  98%|█████████▊| 1294/1319 [00:46<00:00, 38.22it/s, est. speed input: 2933.94 toks/s, output: 8137.87 toks/s]
+Processed prompts:  98%|█████████▊| 1299/1319 [00:46<00:00, 39.81it/s, est. speed input: 2940.15 toks/s, output: 8156.98 toks/s]
+Processed prompts:  99%|█████████▉| 1304/1319 [00:46<00:00, 40.66it/s, est. speed input: 2946.95 toks/s, output: 8183.59 toks/s]
+Processed prompts:  99%|█████████▉| 1309/1319 [00:46<00:00, 35.46it/s, est. speed input: 2949.43 toks/s, output: 8193.98 toks/s]
+Processed prompts: 100%|█████████▉| 1313/1319 [00:46<00:00, 30.44it/s, est. speed input: 2949.20 toks/s, output: 8204.61 toks/s]
+Processed prompts: 100%|█████████▉| 1317/1319 [00:47<00:00, 18.78it/s, est. speed input: 2929.35 toks/s, output: 8164.38 toks/s]
+Processed prompts: 100%|██████████| 1319/1319 [00:47<00:00, 18.78it/s, est. speed input: 2895.74 toks/s, output: 8078.08 toks/s]
+Processed prompts: 100%|██████████| 1319/1319 [00:47<00:00, 27.50it/s, est. speed input: 2895.74 toks/s, output: 8078.08 toks/s]
+(MainProcess pid=7) INFO 11-16 07:59:49 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(MainProcess pid=7) WARNING 11-16 07:59:54 [utils.py:648] [shutdown] Process manager: force killing remaining processes count=1
+(MainProcess pid=7) WARNING 11-16 07:59:54 [utils.py:653] [shutdown] Process manager: force killing remaining process EngineCore pid 64
+{
+ "label": "qwen_int8_pair",
+ "task": "gsm8k",
+ "model": "Qwen/Qwen2.5-7B-Instruct",
+ "n_prompts": 1319,
+ "n_samples": 1319,
+ "accuracy": 0.9158453373768006,
+ "wall_s": 229.52880001068115,
+ "dp": 1,
+ "gen_tokens": 387485,
+ "truncated": 0,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ }
+}
++ python3 scripts/eval_nll.py --refs /cache/refs/qwen2.5-7b/eval_fa2_gsm8k.jsonl /cache/refs/qwen2.5-7b/eval_fa2_aime24.jsonl --label qwen_int8_pair --env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+(MainProcess pid=243) INFO 11-16 08:00:18 [api_utils.py:286] non-default args: {'kv_cache_dtype': 'int8_static', 'max_model_len': 4096, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.85, 'disable_log_stats': True, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.CUSTOM: None>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, indexer_kv_dtype='auto', indexer_sparse_logits=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'model': 'Qwen/Qwen2.5-7B-Instruct'}
+(MainProcess pid=243) INFO 11-16 08:00:19 [model.py:733] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=243) INFO 11-16 08:00:19 [model.py:2152] Using max model len 4096
+(MainProcess pid=243) INFO 11-16 08:00:19 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=243) INFO 11-16 08:00:19 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]
+Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 649.60it/s]
+(EngineCore pid=281) INFO 11-16 08:00:23 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='Qwen/Qwen2.5-7B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-7B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=int8_static, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=Qwen/Qwen2.5-7B-Instruct, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=281) INFO 11-16 08:00:26 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_28120ae542c642a38bcd11c8b216e94e backend=nccl
+(EngineCore pid=281) INFO 11-16 08:00:26 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=281) INFO 11-16 08:00:26 [gpu_worker.py:518] Using V2 Model Runner
+(EngineCore pid=281) INFO 11-16 08:00:26 [model_runner.py:392] Loading model from scratch...
+(EngineCore pid=281) INFO 11-16 08:00:27 [cuda.py:446] Using AttentionBackendEnum.CUSTOM backend.
+(EngineCore pid=281) INFO 11-16 08:00:29 [base_loader.py:82] Initializing model took 2.459689 seconds
+(EngineCore pid=281) INFO 11-16 08:00:29 [weight_utils.py:1108] Filesystem type for checkpoints: 9P. Checkpoint size: 14.19 GiB. Available RAM: 1016.94 GiB.
+(EngineCore pid=281) INFO 11-16 08:00:29 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:00<00:02,  1.48it/s]
+
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:01<00:01,  1.36it/s]
+
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:02<00:00,  1.28it/s]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:03<00:00,  1.33it/s]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:03<00:00,  1.33it/s]
+
+(EngineCore pid=281) INFO 11-16 08:00:32 [default_loader.py:501] Loading weights took 3.19 seconds
+(EngineCore pid=281) INFO 11-16 08:00:34 [model_runner.py:424] Model loading took 14.29 GiB memory and 7.704464 seconds
+(EngineCore pid=281) INFO 11-16 08:00:34 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=281) WARNING 11-16 08:00:34 [torch_utils.py:284] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(EngineCore pid=281) INFO 11-16 08:00:34 [utils.py:347] Using LBNHC KV cache layout.
+(EngineCore pid=281) INFO 11-16 08:00:36 [caching.py:342] reconstructed serializable fn from standalone compile artifacts. num_artifacts=3 num_submods=29
+(EngineCore pid=281) INFO 11-16 08:00:36 [decorators.py:319] [backbone] Directly load AOT compilation from path /root/.cache/vllm/torch_compile_cache/torch_aot_compile/73ee5085070d786c8e277de33db7450cd2cee7bea2c220c2c4e34b0e065e65b6/rank_0_0/model
+(EngineCore pid=281) INFO 11-16 08:00:36 [monitor.py:62] [backbone] torch.compile took 0.38 s in total
+(EngineCore pid=281) INFO 11-16 08:00:36 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.22 s
+(EngineCore pid=281) INFO 11-16 08:00:38 [backend.py:103] kvq: static INT8 scales for 28 layers from /cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel, kernel cuda)
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:03, 14.21it/s]
+Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:03, 13.74it/s]
+Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 15.29it/s]
+Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 16.17it/s]
+Capturing CUDA graphs (PIECEWISE):  20%|█▉        | 10/51 [00:00<00:02, 17.09it/s]
+Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:02, 17.69it/s]
+Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:02, 18.10it/s]
+Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:00<00:01, 18.45it/s]
+Capturing CUDA graphs (PIECEWISE):  37%|███▋      | 19/51 [00:01<00:01, 19.88it/s]
+Capturing CUDA graphs (PIECEWISE):  43%|████▎     | 22/51 [00:01<00:01, 20.62it/s]
+Capturing CUDA graphs (PIECEWISE):  49%|████▉     | 25/51 [00:01<00:01, 20.35it/s]
+Capturing CUDA graphs (PIECEWISE):  55%|█████▍    | 28/51 [00:01<00:01, 20.20it/s]
+Capturing CUDA graphs (PIECEWISE):  61%|██████    | 31/51 [00:01<00:01, 19.67it/s]
+Capturing CUDA graphs (PIECEWISE):  67%|██████▋   | 34/51 [00:01<00:00, 20.51it/s]
+Capturing CUDA graphs (PIECEWISE):  73%|███████▎  | 37/51 [00:01<00:00, 21.33it/s]
+Capturing CUDA graphs (PIECEWISE):  78%|███████▊  | 40/51 [00:02<00:00, 22.43it/s]
+Capturing CUDA graphs (PIECEWISE):  84%|████████▍ | 43/51 [00:02<00:00, 23.68it/s]
+Capturing CUDA graphs (PIECEWISE):  90%|█████████ | 46/51 [00:02<00:00, 23.85it/s]
+Capturing CUDA graphs (PIECEWISE):  96%|█████████▌| 49/51 [00:02<00:00, 22.19it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 20.29it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 24.40it/s]
+(EngineCore pid=281) INFO 11-16 08:00:42 [model_runner.py:1127] Graph capturing finished in 3 secs, took 0.33 GiB
+(EngineCore pid=281) INFO 11-16 08:00:42 [gpu_worker.py:759] Available KV cache memory: 51.35 GiB
+(EngineCore pid=281) INFO 11-16 08:00:42 [gpu_worker.py:774] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8450 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8550. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=281) INFO 11-16 08:00:42 [kv_cache_utils.py:2327] GPU KV cache size: 1,923,168 tokens, Maximum concurrency for 4,096 tokens per request: 469.52x
+(EngineCore pid=281) INFO 11-16 08:00:42 [backend.py:103] kvq: static INT8 scales for 28 layers from /cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel, kernel cuda)
+(EngineCore pid=281) INFO 11-16 08:00:42 [kernel_warmup.py:176] JIT kernel warmup starting.
+(EngineCore pid=281) INFO 11-16 08:00:42 [kernel_warmup.py:189] JIT kernel warmup finished in 0.00s.
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:03, 14.76it/s]
+Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:03, 15.63it/s]
+Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 16.79it/s]
+Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 17.36it/s]
+Capturing CUDA graphs (PIECEWISE):  22%|██▏       | 11/51 [00:00<00:02, 18.39it/s]
+Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:01, 19.04it/s]
+Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:00<00:01, 19.27it/s]
+Capturing CUDA graphs (PIECEWISE):  37%|███▋      | 19/51 [00:01<00:01, 19.73it/s]
+Capturing CUDA graphs (PIECEWISE):  41%|████      | 21/51 [00:01<00:01, 19.60it/s]
+Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 20.55it/s]
+Capturing CUDA graphs (PIECEWISE):  53%|█████▎    | 27/51 [00:01<00:01, 21.29it/s]
+Capturing CUDA graphs (PIECEWISE):  59%|█████▉    | 30/51 [00:01<00:01, 20.08it/s]
+Capturing CUDA graphs (PIECEWISE):  65%|██████▍   | 33/51 [00:01<00:00, 20.41it/s]
+Capturing CUDA graphs (PIECEWISE):  71%|███████   | 36/51 [00:01<00:00, 20.02it/s]
+Capturing CUDA graphs (PIECEWISE):  76%|███████▋  | 39/51 [00:02<00:00, 17.11it/s]
+Capturing CUDA graphs (PIECEWISE):  82%|████████▏ | 42/51 [00:02<00:00, 18.69it/s]
+Capturing CUDA graphs (PIECEWISE):  88%|████████▊ | 45/51 [00:02<00:00, 20.12it/s]
+Capturing CUDA graphs (PIECEWISE):  94%|█████████▍| 48/51 [00:02<00:00, 21.31it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 18.77it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 19.14it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL):   9%|▊         | 3/35 [00:00<00:01, 23.32it/s]
+Capturing CUDA graphs (FULL):  17%|█▋        | 6/35 [00:00<00:01, 23.51it/s]
+Capturing CUDA graphs (FULL):  26%|██▌       | 9/35 [00:00<00:01, 24.08it/s]
+Capturing CUDA graphs (FULL):  34%|███▍      | 12/35 [00:00<00:00, 25.09it/s]
+Capturing CUDA graphs (FULL):  43%|████▎     | 15/35 [00:00<00:00, 24.48it/s]
+Capturing CUDA graphs (FULL):  51%|█████▏    | 18/35 [00:00<00:00, 24.30it/s]
+Capturing CUDA graphs (FULL):  60%|██████    | 21/35 [00:00<00:00, 25.22it/s]
+Capturing CUDA graphs (FULL):  69%|██████▊   | 24/35 [00:00<00:00, 26.05it/s]
+Capturing CUDA graphs (FULL):  77%|███████▋  | 27/35 [00:02<00:01,  6.88it/s]
+Capturing CUDA graphs (FULL):  83%|████████▎ | 29/35 [00:02<00:01,  4.97it/s]
+Capturing CUDA graphs (FULL):  91%|█████████▏| 32/35 [00:03<00:00,  5.74it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:03<00:00,  7.61it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:03<00:00, 10.42it/s]
+(EngineCore pid=281) INFO 11-16 08:00:49 [model_runner.py:1127] Graph capturing finished in 7 secs, took 0.22 GiB
+(EngineCore pid=281) INFO 11-16 08:00:49 [gpu_worker.py:971] CUDA graph pool memory: 0.22 GiB (actual), 0.4 GiB (estimated), difference: 0.18 GiB (81.3%).
+(EngineCore pid=281) INFO 11-16 08:00:49 [gpu_worker.py:1034] Free memory on device (78.86/79.27 GiB) on startup. Desired GPU memory utilization is (0.85, 67.38 GiB). Actual usage is 14.58 GiB for consumed memory (weights + non-torch), 1.44 GiB for peak activation, and 0.22 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=54748965376` (50.99 GiB) to fit into requested memory, or `--kv-cache-memory=67071240704` (62.46 GiB) to fully utilize gpu memory. Current kv cache memory in use is 51.35 GiB.
+(EngineCore pid=281) INFO 11-16 08:00:51 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=281) INFO 11-16 08:00:51 [core.py:395] init engine (profile, create kv cache, warmup model) took 17.32 s (compilation: 0.38 s)
+(EngineCore pid=281) WARNING 11-16 08:00:51 [serial_utils.py:78] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+(EngineCore pid=281) INFO 11-16 08:00:51 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=243) WARNING 11-16 08:00:51 [serial_utils.py:78] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+(MainProcess pid=243) INFO 11-16 08:00:52 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Rendering prompts:   0%|          | 0/230 [00:00<?, ?it/s]
+Rendering prompts: 100%|██████████| 230/230 [00:00<00:00, 3885.84it/s]
+
+Processed prompts:   0%|          | 0/230 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s](EngineCore pid=281) WARNING 11-16 08:00:52 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topk_log_softmax_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+
+Processed prompts:   0%|          | 1/230 [00:00<02:13,  1.71it/s, est. speed input: 797.43 toks/s, output: 1.71 toks/s]
+Processed prompts:   1%|          | 2/230 [00:00<01:44,  2.18it/s, est. speed input: 765.35 toks/s, output: 2.10 toks/s]
+Processed prompts:   9%|▊         | 20/230 [00:01<00:11, 18.86it/s, est. speed input: 6090.94 toks/s, output: 14.03 toks/s]
+Processed prompts:  18%|█▊        | 42/230 [00:01<00:06, 29.21it/s, est. speed input: 8762.36 toks/s, output: 21.80 toks/s]
+Processed prompts:  27%|██▋       | 63/230 [00:02<00:04, 33.68it/s, est. speed input: 10329.38 toks/s, output: 25.85 toks/s]
+Processed prompts:  37%|███▋      | 86/230 [00:02<00:03, 38.74it/s, est. speed input: 11454.63 toks/s, output: 29.58 toks/s]
+Processed prompts:  47%|████▋     | 108/230 [00:03<00:03, 40.55it/s, est. speed input: 12298.39 toks/s, output: 31.72 toks/s]
+Processed prompts:  55%|█████▌    | 127/230 [00:03<00:02, 39.87it/s, est. speed input: 12739.91 toks/s, output: 32.57 toks/s]
+Processed prompts:  65%|██████▍   | 149/230 [00:04<00:01, 41.42it/s, est. speed input: 13257.49 toks/s, output: 33.94 toks/s]
+Processed prompts:  73%|███████▎  | 168/230 [00:04<00:01, 39.42it/s, est. speed input: 13404.07 toks/s, output: 34.09 toks/s]
+Processed prompts:  82%|████████▏ | 188/230 [00:05<00:01, 29.99it/s, est. speed input: 12502.76 toks/s, output: 31.57 toks/s]
+Processed prompts:  92%|█████████▏| 211/230 [00:06<00:00, 34.87it/s, est. speed input: 14230.38 toks/s, output: 32.96 toks/s]
+Processed prompts:  95%|█████████▌| 219/230 [00:06<00:00, 29.98it/s, est. speed input: 14422.76 toks/s, output: 31.77 toks/s]
+Processed prompts:  97%|█████████▋| 224/230 [00:07<00:00, 25.05it/s, est. speed input: 14559.43 toks/s, output: 30.47 toks/s]
+Processed prompts: 100%|██████████| 230/230 [00:07<00:00, 25.05it/s, est. speed input: 15593.01 toks/s, output: 31.29 toks/s]
+Processed prompts: 100%|██████████| 230/230 [00:07<00:00, 31.29it/s, est. speed input: 15593.01 toks/s, output: 31.29 toks/s]
+{
+ "label": "qwen_int8_pair",
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel"
+ ],
+ "nll": {
+  "gsm8k": 0.07150217022271123,
+  "aime24": 0.06264589224657348
+ },
+ "tokens": {
+  "gsm8k": 57864,
+  "aime24": 31140
+ },
+ "ppl": {
+  "gsm8k": 1.0741204817794485,
+  "aime24": 1.0646497717351284
+ }
+}
+(MainProcess pid=243) INFO 11-16 08:00:59 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=281) INFO 11-16 08:00:59 [core.py:1454] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=281) INFO 11-16 08:00:59 [core.py:1635] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=281) INFO 11-16 08:00:59 [core.py:1666] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=281) INFO 11-16 08:00:59 [core.py:1499] [shutdown] EngineCore: exiting busy loop
++ '[' qwenpair = nll ']'
+
+[modal_app] exit=0 wall=310s
