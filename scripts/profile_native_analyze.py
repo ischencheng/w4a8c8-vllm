@@ -53,7 +53,9 @@ def load(path):
 def analyze(path):
     ev = load(path)
     ev = ev["traceEvents"] if isinstance(ev, dict) else ev
-    steps = [e for e in ev if e.get("ph") == "X" and str(e.get("name", "")).startswith("execute_context")]
+    # The step annotation appears twice (CPU user_annotation and its GPU mirror); count the CPU one.
+    steps = [e for e in ev if e.get("ph") == "X" and e.get("cat") == "user_annotation"
+             and str(e.get("name", "")).startswith("execute_context")]
     steps.sort(key=lambda e: e["ts"])
     kernels = [e for e in ev if e.get("ph") == "X" and e.get("cat") in ("kernel", "gpu_memcpy", "gpu_memset")]
     api = collections.Counter(e["name"] for e in ev

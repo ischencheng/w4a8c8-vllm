@@ -136,7 +136,10 @@ def main():
     llm.generate(["Hello, my name is"] * 4)  # compile the decode kernels once
 
     def fn(worker):
-        return _bench_in_worker(worker, args.batch, args.ctx, out)
+        import torch
+
+        with torch.inference_mode():  # the cache tensors are inference tensors
+            return _bench_in_worker(worker, args.batch, args.ctx, out)
 
     info = llm.collective_rpc(fn)[0]
     print(json.dumps(info, indent=1), flush=True)
