@@ -78,6 +78,22 @@ if [ "$SUITE" = qwenpair ]; then
     --llm "{$INT8}"
 fi
 
+# 8 more samples per AIME problem (seeds 1000..1007) for bf16 and the RoPE-pair int8, same settings.
+if [ "$SUITE" = r1more ]; then
+  M=deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
+  T=r1-distill-qwen-7b
+  if [ "$ARM" = int8 ]; then
+    A="--env KVQ_SCALES=/cache/scales/$T/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel"
+    LB=r1_int8_pair_s1000
+  else
+    A=""; LB=r1_bf16_s1000
+  fi
+  for task in aime24 aime25; do
+    python3 scripts/run_eval.py --model $M --label $LB --task $task --temperature 0.6 --samples 8 --sample-seed 1000 \
+      --max-tokens 32768 --max-model-len 34816 $A --llm "$(llm_arg)"
+  done
+fi
+
 if [ "$SUITE" = nll ]; then
   M=deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
   T=r1-distill-qwen-7b

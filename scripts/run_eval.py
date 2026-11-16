@@ -25,7 +25,7 @@ def generate(dp_rank, dp_size, args, rows, kwargs):
     rows = dp.shard(rows, dp_rank, dp_size)
     llm = LLM(args.model, **kwargs)
     sp = SamplingParams(temperature=args.temperature, top_p=0.95 if args.temperature > 0 else 1.0,
-                        max_tokens=args.max_tokens, n=args.samples, seed=0)
+                        max_tokens=args.max_tokens, n=args.samples, seed=args.sample_seed)
     outs = llm.chat([data.messages(args.task, r) for r in rows], sp)
     done = [(r, [(c.text, len(c.token_ids), c.finish_reason) for c in o.outputs]) for r, o in zip(rows, outs)]
     spec = {}
@@ -45,6 +45,7 @@ def main():
     ap.add_argument("--n", type=int, default=None)
     ap.add_argument("--samples", type=int, default=1, help="samples per prompt (temperature > 0)")
     ap.add_argument("--temperature", type=float, default=0.0)
+    ap.add_argument("--sample-seed", type=int, default=0, help="seed of the first sample (vLLM uses seed + i for sample i)")
     ap.add_argument("--max-tokens", type=int, default=1024)
     ap.add_argument("--max-model-len", type=int, default=4096)
     ap.add_argument("--label", required=True)
