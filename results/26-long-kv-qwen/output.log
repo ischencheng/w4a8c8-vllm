@@ -1,0 +1,568 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Generating test split:   0%|          | 0/4358 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 4358/4358 [00:00<00:00, 112554.74 examples/s]
+
+Generating train split:   0%|          | 0/1801350 [00:00<?, ? examples/s]
+Generating train split:   4%|▎         | 64000/1801350 [00:00<00:02, 616543.07 examples/s]
+Generating train split:   7%|▋         | 134000/1801350 [00:00<00:02, 657030.84 examples/s]
+Generating train split:  12%|█▏        | 210000/1801350 [00:00<00:02, 698931.38 examples/s]
+Generating train split:  16%|█▌        | 286000/1801350 [00:00<00:02, 716636.25 examples/s]
+Generating train split:  20%|█▉        | 360000/1801350 [00:00<00:01, 723017.73 examples/s]
+Generating train split:  24%|██▍       | 434000/1801350 [00:00<00:01, 723992.32 examples/s]
+Generating train split:  28%|██▊       | 507000/1801350 [00:00<00:01, 724165.26 examples/s]
+Generating train split:  32%|███▏      | 582000/1801350 [00:00<00:01, 731530.50 examples/s]
+Generating train split:  37%|███▋      | 658000/1801350 [00:00<00:01, 737660.92 examples/s]
+Generating train split:  41%|████      | 737000/1801350 [00:01<00:01, 751248.12 examples/s]
+Generating train split:  45%|████▌     | 817000/1801350 [00:01<00:01, 763354.68 examples/s]
+Generating train split:  50%|████▉     | 894000/1801350 [00:01<00:01, 763086.67 examples/s]
+Generating train split:  55%|█████▍    | 985675/1801350 [00:01<00:01, 698519.80 examples/s]
+Generating train split:  59%|█████▉    | 1062675/1801350 [00:01<00:01, 715082.79 examples/s]
+Generating train split:  63%|██████▎   | 1140675/1801350 [00:01<00:00, 730394.39 examples/s]
+Generating train split:  67%|██████▋   | 1215675/1801350 [00:01<00:00, 733394.74 examples/s]
+Generating train split:  74%|███████▎  | 1325675/1801350 [00:01<00:00, 728863.98 examples/s]
+Generating train split:  78%|███████▊  | 1401675/1801350 [00:01<00:00, 732225.37 examples/s]
+Generating train split:  84%|████████▍ | 1513675/1801350 [00:02<00:00, 732842.26 examples/s]
+Generating train split:  88%|████████▊ | 1588675/1801350 [00:02<00:00, 734875.88 examples/s]
+Generating train split:  94%|█████████▍| 1694675/1801350 [00:02<00:00, 722046.76 examples/s]
+Generating train split:  98%|█████████▊| 1769675/1801350 [00:02<00:00, 725294.94 examples/s]
+Generating train split: 100%|██████████| 1801350/1801350 [00:02<00:00, 726427.62 examples/s]
+
+Generating validation split:   0%|          | 0/3760 [00:00<?, ? examples/s]
+Generating validation split: 100%|██████████| 3760/3760 [00:00<00:00, 119921.09 examples/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (298938 > 131072). Running this sequence through the model will result in indexing errors
+(MainProcess pid=4) INFO 11-16 07:52:32 [api_utils.py:286] non-default args: {'max_model_len': 32016, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.85, 'max_num_batched_tokens': 8192, 'disable_log_stats': True, 'enforce_eager': True, 'model': 'Qwen/Qwen2.5-7B-Instruct'}
+(MainProcess pid=4) WARNING 11-16 07:52:32 [arg_utils.py:1945] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+(MainProcess pid=4) INFO 11-16 07:52:48 [model.py:733] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=4) INFO 11-16 07:52:48 [model.py:2152] Using max model len 32016
+(MainProcess pid=4) INFO 11-16 07:52:48 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=4) WARNING 11-16 07:52:48 [vllm.py:1703] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=4) WARNING 11-16 07:52:48 [vllm.py:1727] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=4) INFO 11-16 07:52:48 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=4) INFO 11-16 07:52:48 [vllm.py:1929] Cudagraph is disabled under eager mode
+(MainProcess pid=4) INFO 11-16 07:52:48 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]
+Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 646.20it/s]
+(MainProcess pid=4) INFO 11-16 07:52:51 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='Qwen/Qwen2.5-7B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-7B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=32016, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=Qwen/Qwen2.5-7B-Instruct, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(MainProcess pid=4) INFO 11-16 07:52:53 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_decf31a31ca54bd786fe25268c9f3784 backend=nccl
+(MainProcess pid=4) INFO 11-16 07:52:53 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(MainProcess pid=4) INFO 11-16 07:52:53 [gpu_worker.py:518] Using V2 Model Runner
+(MainProcess pid=4) INFO 11-16 07:52:54 [model_runner.py:392] Loading model from scratch...
+(MainProcess pid=4) INFO 11-16 07:52:57 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(MainProcess pid=4) INFO 11-16 07:52:57 [flash_attn.py:1117] Using FlashAttention version 2
+(MainProcess pid=4) INFO 11-16 07:52:57 [base_loader.py:82] Initializing model took 2.441561 seconds
+(MainProcess pid=4) INFO 11-16 07:52:57 [weight_utils.py:1108] Filesystem type for checkpoints: 9P. Checkpoint size: 14.19 GiB. Available RAM: 772.41 GiB.
+(MainProcess pid=4) INFO 11-16 07:52:57 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:02<00:08,  2.83s/it]
+
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:05<00:05,  2.85s/it]
+
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:08<00:02,  2.74s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:10<00:00,  2.61s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:10<00:00,  2.68s/it]
+
+(MainProcess pid=4) INFO 11-16 07:53:08 [default_loader.py:501] Loading weights took 10.86 seconds
+(MainProcess pid=4) INFO 11-16 07:53:10 [model_runner.py:424] Model loading took 14.29 GiB memory and 16.201048 seconds
+(MainProcess pid=4) INFO 11-16 07:53:10 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(MainProcess pid=4) WARNING 11-16 07:53:10 [torch_utils.py:284] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(MainProcess pid=4) INFO 11-16 07:53:10 [utils.py:347] Using LBNHC KV cache layout.
+(MainProcess pid=4) INFO 11-16 07:53:14 [gpu_worker.py:759] Available KV cache memory: 51.71 GiB
+(MainProcess pid=4) INFO 11-16 07:53:14 [kv_cache_utils.py:2327] GPU KV cache size: 968,272 tokens, Maximum concurrency for 32,016 tokens per request: 30.24x
+(MainProcess pid=4) INFO 11-16 07:53:14 [gpu_worker.py:1034] Free memory on device (78.86/79.27 GiB) on startup. Desired GPU memory utilization is (0.85, 67.38 GiB). Actual usage is 14.58 GiB for consumed memory (weights + non-torch), 1.09 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=55367690752` (51.57 GiB) to fit into requested memory, or `--kv-cache-memory=67689966080` (63.04 GiB) to fully utilize gpu memory. Current kv cache memory in use is 51.71 GiB.
+(MainProcess pid=4) INFO 11-16 07:53:15 [core.py:402] init engine (profile, create kv cache, warmup model) took 4.58 s
+(MainProcess pid=4) INFO 11-16 07:53:15 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]
+Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 504.79it/s]
+
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:04<00:00,  4.60s/it, est. speed input: 6951.80 toks/s, output: 0.22 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:04<00:00,  4.60s/it, est. speed input: 6951.80 toks/s, output: 0.22 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:04<00:00,  4.60s/it, est. speed input: 6951.80 toks/s, output: 0.22 toks/s]
+{
+ "model": "Qwen/Qwen2.5-7B-Instruct",
+ "document": "wikitext-103 test",
+ "tokens": 32000,
+ "variants": {
+  "max": {
+   "k": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 9.645734514508928e-05,
+     "clip_frac_max": 0.000202178955078125,
+     "rel_err_mean": 0.006720894706502024,
+     "rel_err_max": 0.008963532745838165
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 0.0007608958653041295,
+     "clip_frac_max": 0.00434112548828125,
+     "rel_err_mean": 0.008849337281260108,
+     "rel_err_max": 0.016278784722089767
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 0.0028741019112723215,
+     "clip_frac_max": 0.014341354370117188,
+     "rel_err_mean": 0.020331233631752963,
+     "rel_err_max": 0.049280185252428055
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 0.004462071827479771,
+     "clip_frac_max": 0.023055076599121094,
+     "rel_err_mean": 0.031664999858808836,
+     "rel_err_max": 0.0670342966914177
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 0.006817000252859933,
+     "clip_frac_max": 0.029811859130859375,
+     "rel_err_mean": 0.05367917860192912,
+     "rel_err_max": 0.10701476782560349
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 0.00876809869493757,
+     "clip_frac_max": 0.03567385673522949,
+     "rel_err_mean": 0.06618910405917891,
+     "rel_err_max": 0.17410792410373688
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 0.010923436709812709,
+     "clip_frac_max": 0.043816566467285156,
+     "rel_err_mean": 0.0737882484016674,
+     "rel_err_max": 0.18753968179225922
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 0.012141147811364914,
+     "clip_frac_max": 0.05366700142621994,
+     "rel_err_mean": 0.08898018606539283,
+     "rel_err_max": 0.2147984355688095
+    }
+   ],
+   "v": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 8.405957903180803e-05,
+     "clip_frac_max": 0.000263214111328125,
+     "rel_err_mean": 0.01259148819372058,
+     "rel_err_max": 0.015588573180139065
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 7.806505475725447e-05,
+     "clip_frac_max": 0.00018310546875,
+     "rel_err_mean": 0.012409774752865945,
+     "rel_err_max": 0.014721184968948364
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 8.08579581124442e-05,
+     "clip_frac_max": 0.0002288818359375,
+     "rel_err_mean": 0.012411320216155477,
+     "rel_err_max": 0.015552493743598461
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 6.740433829171317e-05,
+     "clip_frac_max": 0.00015163421630859375,
+     "rel_err_mean": 0.012225726453055228,
+     "rel_err_max": 0.014738744124770164
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 8.341244288853236e-05,
+     "clip_frac_max": 0.00024318695068359375,
+     "rel_err_mean": 0.012451783155224152,
+     "rel_err_max": 0.016035087406635284
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 7.994685854230608e-05,
+     "clip_frac_max": 0.0002071857452392578,
+     "rel_err_mean": 0.0126390080632908,
+     "rel_err_max": 0.018531503155827522
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 7.690702165876116e-05,
+     "clip_frac_max": 0.00024962425231933594,
+     "rel_err_mean": 0.012500646989792585,
+     "rel_err_max": 0.015257297083735466
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 8.391394281456346e-05,
+     "clip_frac_max": 0.0006377121317200363,
+     "rel_err_mean": 0.012650553635986788,
+     "rel_err_max": 0.018759148195385933
+    }
+   ]
+  },
+  "max_smooth": {
+   "k": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 0.0001254762922014509,
+     "clip_frac_max": 0.0003662109375,
+     "rel_err_mean": 0.009979763666966132,
+     "rel_err_max": 0.015885932371020317
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 0.0043087005615234375,
+     "clip_frac_max": 0.01265716552734375,
+     "rel_err_mean": 0.04401009689484324,
+     "rel_err_max": 0.11808580905199051
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 0.013649327414376395,
+     "clip_frac_max": 0.04088592529296875,
+     "rel_err_mean": 0.12464939164263862,
+     "rel_err_max": 0.36151695251464844
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 0.018797057015555247,
+     "clip_frac_max": 0.06534290313720703,
+     "rel_err_mean": 0.18198391662112304,
+     "rel_err_max": 0.5784843564033508
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 0.023849572454180037,
+     "clip_frac_max": 0.09249591827392578,
+     "rel_err_mean": 0.2034278559897627,
+     "rel_err_max": 0.6526424288749695
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 0.028179424149649485,
+     "clip_frac_max": 0.11465764045715332,
+     "rel_err_mean": 0.22760050850255148,
+     "rel_err_max": 0.7924216985702515
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 0.033305925982339044,
+     "clip_frac_max": 0.13110780715942383,
+     "rel_err_mean": 0.2578141380633627,
+     "rel_err_max": 0.8535692095756531
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 0.03571006675649967,
+     "clip_frac_max": 0.1412045657634735,
+     "rel_err_mean": 0.2820941837770598,
+     "rel_err_max": 0.8653537034988403
+    }
+   ],
+   "v": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 8.405957903180803e-05,
+     "clip_frac_max": 0.000263214111328125,
+     "rel_err_mean": 0.01259148819372058,
+     "rel_err_max": 0.015588573180139065
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 7.806505475725447e-05,
+     "clip_frac_max": 0.00018310546875,
+     "rel_err_mean": 0.012409774752865945,
+     "rel_err_max": 0.014721184968948364
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 8.08579581124442e-05,
+     "clip_frac_max": 0.0002288818359375,
+     "rel_err_mean": 0.012411320216155477,
+     "rel_err_max": 0.015552493743598461
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 6.740433829171317e-05,
+     "clip_frac_max": 0.00015163421630859375,
+     "rel_err_mean": 0.012225726453055228,
+     "rel_err_max": 0.014738744124770164
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 8.341244288853236e-05,
+     "clip_frac_max": 0.00024318695068359375,
+     "rel_err_mean": 0.012451783155224152,
+     "rel_err_max": 0.016035087406635284
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 7.994685854230608e-05,
+     "clip_frac_max": 0.0002071857452392578,
+     "rel_err_mean": 0.0126390080632908,
+     "rel_err_max": 0.018531503155827522
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 7.690702165876116e-05,
+     "clip_frac_max": 0.00024962425231933594,
+     "rel_err_mean": 0.012500646989792585,
+     "rel_err_max": 0.015257297083735466
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 8.391394281456346e-05,
+     "clip_frac_max": 0.0006377121317200363,
+     "rel_err_mean": 0.012650553635986788,
+     "rel_err_max": 0.018759148195385933
+    }
+   ]
+  },
+  "rope_pair": {
+   "k": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 4.087175641741071e-07,
+     "clip_frac_max": 3.814697265625e-06,
+     "rel_err_mean": 0.00884022398219843,
+     "rel_err_max": 0.011759022250771523
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 1.0899135044642857e-06,
+     "clip_frac_max": 1.1444091796875e-05,
+     "rel_err_mean": 0.008309611310583673,
+     "rel_err_max": 0.01057493593543768
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 1.9073486328125e-06,
+     "clip_frac_max": 2.09808349609375e-05,
+     "rel_err_mean": 0.00849194300826639,
+     "rel_err_max": 0.011075831949710846
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 1.396451677594866e-06,
+     "clip_frac_max": 2.86102294921875e-05,
+     "rel_err_mean": 0.008413433255295135,
+     "rel_err_max": 0.010896357707679272
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 4.972730364118304e-06,
+     "clip_frac_max": 6.246566772460938e-05,
+     "rel_err_mean": 0.008341474940867297,
+     "rel_err_max": 0.01080415304750204
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 3.039836883544922e-06,
+     "clip_frac_max": 1.8358230590820312e-05,
+     "rel_err_mean": 0.008116585293984306,
+     "rel_err_max": 0.010354849509894848
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 4.189355032784599e-06,
+     "clip_frac_max": 4.506111145019531e-05,
+     "rel_err_mean": 0.008164943769640689,
+     "rel_err_max": 0.010450429283082485
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 7.789123192277917e-06,
+     "clip_frac_max": 3.814697265625e-05,
+     "rel_err_mean": 0.008071308248742883,
+     "rel_err_max": 0.010190474800765514
+    }
+   ],
+   "v": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 8.405957903180803e-05,
+     "clip_frac_max": 0.000263214111328125,
+     "rel_err_mean": 0.01259148819372058,
+     "rel_err_max": 0.015588573180139065
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 7.806505475725447e-05,
+     "clip_frac_max": 0.00018310546875,
+     "rel_err_mean": 0.012409774752865945,
+     "rel_err_max": 0.014721184968948364
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 8.08579581124442e-05,
+     "clip_frac_max": 0.0002288818359375,
+     "rel_err_mean": 0.012411320216155477,
+     "rel_err_max": 0.015552493743598461
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 6.740433829171317e-05,
+     "clip_frac_max": 0.00015163421630859375,
+     "rel_err_mean": 0.012225726453055228,
+     "rel_err_max": 0.014738744124770164
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 8.341244288853236e-05,
+     "clip_frac_max": 0.00024318695068359375,
+     "rel_err_mean": 0.012451783155224152,
+     "rel_err_max": 0.016035087406635284
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 7.994685854230608e-05,
+     "clip_frac_max": 0.0002071857452392578,
+     "rel_err_mean": 0.0126390080632908,
+     "rel_err_max": 0.018531503155827522
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 7.690702165876116e-05,
+     "clip_frac_max": 0.00024962425231933594,
+     "rel_err_mean": 0.012500646989792585,
+     "rel_err_max": 0.015257297083735466
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 8.391394281456346e-05,
+     "clip_frac_max": 0.0006377121317200363,
+     "rel_err_mean": 0.012650553635986788,
+     "rel_err_max": 0.018759148195385933
+    }
+   ]
+  },
+  "long": {
+   "k": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006776031971509967,
+     "rel_err_max": 0.008876274339854717
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006379751912650785,
+     "rel_err_max": 0.008016753010451794
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006503013752600444,
+     "rel_err_max": 0.008322945795953274
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006445399277643966,
+     "rel_err_max": 0.008235123008489609
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006373347864220185,
+     "rel_err_max": 0.008153969421982765
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.0062078463462447485,
+     "rel_err_max": 0.007833314128220081
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006235903569696737,
+     "rel_err_max": 0.007883338257670403
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006161700535033431,
+     "rel_err_max": 0.007765660993754864
+    }
+   ],
+   "v": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.012272130132519774,
+     "rel_err_max": 0.015163388103246689
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.012031351049829806,
+     "rel_err_max": 0.015346965752542019
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.012002971089844192,
+     "rel_err_max": 0.015796316787600517
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.012012547780094402,
+     "rel_err_max": 0.015840359032154083
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.01192077764842127,
+     "rel_err_max": 0.015324326232075691
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.012002694287470408,
+     "rel_err_max": 0.014963656663894653
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.01207857791866575,
+     "rel_err_max": 0.015707045793533325
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.01210309861094824,
+     "rel_err_max": 0.01584010384976864
+    }
+   ]
+  }
+ }
+}
+
+[modal_app] exit=0 wall=93s

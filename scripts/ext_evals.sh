@@ -54,6 +54,30 @@ if [ "$SUITE" = r1 ] || [ "$SUITE" = all ]; then
   fi
 fi
 
+# RoPE-pair scales (scripts/eval_long_kv.py): K channel i and its RoPE partner i +- D/2 share the bound
+# sqrt(m_i^2 + m_j^2) of the short calibration's |K| max, no smooth-K. Same AIME runs as above.
+if [ "$SUITE" = r1pair ]; then
+  M=deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
+  T=r1-distill-qwen-7b
+  S=/cache/scales/$T/math_per_channel_rope_pair.safetensors
+  [ -f "$S" ] || python3 scripts/eval_long_kv.py --model $M --tag $T
+  for task in aime24 aime25; do
+    python3 scripts/run_eval.py --model $M --label r1_int8_pair --task $task --temperature 0.6 --samples $K \
+      --max-tokens $LONG --max-model-len $((LONG + 2048)) $NA --env KVQ_SCALES=$S --env KVQ_KERNEL=cuda \
+      --env KVQ_CFG=B_channel --llm "{$INT8}"
+  done
+fi
+
+# Short contexts with the RoPE-pair scales on Qwen2.5-7B: GSM8K and the teacher-forced NLL of the final runs.
+if [ "$SUITE" = qwenpair ]; then
+  S=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors
+  R=/cache/refs/qwen2.5-7b
+  P="--env KVQ_SCALES=$S --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel"
+  python3 scripts/run_eval.py --label qwen_int8_pair --task gsm8k --max-tokens 1024 $P --llm "{$INT8}"
+  python3 scripts/eval_nll.py --refs $R/eval_fa2_gsm8k.jsonl $R/eval_fa2_aime24.jsonl --label qwen_int8_pair $P \
+    --llm "{$INT8}"
+fi
+
 if [ "$SUITE" = nll ]; then
   M=deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
   T=r1-distill-qwen-7b
@@ -62,5 +86,8 @@ if [ "$SUITE" = nll ]; then
   L='"max_model_len":34816,"max_num_batched_tokens":4096'
   python3 scripts/eval_nll.py --model $M --refs $REFS --first-sample --label r1_bf16 --llm "{$L}"
   python3 scripts/eval_nll.py --model $M --refs $REFS --first-sample --label r1_int8 $(ARM=int8 arm_args $S) \
+    --llm "{$INT8,$L}"
+  python3 scripts/eval_nll.py --model $M --refs $REFS --first-sample --label r1_int8_pair \
+    --env KVQ_SCALES=/cache/scales/$T/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel \
     --llm "{$INT8,$L}"
 fi
