@@ -140,6 +140,8 @@ class Int8StaticImpl(TritonAttentionImpl):
             assert c.impl == "B" and c.q_gran == "token_head" and c.p_quant == "tile" and c.p_norm == "quant", (
                 f"the CUDA kernel implements B with per-(token, head) q and per-tile P, not {c}")
             cuda_kernels.ext()  # JIT-compile at model build time, long before any CUDA graph capture
+            if cuda_kernels.use_sm90(torch.cuda.current_device()):
+                cuda_kernels.ext_sm90()
         else:
             assert self.kernel == "torch", self.kernel
 
