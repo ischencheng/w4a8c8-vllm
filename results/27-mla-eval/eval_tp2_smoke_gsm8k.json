@@ -1,0 +1,28 @@
+{
+ "label": "tp2_smoke",
+ "task": "gsm8k",
+ "model": "deepseek-ai/DeepSeek-V2-Lite-Chat",
+ "n_prompts": 50,
+ "n_samples": 50,
+ "accuracy": 0.8,
+ "wall_s": 115.57862877845764,
+ "dp": 1,
+ "gen_tokens": 12853,
+ "env": [
+  "KVQ_MLA=fakequant",
+  "KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales.safetensors",
+  "KVQ_MLA_ROPE=0"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "trust_remote_code": true,
+  "attention_config": {
+   "backend": "TRITON_MLA"
+  },
+  "enforce_eager": true,
+  "tensor_parallel_size": 2
+ }
+}

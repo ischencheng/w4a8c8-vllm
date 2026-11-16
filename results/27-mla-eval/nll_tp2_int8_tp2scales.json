@@ -1,0 +1,20 @@
+{
+ "label": "tp2_int8_tp2scales",
+ "env": [
+  "KVQ_MLA=fakequant",
+  "KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales_math_tp2.safetensors",
+  "KVQ_MLA_ROPE=0"
+ ],
+ "nll": {
+  "gsm8k": 0.10228723592844334,
+  "aime24": 0.09014243055500445
+ },
+ "tokens": {
+  "gsm8k": 52296,
+  "aime24": 27740
+ },
+ "ppl": {
+  "gsm8k": 1.1077015977340001,
+  "aime24": 1.0943301386547002
+ }
+}
