@@ -178,8 +178,12 @@ def main():
                                   for o, r in zip(outs, rows)) / len(rows)
         if args.role == "consumer" and stats.exists():
             recv = [json.loads(line) for line in stats.read_text().splitlines()]
-            res.update(received=len(recv), recv_bytes=sum(r["bytes"] for r in recv),
-                       recv_ms_p50=pct([r["ms"] for r in recv], 50) if recv else None)
+            ms = [r["ms"] for r in recv]
+            nb = sum(r["bytes"] for r in recv)
+            res.update(received=len(recv), recv_bytes=nb, recv_tokens=sum(r["n"] for r in recv),
+                       recv_ms_p50=pct(ms, 50) if recv else None, recv_ms_p99=pct(ms, 99) if recv else None,
+                       recv_ms_sum=sum(ms), recv_GBps_agg=nb / max(sum(ms), 1e-9) / 1e6,
+                       recv_MB_per_req=nb / max(len(recv), 1) / 2 ** 20)
     print(json.dumps(res), flush=True)
     with open(out / f"pd_nccl_{tag}.json", "w") as f:
         json.dump(res, f, indent=1)

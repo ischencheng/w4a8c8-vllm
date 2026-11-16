@@ -113,6 +113,13 @@ class NcclPdConnector(KVConnectorBase_V1):
         rank = 0 if self._producer else 1
         self._group = StatelessProcessGroup.create(self._host, self._port, rank, 2, store_timeout=3600)
         self._comm = PyNcclCommunicator(self._group, device=self._device)
+        # ncclSend/Recv set up their P2P connection on first use; do it here, not in the first request.
+        probe = torch.zeros(1024, dtype=torch.uint8, device=self._device)
+        if self._producer:
+            self._comm.send(probe, dst=1)
+        else:
+            self._comm.recv(probe, src=0)
+        torch.cuda.synchronize(self._device)
         self._stats = open(self._stats_path, "a", buffering=1) if self._stats_path else None
         logger.info("NcclPdConnector %s ready on %s, %d layers", "producer" if self._producer else "consumer",
                     self._device, len(self._layers))
