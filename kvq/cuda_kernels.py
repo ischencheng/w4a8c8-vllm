@@ -24,7 +24,7 @@ SHORT_Q = int(os.environ.get("KVQ_SHORT_Q", 8))
 LONG_PATH = os.environ.get("KVQ_LONG", "int8")
 # Prefill kernel variant: QK on int8 ("i8") or fp16 ("f16") tensor cores; warps per CTA, m tiles per warp.
 PREFILL_QK = os.environ.get("KVQ_PREFILL_QK", "i8")
-PREFILL_NW = int(os.environ.get("KVQ_PREFILL_NW", 4))
+PREFILL_NW = int(os.environ.get("KVQ_PREFILL_NW", 8))
 PREFILL_MT = int(os.environ.get("KVQ_PREFILL_MT", 2))   # m tiles (16 rows) per warp
 
 _EXT = None
