@@ -1,0 +1,28 @@
+{
+ "label": "fa2_bf16",
+ "ctx": 4096,
+ "batch": 128,
+ "cfg": {
+  "cudagraph_mode": "FULL_AND_PIECEWISE",
+  "capture_sizes": [
+   448,
+   464,
+   480,
+   496,
+   512
+  ],
+  "max_num_batched_tokens": 8192,
+  "attn_backend": "",
+  "num_gpu_blocks": 64648,
+  "block_size": 16
+ },
+ "llm": {},
+ "env": [],
+ "tpot_pure_ms": 33.94150591796863,
+ "samples_ms": [
+  34.20812567968756,
+  33.6748861562497
+ ],
+ "profiled_run_s": 40.748979821000034,
+ "prefill_steps_est": 64.0
+}

@@ -1,0 +1,32 @@
+{
+ "label": "triton_bf16",
+ "ctx": 4096,
+ "batch": 128,
+ "cfg": {
+  "cudagraph_mode": "FULL_AND_PIECEWISE",
+  "capture_sizes": [
+   448,
+   464,
+   480,
+   496,
+   512
+  ],
+  "max_num_batched_tokens": 8192,
+  "attn_backend": "",
+  "num_gpu_blocks": 64653,
+  "block_size": 16
+ },
+ "llm": {
+  "attention_config": {
+   "backend": "TRITON_ATTN"
+  }
+ },
+ "env": [],
+ "tpot_pure_ms": 35.10036450000009,
+ "samples_ms": [
+  35.08347882031204,
+  35.11725017968814
+ ],
+ "profiled_run_s": 44.38590012000009,
+ "prefill_steps_est": 64.0
+}

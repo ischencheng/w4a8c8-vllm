@@ -1,0 +1,37 @@
+{
+ "label": "ours_int8",
+ "ctx": 4096,
+ "batch": 128,
+ "cfg": {
+  "cudagraph_mode": "FULL_AND_PIECEWISE",
+  "capture_sizes": [
+   448,
+   464,
+   480,
+   496,
+   512
+  ],
+  "max_num_batched_tokens": 8192,
+  "attn_backend": "",
+  "num_gpu_blocks": 129306,
+  "block_size": 16
+ },
+ "llm": {
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors",
+  "KVQ_CFG=B_channel_smooth",
+  "KVQ_KERNEL=cuda"
+ ],
+ "tpot_pure_ms": 23.599415011719138,
+ "samples_ms": [
+  23.609902218749923,
+  23.588927804688353
+ ],
+ "profiled_run_s": 36.858650448999924,
+ "prefill_steps_est": 64.0
+}
