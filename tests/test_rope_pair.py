@@ -70,6 +70,21 @@ def test_pair_layout(style):
     assert out[0, 8] == 9.0 and out[0, 9] == 10.0  # past rotary_dim: unchanged
 
 
+def test_pair_bound_correctly_rounded():
+    """float64 then one rounding: the float32 bound is the correctly rounded sqrt on any CPU."""
+    import math
+    import struct
+
+    g = torch.Generator().manual_seed(3)
+    m = torch.rand(4, 64, generator=g) * 30
+    out = scales.rope_pair_absmax(m, 64, "neox")
+    f32 = lambda x: struct.unpack("f", struct.pack("f", x))[0]  # noqa: E731
+    for h in range(4):
+        for i in range(32):
+            exact = f32(math.sqrt(float(m[h, i]) ** 2 + float(m[h, i + 32]) ** 2))
+            assert out[h, i].item() == exact and out[h, i + 32].item() == exact
+
+
 def test_no_smooth_and_merge_ranks():
     """The variant comes from merged stats: splitting heads over TP ranks and tokens over DP replicas,
     then merge_ranks, gives the same scales as one pass; and it never carries a k_mu."""

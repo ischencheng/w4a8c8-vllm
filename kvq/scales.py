@@ -130,8 +130,12 @@ def rope_pair_absmax(absmax, rotary_dim, style="neox"):
     grows with the position and keeps the pair's norm. sqrt(m_i^2 + m_j^2) bounds that norm (both
     maxima may come from different tokens, so it is at most sqrt(2) wider than needed) and so bounds
     both channels at any position, also positions the calibration never reached. Channels past
-    rotary_dim (partial rotary) do not rotate and keep their own max."""
-    a = absmax.float()
+    rotary_dim (partial rotary) do not rotate and keep their own max.
+
+    Computed in float64 and rounded once to float32: torch's float32 sqrt is not correctly rounded on
+    every CPU (its AVX512 kernels differ in the last bit from AVX2), and the file should not depend on
+    the host calibration ran on."""
+    a = absmax.double()
     out = a.clone()
     m2 = a[..., :rotary_dim] ** 2
     if style == "neox":
@@ -143,7 +147,7 @@ def rope_pair_absmax(absmax, rotary_dim, style="neox"):
         out[..., :rotary_dim] = pair.repeat_interleave(2, dim=-1)
     else:
         raise ValueError(style)
-    return out
+    return out.float()
 
 
 def from_stats_rope_pair(st, rotary_dim, style="neox"):
