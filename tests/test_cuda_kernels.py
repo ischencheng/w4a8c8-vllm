@@ -121,7 +121,8 @@ def test_mixed_batch_matches_ref(shape, case, per_channel, long_path, monkeypatc
     if short.any():
         res["short"] = compare(ref[short], out[short])["rel_l2"]
     record("cuda_mixed", heads=shape, case=case, per_channel=per_channel, long_path=long_path, **res)
-    assert res["long"] < 1e-2 and res.get("short", 0) < 5e-3   # long rows vs bf16 attention on dequantized K/V
+    # long rows vs bf16 attention on dequantized K/V; the prefill kernel's int8 q' adds its rounding
+    assert res["long"] < (1e-2 if long_path == "fa2" else 5e-2) and res.get("short", 0) < 5e-3
 
 
 @pytest.mark.parametrize("long_path", ["int8", "fa2"])
@@ -137,7 +138,7 @@ def test_long_path_uses_gpu_lengths(long_path, monkeypatch):
     bt = torch.cat([bt, bt[:, :1].expand(-1, 2)], 1)                # vLLM's tables are wider than the request
     plan = ck.plan_long(cu.cpu(), (sl + 5).cpu(), kq.shape[1])      # optimistic host lengths
     out = ck.paged_attention(q, kq, vq, torch.empty_like(q), cu, sl, bt, max(q_lens), SCALE, st, plan)
-    assert compare(ref, out)["rel_l2"] < 1e-2
+    assert compare(ref, out)["rel_l2"] < (1e-2 if long_path == "fa2" else 5e-2)
 
 
 def test_cuda_decode_on_real_dumps(dump):
