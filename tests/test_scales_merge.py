@@ -107,3 +107,112 @@ def test_dummy_batch_records_nothing(kv):
     capture._record(LAYERS[0], k, v)
     capture._record(LAYERS[0], k[:0], v[:0])
     assert capture.STATE["stats"][LAYERS[0]]["tokens"] == k.shape[0]
+
+
+# ---- MLA: one latent row per token, written whole by every TP rank -------------------------------
+
+from kvq import mla  # noqa: E402
+
+MLA_LAYERS = list(range(5))
+
+
+@pytest.fixture
+def lat():
+    g = torch.Generator().manual_seed(1)
+    # latent c [tokens, 512] with per-channel offsets, k_pe [tokens, 64]
+    return {i: (torch.randn(300, 512, generator=g) * 2 + torch.randn(512, generator=g) * 5,
+                torch.randn(300, 64, generator=g)) for i in MLA_LAYERS}
+
+
+def mla_record(lat, layers, tokens, **ranks):
+    """What one rank records: mla's own capture code on its stage's layers and its DP share of tokens.
+    A TP rank sees every latent channel (nothing is split by head)."""
+    mla.STATE.update(order={}, stats={}, samples={}, dumps={})
+    for i in layers:
+        c, kpe = lat[i]
+        mla._record(i, c[tokens], kpe[tokens])
+    return {**mla.snapshot(), **ranks}
+
+
+def mla_assert_same(stats, samples, full):
+    fs, fsmp = full["stats"], full["samples"]
+    assert stats.keys() == fs.keys()
+    for i in fs:
+        for side in ("c", "kpe"):
+            assert stats[i][side]["tokens"] == fs[i][side]["tokens"]
+            for k in ("absmax", "max", "min"):
+                assert torch.equal(stats[i][side][k], fs[i][side][k]), (i, side, k)
+            torch.testing.assert_close(stats[i][side]["sum"], fs[i][side]["sum"], rtol=1e-12, atol=1e-9)
+            assert torch.equal(samples[i][side], fsmp[i][side])
+
+
+@pytest.mark.parametrize("tp,pp,dp", [(1, 1, 1), (2, 1, 1), (8, 1, 1), (1, 2, 1), (1, 1, 2), (2, 2, 2),
+                                      (4, 3, 3)])
+def test_mla_merge_equals_one_pass(lat, tp, pp, dp):
+    n = 300
+    records = []
+    for d, p, t in itertools.product(range(dp), range(pp), range(tp)):
+        layers = MLA_LAYERS[p * len(MLA_LAYERS) // pp:(p + 1) * len(MLA_LAYERS) // pp]
+        records.append(mla_record(lat, layers, slice(d * n // dp, (d + 1) * n // dp), tp_rank=t, tp_size=tp,
+                                  pp_rank=p, pp_size=pp, dp_rank=d, dp_size=dp))
+    stats, samples, report = scales.merge_mla_ranks(records)
+    mla_assert_same(stats, samples, mla_record(lat, MLA_LAYERS, slice(None)))
+    assert report["tp_replicas"] == (tp - 1) * pp * dp
+    assert report["tp_max_abs_diff"] == 0 and report["tp_max_rel_sum_diff"] == 0
+    assert report["dp_replicas"] == dp
+
+
+def test_mla_tp_replicas_not_concatenated(lat):
+    """The GQA merge would concatenate TP ranks along heads; for the latent that would double the
+    channels. merge_mla_ranks keeps 512."""
+    records = [mla_record(lat, MLA_LAYERS, slice(None), tp_rank=t, tp_size=2) for t in range(2)]
+    stats, samples, _ = scales.merge_mla_ranks(records)
+    assert stats[0]["c"]["absmax"].shape == (512,) and samples[0]["c"].shape == (300, 512)
+
+
+def test_mla_replica_diff_is_reported(lat):
+    """TP replicas that disagree (they should not: same weights, same all-reduced input) are reported,
+    and TP rank 0's record is kept."""
+    a = mla_record(lat, MLA_LAYERS, slice(None), tp_rank=0, tp_size=2)
+    b = mla_record(lat, MLA_LAYERS, slice(None), tp_rank=1, tp_size=2)
+    b["stats"][3]["c"]["max"][7] += 0.25
+    stats, _, report = scales.merge_mla_ranks([b, a])
+    assert report["tp_max_abs_diff"] == pytest.approx(0.25)
+    assert torch.equal(stats[3]["c"]["max"], a["stats"][3]["c"]["max"])
+
+
+def test_mla_scales_from_merged_stats(lat):
+    """Static scales (plain and smooth, whose mu comes from the summed channels) of 2 DP x 2 TP ranks
+    equal the single-process ones."""
+    records = [mla_record(lat, MLA_LAYERS, slice(d * 150, (d + 1) * 150), tp_rank=t, dp_rank=d)
+               for d in range(2) for t in range(2)]
+    stats, _, _ = scales.merge_mla_ranks(records)
+    full = mla_record(lat, MLA_LAYERS, slice(None))["stats"]
+    for smooth in (False, True):
+        a, b = mla.static_scales(stats, smooth), mla.static_scales(full, smooth)
+        assert a.keys() == b.keys()
+        for k in b:
+            torch.testing.assert_close(a[k], b[k], rtol=1e-6, atol=0)
+
+
+def test_mla_layer_on_two_stages_is_an_error(lat):
+    records = [mla_record(lat, MLA_LAYERS[:3], slice(None), pp_rank=0),
+               mla_record(lat, MLA_LAYERS[2:], slice(None), pp_rank=1)]
+    with pytest.raises(AssertionError, match="two pipeline stages"):
+        scales.merge_mla_ranks(records)
+
+
+def test_mla_layer_index_from_name():
+    """Under PP a stage numbers its MLA impls from 0 by call order; the index in the layer name is global."""
+    assert mla.layer_index("model.layers.13.self_attn.attn") == 13
+    assert mla.layer_index("layers.0.self_attn.attn") == 0
+    assert mla.layer_index("lm_head") is None
+
+    class Impl:
+        pass
+
+    mla.STATE.update(order={})
+    tagged, untagged = Impl(), Impl()
+    tagged._kvq_layer = 20
+    assert mla._layer(tagged) == 20
+    assert mla._layer(untagged) == 0

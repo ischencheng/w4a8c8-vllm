@@ -118,6 +118,80 @@ def merge_ranks(records, num_kv_heads):
     return stats, samples
 
 
+def _flat_mla(st):
+    """One MLA layer's stats {"c": {...}, "kpe": {...}} as one flat dict ("c_absmax", ..., "tokens"), the
+    form _combine_replicas reads."""
+    out = {"tokens": st["c"]["tokens"]}
+    for side, d in st.items():
+        assert d["tokens"] == out["tokens"], "c and k_pe saw different tokens"
+        out.update({f"{side}_{k}": v for k, v in d.items() if k != "tokens"})
+    return out
+
+
+def _unflat_mla(f):
+    out = {}
+    for k, v in f.items():
+        if k != "tokens":
+            side, stat = k.split("_", 1)
+            out.setdefault(side, {"tokens": f["tokens"]})[stat] = v
+    return out
+
+
+def _replica_diff(a, b):
+    """How far two records of the same tokens are apart: max |diff| of the extrema (they set the
+    scales) and max relative diff of the channel sums (they set mu)."""
+    fa, fb = _flat_mla(a), _flat_mla(b)
+    if fa["tokens"] != fb["tokens"]:
+        return float("inf"), float("inf")
+    ext = max((fa[k].double() - fb[k].double()).abs().max().item() for k in fa if k != "tokens" and
+              not k.endswith("_sum"))
+    rel = max(((fa[k] - fb[k]).abs() / fa[k].abs().clamp(min=1e-12)).max().item() for k in fa
+              if k.endswith("_sum"))
+    return ext, rel
+
+
+def merge_mla_ranks(records):
+    """MLA calibration stats of every rank (mla.collect) -> one set for the whole model, plus a report.
+
+    An MLA layer caches one latent row per token, shared by all heads (num_kv_heads = 1). vLLM computes
+    it with replicated weights on every TP rank and each rank writes the whole row into its own cache,
+    so the TP ranks of a stage record the same tokens and values: they are checked against TP rank 0
+    and one copy is kept (concatenating them as for GQA kv heads would double the latent). PP stages
+    are united by layer index, DP replicas combine per element like _combine_replicas, sampled rows
+    are concatenated.
+    """
+    groups = {}
+    for r in records:
+        groups.setdefault((r.get("dp_rank", 0), r.get("pp_rank", 0)), []).append(r)
+    report = {"tp_replicas": 0, "tp_max_abs_diff": 0.0, "tp_max_rel_sum_diff": 0.0}
+    replicas = {}  # dp_rank -> (stats, samples)
+    for (dp, _), ranks in sorted(groups.items()):
+        ranks = sorted(ranks, key=lambda r: r.get("tp_rank", 0))
+        base = ranks[0]
+        for r in ranks[1:]:
+            assert r["stats"].keys() == base["stats"].keys(), "TP ranks of one stage recorded different layers"
+            for i in base["stats"]:
+                ext, rel = _replica_diff(base["stats"][i], r["stats"][i])
+                report["tp_max_abs_diff"] = max(report["tp_max_abs_diff"], ext)
+                report["tp_max_rel_sum_diff"] = max(report["tp_max_rel_sum_diff"], rel)
+            report["tp_replicas"] += 1
+        rs, rsmp = replicas.setdefault(dp, ({}, {}))
+        assert not rs.keys() & base["stats"].keys(), \
+            f"layers on two pipeline stages: {sorted(rs.keys() & base['stats'].keys())[:3]}"
+        rs.update(base["stats"])
+        rsmp.update(base["samples"])
+    reps = [replicas[d] for d in sorted(replicas)]
+    report["dp_replicas"] = len(reps)
+    if len(reps) == 1:
+        return reps[0][0], reps[0][1], report
+    layers = reps[0][0].keys()
+    assert all(r[0].keys() == layers for r in reps), "DP replicas recorded different layers"
+    stats = {i: _unflat_mla(_combine_replicas([_flat_mla(r[0][i]) for r in reps])) for i in layers}
+    samples = {i: {side: torch.cat([r[1][i][side] for r in reps], dim=0) for side in reps[0][1][i]}
+               for i in layers}
+    return stats, samples, report
+
+
 def for_layer(all_scales, name, tp_rank, tp_size, device):
     """This rank's slice of one layer's scales, on device."""
     return {k: shard(v, tp_rank, tp_size).to(device) for k, v in all_scales[name].items()}

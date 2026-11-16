@@ -119,14 +119,19 @@ def snapshot():
     return out
 
 
+def rank_info(worker=None):
+    """Where this worker sits in TP x PP x DP (also used by kvq/mla.py)."""
+    from vllm.distributed import get_pp_group, get_tensor_model_parallel_rank, get_tensor_model_parallel_world_size
+
+    pc = worker.vllm_config.parallel_config if worker is not None else None
+    return {"tp_rank": get_tensor_model_parallel_rank(), "tp_size": get_tensor_model_parallel_world_size(),
+            "pp_rank": get_pp_group().rank_in_group, "pp_size": get_pp_group().world_size,
+            "dp_rank": pc.data_parallel_rank if pc is not None else int(os.environ.get("VLLM_DP_RANK", 0)),
+            "dp_size": pc.data_parallel_size if pc is not None else int(os.environ.get("VLLM_DP_SIZE", 1))}
+
+
 def collect(worker=None):
     """snapshot() plus where this rank sits: every rank recorded only what it wrote into its own KV
     cache (TP: a slice of the kv heads, PP: a subset of the layers, DP: its own requests), and
     scales.merge_ranks puts the pieces together."""
-    from vllm.distributed import get_pp_group, get_tensor_model_parallel_rank, get_tensor_model_parallel_world_size
-
-    pc = worker.vllm_config.parallel_config if worker is not None else None
-    return {**snapshot(), "tp_rank": get_tensor_model_parallel_rank(), "tp_size": get_tensor_model_parallel_world_size(),
-            "pp_rank": get_pp_group().rank_in_group, "pp_size": get_pp_group().world_size,
-            "dp_rank": pc.data_parallel_rank if pc is not None else int(os.environ.get("VLLM_DP_RANK", 0)),
-            "dp_size": pc.data_parallel_size if pc is not None else int(os.environ.get("VLLM_DP_SIZE", 1))}
+    return {**snapshot(), **rank_info(worker)}

@@ -19,6 +19,7 @@ Hooks (installed by the plugin with KVQ_MLA=capture|fakequant):
              before vLLM writes its bf16 cache: exactly what an INT8 latent cache would store.
 """
 import os
+import re
 
 import torch
 
@@ -32,8 +33,16 @@ DUMP_LAYERS = {int(x) for x in os.environ.get("KVQ_DUMP_LAYERS", "0,13,26").spli
 
 
 def _layer(impl):
-    """MLA impls do not know their layer name; number them by first call (= layer order)."""
-    return STATE["order"].setdefault(id(impl), len(STATE["order"]))
+    """Global layer index of an MLA impl. install() tags each impl with the index in its layer's name
+    (model.layers.<i>...), which stays right under pipeline parallelism, where a stage holds a slice
+    of the layers; untagged impls (hooks not installed by the plugin) are numbered by first call."""
+    i = getattr(impl, "_kvq_layer", None)
+    return i if i is not None else STATE["order"].setdefault(id(impl), len(STATE["order"]))
+
+
+def layer_index(name):
+    m = re.search(r"(?:^|\.)layers\.(\d+)\.", name)
+    return int(m.group(1)) if m else None
 
 
 def _record(i, c, kpe):
@@ -72,6 +81,16 @@ def load_static(path):
 def install():
     from vllm.v1.attention.backend import MLAAttentionImpl
     from vllm.v1.attention.backends.mla.triton_mla import TritonMLAImpl
+
+    from vllm.model_executor.layers.attention.mla_attention import MLAAttention
+
+    orig_init = MLAAttention.__init__
+
+    def __init__(self, *args, **kwargs):
+        orig_init(self, *args, **kwargs)
+        self.impl._kvq_layer = layer_index(self.layer_name)
+
+    MLAAttention.__init__ = __init__
 
     mode = os.environ["KVQ_MLA"]
     orig_update = MLAAttentionImpl.do_kv_cache_update
@@ -123,6 +142,15 @@ def install():
 
 
 def collect(worker=None):
+    """This rank's stats, sampled rows and dumps, keyed by global layer index, plus its place in
+    TP x PP x DP. Under TP every rank writes the whole latent (MLA has one shared "kv head"), so the TP
+    ranks of a stage record the same thing; scales.merge_mla_ranks keeps one copy."""
+    from kvq.capture import rank_info
+
+    return {**snapshot(), **rank_info(worker)}
+
+
+def snapshot():
     out = {"stats": {}, "samples": {}, "dumps": STATE["dumps"]}
     for i, st in STATE["stats"].items():
         out["stats"][i] = {side: {k: (v.cpu() if torch.is_tensor(v) else v) for k, v in d.items()}
@@ -130,6 +158,20 @@ def collect(worker=None):
     for i, s in STATE["samples"].items():
         out["samples"][i] = {"c": torch.cat(s["c"]), "kpe": torch.cat(s["kpe"])}
     return out
+
+
+def static_scales(stats, smooth):
+    """Static per-channel scales of the latent c (plain: mu = 0; smooth: asymmetric around the channel
+    mean) and of k_pe, as {"<layer>|c_scale" / "|c_mu" / "|kpe_scale": tensor} for load_static()."""
+    out = {}
+    for i, st in stats.items():
+        c = st["c"]
+        mu = (c["sum"] / c["tokens"]).float() if smooth else torch.zeros_like(c["absmax"])
+        amax = torch.maximum(c["max"] - mu, mu - c["min"]) if smooth else c["absmax"]
+        out[f"{i}|c_scale"] = quant.scale_from_absmax(amax)
+        out[f"{i}|c_mu"] = mu
+        out[f"{i}|kpe_scale"] = quant.scale_from_absmax(st["kpe"]["absmax"])
+    return {k: v.contiguous().float() for k, v in out.items()}
 
 
 # ----------------------------------------------------------------------------------------
