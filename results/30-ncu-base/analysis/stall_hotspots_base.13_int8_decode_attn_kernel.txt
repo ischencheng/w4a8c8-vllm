@@ -1,0 +1,209 @@
+===== Stall hotspots for base.13_int8_decode_attn_kernel =====
+Kernel: int8_decode_attn_kernel
+Total distinct (file, line) entries: 132
+
+Rank      Total File                            Line  Breakdown (stall: count)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+   0       8063 int8_kv.cu                       208  long_scoreboard: 7857, wait: 128, selected: 39, not_selected: 20, math_pipe_throttle: 9, dispatch_stall: 6, lg_throttle: 4
+   1        736 int8_kv.cu                       391  wait: 280, selected: 211, short_scoreboard: 106, mio_throttle: 76, not_selected: 40, dispatch_stall: 14, math_pipe_throttle: 9
+   2        719 int8_kv.cu                       227  selected: 276, wait: 156, dispatch_stall: 83, lg_throttle: 49, long_scoreboard: 39, not_selected: 38, short_scoreboard: 30, math_pipe_throttle: 27, mio_throttle: 21
+   3        700 int8_kv.cu                       311  wait: 303, selected: 139, short_scoreboard: 117, not_selected: 63, mio_throttle: 44, math_pipe_throttle: 18, dispatch_stall: 16
+   4        673 int8_kv.cu                       390  wait: 295, selected: 212, mio_throttle: 79, short_scoreboard: 29, dispatch_stall: 29, not_selected: 22, math_pipe_throttle: 7
+   5        661 int8_kv.cu                       388  wait: 313, selected: 196, mio_throttle: 59, not_selected: 42, dispatch_stall: 22, short_scoreboard: 19, math_pipe_throttle: 10
+   6        639 int8_kv.cu                       345  wait: 290, short_scoreboard: 106, selected: 90, branch_resolving: 83, not_selected: 32, no_instructions: 21, math_pipe_throttle: 11, dispatch_stall: 3, mio_throttle: 3
+   7        629 int8_kv.cu                       228  selected: 234, wait: 136, dispatch_stall: 118, lg_throttle: 47, not_selected: 42, math_pipe_throttle: 26, long_scoreboard: 19, mio_throttle: 7
+   8        503 int8_kv.cu                       389  selected: 193, wait: 168, mio_throttle: 55, dispatch_stall: 34, short_scoreboard: 24, not_selected: 24, math_pipe_throttle: 5
+   9        425 sm_30_intrinsics.hpp             449  wait: 208, branch_resolving: 113, selected: 53, no_instructions: 17, drain: 12, math_pipe_throttle: 11, not_selected: 10, dispatch_stall: 1
+  10        419 int8_kv.cu                       312  wait: 234, selected: 86, mio_throttle: 59, not_selected: 22, dispatch_stall: 18
+  11        411 int8_kv.cu                       321  wait: 154, selected: 132, short_scoreboard: 47, mio_throttle: 34, dispatch_stall: 19, not_selected: 18, math_pipe_throttle: 7
+  12        391 int8_kv.cu                       344  wait: 137, selected: 102, branch_resolving: 59, not_selected: 28, short_scoreboard: 21, no_instructions: 21, math_pipe_throttle: 17, dispatch_stall: 6
+  13        388 int8_kv.cu                       322  wait: 133, selected: 132, short_scoreboard: 38, mio_throttle: 38, not_selected: 26, math_pipe_throttle: 11, dispatch_stall: 9, no_instructions: 1
+  14        357 int8_kv.cu                       336  selected: 212, wait: 70, mio_throttle: 27, short_scoreboard: 21, not_selected: 13, dispatch_stall: 8, math_pipe_throttle: 6
+  15        351 int8_kv.cu                        35  short_scoreboard: 215, selected: 56, wait: 36, math_pipe_throttle: 22, not_selected: 11, dispatch_stall: 11
+  16        329 int8_kv.cu                       291  barrier: 198, wait: 43, branch_resolving: 40, selected: 28, not_selected: 10, math_pipe_throttle: 9, dispatch_stall: 1
+  17        288 int8_kv.cu                       190  long_scoreboard: 222, wait: 30, branch_resolving: 15, selected: 8, no_instructions: 7, short_scoreboard: 4, not_selected: 2
+  18        285 int8_kv.cu                       335  selected: 174, wait: 56, mio_throttle: 19, not_selected: 14, math_pipe_throttle: 10, dispatch_stall: 8, short_scoreboard: 4
+  19        273 int8_kv.cu                       349  selected: 112, wait: 70, short_scoreboard: 44, mio_throttle: 22, not_selected: 10, math_pipe_throttle: 7, dispatch_stall: 6, no_instructions: 2
+  20        233 int8_kv.cu                       350  selected: 103, wait: 57, short_scoreboard: 38, mio_throttle: 15, not_selected: 13, dispatch_stall: 4, math_pipe_throttle: 3
+  21        219 int8_kv.cu                       207  wait: 97, short_scoreboard: 44, selected: 21, dispatch_stall: 15, mio_throttle: 15, not_selected: 14, math_pipe_throttle: 11, lg_throttle: 2
+  22        174 int8_kv.cu                       376  short_scoreboard: 79, selected: 67, wait: 14, dispatch_stall: 8, not_selected: 4, math_pipe_throttle: 2
+  23        160 int8_kv.cu                       292  no_instructions: 65, wait: 61, branch_resolving: 15, selected: 11, not_selected: 4, math_pipe_throttle: 4
+  24        141 int8_kv.cu                       295  long_scoreboard: 63, wait: 31, branch_resolving: 31, selected: 7, not_selected: 5, no_instructions: 3, dispatch_stall: 1
+  25        139 int8_kv.cu                       380  short_scoreboard: 88, selected: 36, dispatch_stall: 5, not_selected: 4, wait: 4, math_pipe_throttle: 2
+  26        138 int8_kv.cu                       326  short_scoreboard: 99, selected: 18, wait: 14, not_selected: 4, math_pipe_throttle: 3
+  27        132 int8_kv.cu                       153  selected: 45, dispatch_stall: 32, lg_throttle: 28, mio_throttle: 18, wait: 6, not_selected: 3
+  28        129 int8_kv.cu                       327  short_scoreboard: 96, wait: 12, math_pipe_throttle: 7, selected: 7, not_selected: 6, dispatch_stall: 1
+  29        124 int8_kv.cu                       337  wait: 65, selected: 37, not_selected: 14, math_pipe_throttle: 5, dispatch_stall: 3
+
+
+===== Per-stall-type top lines =====
+
+--- long_scoreboard ---
+      7857  int8_kv.cu:208
+       222  int8_kv.cu:190
+        63  int8_kv.cu:295
+        46  int8_kv.cu:192
+        39  int8_kv.cu:247
+        39  int8_kv.cu:227
+        31  int8_kv.cu:294
+        21  int8_kv.cu:196
+        20  int8_kv.cu:300
+        19  int8_kv.cu:228
+
+--- short_scoreboard ---
+       215  int8_kv.cu:35
+       117  int8_kv.cu:311
+       106  int8_kv.cu:345
+       106  int8_kv.cu:391
+        99  int8_kv.cu:326
+        96  int8_kv.cu:327
+        88  int8_kv.cu:380
+        79  int8_kv.cu:376
+        53  int8_kv.cu:342
+        47  int8_kv.cu:321
+
+--- wait ---
+       313  int8_kv.cu:388
+       303  int8_kv.cu:311
+       295  int8_kv.cu:390
+       290  int8_kv.cu:345
+       280  int8_kv.cu:391
+       234  int8_kv.cu:312
+       208  sm_30_intrinsics.hpp:449
+       168  int8_kv.cu:389
+       156  int8_kv.cu:227
+       154  int8_kv.cu:321
+
+--- math_pipe_throttle ---
+        27  int8_kv.cu:227
+        26  int8_kv.cu:228
+        22  int8_kv.cu:35
+        18  int8_kv.cu:311
+        17  int8_kv.cu:344
+        11  int8_kv.cu:207
+        11  int8_kv.cu:322
+        11  int8_kv.cu:345
+        11  sm_30_intrinsics.hpp:449
+        10  int8_kv.cu:335
+
+--- mio_throttle ---
+        79  int8_kv.cu:390
+        76  int8_kv.cu:391
+        59  int8_kv.cu:388
+        59  int8_kv.cu:312
+        55  int8_kv.cu:389
+        44  int8_kv.cu:311
+        38  int8_kv.cu:322
+        34  int8_kv.cu:321
+        27  int8_kv.cu:336
+        22  int8_kv.cu:349
+
+--- lg_throttle ---
+        62  int8_kv.cu:230
+        49  int8_kv.cu:227
+        47  int8_kv.cu:228
+        28  int8_kv.cu:153
+         6  int8_kv.cu:248
+         4  int8_kv.cu:208
+         2  int8_kv.cu:207
+
+--- not_selected ---
+        63  int8_kv.cu:311
+        42  int8_kv.cu:228
+        42  int8_kv.cu:388
+        40  int8_kv.cu:391
+        38  int8_kv.cu:227
+        32  int8_kv.cu:345
+        28  int8_kv.cu:344
+        26  int8_kv.cu:322
+        24  int8_kv.cu:389
+        22  int8_kv.cu:390
+
+--- dispatch_stall ---
+       118  int8_kv.cu:228
+        83  int8_kv.cu:227
+        34  int8_kv.cu:389
+        32  int8_kv.cu:153
+        29  int8_kv.cu:390
+        22  int8_kv.cu:372
+        22  int8_kv.cu:388
+        20  int8_kv.cu:379
+        19  int8_kv.cu:321
+        18  int8_kv.cu:312
+
+--- drain ---
+        12  sm_30_intrinsics.hpp:449
+
+--- no_instructions ---
+        65  int8_kv.cu:292
+        21  int8_kv.cu:344
+        21  int8_kv.cu:345
+        17  sm_30_intrinsics.hpp:449
+        11  int8_kv.cu:170
+         9  int8_kv.cu:258
+         8  int8_kv.cu:439
+         7  int8_kv.cu:190
+         4  int8_kv.cu:300
+         4  int8_kv.cu:259
+
+--- selected ---
+       276  int8_kv.cu:227
+       234  int8_kv.cu:228
+       212  int8_kv.cu:336
+       212  int8_kv.cu:390
+       211  int8_kv.cu:391
+       196  int8_kv.cu:388
+       193  int8_kv.cu:389
+       174  int8_kv.cu:335
+       139  int8_kv.cu:311
+       132  int8_kv.cu:321
+
+--- branch_resolving ---
+       113  sm_30_intrinsics.hpp:449
+        83  int8_kv.cu:345
+        59  int8_kv.cu:344
+        44  int8_kv.cu:362
+        40  int8_kv.cu:291
+        31  int8_kv.cu:295
+        21  int8_kv.cu:259
+        16  int8_kv.cu:258
+        15  int8_kv.cu:190
+        15  int8_kv.cu:292
+
+--- barrier ---
+       198  int8_kv.cu:291
+        65  int8_kv.cu:410
+         9  int8_kv.cu:430
+
+
+===== Executed instructions per line (inst_executed, 63132160 warp-level) =====
+       4577280    7.3%  int8_kv.cu:227
+       3928064    6.2%  int8_kv.cu:228
+       3145728    5.0%  int8_kv.cu:336
+       3145728    5.0%  int8_kv.cu:389
+       3145728    5.0%  int8_kv.cu:391
+       3145728    5.0%  int8_kv.cu:390
+       3145728    5.0%  int8_kv.cu:388
+       2621440    4.2%  int8_kv.cu:335
+       2359296    3.7%  int8_kv.cu:311
+       2097152    3.3%  int8_kv.cu:322
+       2097152    3.3%  int8_kv.cu:321
+       1638400    2.6%  int8_kv.cu:344
+       1572864    2.5%  int8_kv.cu:349
+       1572864    2.5%  int8_kv.cu:350
+       1245184    2.0%  int8_kv.cu:345
+       1048576    1.7%  int8_kv.cu:312
+       1048576    1.7%  int8_kv.cu:35
+       1048576    1.7%  int8_kv.cu:376
+       1048576    1.7%  int8_kv.cu:375
+        780288    1.2%  int8_kv.cu:153
+        759296    1.2%  sm_30_intrinsics.hpp:449
+        720896    1.1%  int8_kv.cu:324
+        677888    1.1%  int8_kv.cu:165
+        655360    1.0%  int8_kv.cu:208
+        655360    1.0%  int8_kv.cu:331
+        530432    0.8%  int8_kv.cu:291
+        524288    0.8%  int8_kv.cu:224
+        524288    0.8%  int8_kv.cu:225
+        524288    0.8%  int8_kv.cu:323
+        524288    0.8%  int8_kv.cu:337

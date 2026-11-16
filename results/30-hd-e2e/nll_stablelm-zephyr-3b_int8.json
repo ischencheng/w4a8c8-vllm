@@ -1,0 +1,17 @@
+{
+ "label": "stablelm-zephyr-3b_int8",
+ "env": [
+  "KVQ_SCALES=/cache/scales/stablelm-zephyr-3b/math_per_channel_max_smooth.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel_smooth"
+ ],
+ "nll": {
+  "gsm8k": 0.09349253354833263
+ },
+ "tokens": {
+  "gsm8k": 50454
+ },
+ "ppl": {
+  "gsm8k": 1.0980024051288053
+ }
+}

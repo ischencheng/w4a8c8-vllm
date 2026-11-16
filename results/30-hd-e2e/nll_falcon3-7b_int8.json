@@ -1,0 +1,17 @@
+{
+ "label": "falcon3-7b_int8",
+ "env": [
+  "KVQ_SCALES=/cache/scales/falcon3-7b/math_per_channel_max_smooth.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel_smooth"
+ ],
+ "nll": {
+  "gsm8k": 0.07532315600403597
+ },
+ "tokens": {
+  "gsm8k": 57227
+ },
+ "ppl": {
+  "gsm8k": 1.078232531907323
+ }
+}
