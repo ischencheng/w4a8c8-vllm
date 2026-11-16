@@ -182,6 +182,31 @@ def static_scales(stats, smooth):
     return {k: v.contiguous().float() for k, v in out.items()}
 
 
+def rope_pair_absmax(absmax, layout="interleaved"):
+    """Per-channel absmax of the RoPE part (k_pe) -> one absmax per rotation pair, sqrt(m_a^2 + m_b^2), on
+    both channels of the pair. RoPE rotates each pair by an angle that grows with the position, so a
+    channel can reach the whole pair norm at positions calibration never saw (with DeepSeek's YaRN the
+    slow pairs barely turn within a few thousand tokens); the pair norm itself does not change.
+    DeepSeek-V2/V3 in vLLM rotate k_pe interleaved (is_neox_style=False): pairs (2i, 2i+1); "neox" pairs
+    (i, i + d/2)."""
+    d = absmax.shape[-1]
+    if layout == "interleaved":
+        m = absmax.reshape(*absmax.shape[:-1], d // 2, 2)
+        return m.norm(dim=-1, keepdim=True).expand_as(m).reshape(absmax.shape)
+    a, b = absmax[..., : d // 2], absmax[..., d // 2:]
+    n = torch.sqrt(a * a + b * b)
+    return torch.cat([n, n], dim=-1)
+
+
+def with_rope_pair_scales(static, layout="interleaved"):
+    """A copy of static_scales() output whose kpe_scale follows rope_pair_absmax (c untouched)."""
+    out = dict(static)
+    for k, v in static.items():
+        if k.endswith("|kpe_scale"):
+            out[k] = quant.scale_from_absmax(rope_pair_absmax(v * quant.QMAX, layout)).contiguous().float()
+    return out
+
+
 # ----------------------------------------------------------------------------------------
 # Reference MLA decode on a paged latent cache, bf16 and INT8 (implementations A / B).
 # ----------------------------------------------------------------------------------------

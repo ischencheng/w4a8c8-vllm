@@ -105,6 +105,10 @@ def main():
         st = mla.static_scales(stats, smooth)
         save_file(st, f"{ROOT}/{name}")
         save_file(st, f"{out_dir}/{name}")
+        # the same with one k_pe absmax per RoPE pair (for KVQ_MLA_ROPE=1; see scripts/mla_long.py)
+        pair = name.replace(".safetensors", "_kpe_pair.safetensors")
+        save_file(mla.with_rope_pair_scales(st), f"{ROOT}/{pair}")
+        save_file(mla.with_rope_pair_scales(st), f"{out_dir}/{pair}")
     summary = {"suffix": sfx, "layers": len(stats), "tokens": stats[min(stats)]["c"]["tokens"],
                "dumps": sorted(dumps), "merge": report,
                "ranks": [{k: r[k] for k in RANK_KEYS if k in r} | {
