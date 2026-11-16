@@ -22,9 +22,9 @@ fns = [
                                    seqused_k=c["sl"], max_seqlen_k=q_len, softmax_scale=scale, causal=True,
                                    block_table=c["bt"], fa_version=get_flash_attn_version()),
     lambda: ck.prefill_attention(c["q"], c["kc"], c["vc"], out, c["cu"], c["sl"], c["bt"], plan, scale, c["st"],
-                                 qk="i8", nw=4),
+                                 qk="i8", nw=4, mt=2),
     lambda: ck.prefill_attention(c["q"], c["kc"], c["vc"], out, c["cu"], c["sl"], c["bt"], plan, scale, c["st"],
-                                 qk="f16", nw=4),
+                                 qk="f16", nw=4, mt=2),
 ]
 for fn in fns:  # compile / warm up outside the profiled range
     fn()

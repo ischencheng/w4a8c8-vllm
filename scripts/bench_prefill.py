@@ -63,7 +63,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--points", default="1024:1024,2048:2048,4096:4096,8192:8192,16384:16384,32768:32768,"
                                          "8192:16384,2048:2048x8")
-    ap.add_argument("--methods", default="i8_nw4,i8_nw8,f16_nw4,f16_nw8,dequant_fa2,fa2_bf16")
+    ap.add_argument("--methods", default="i8_nw4_mt1,i8_nw4_mt2,i8_nw8_mt2,f16_nw4_mt2,dequant_fa2,fa2_bf16")
     ap.add_argument("--label", default="")
     args = ap.parse_args()
     from vllm.v1.attention.backends.fa_utils import flash_attn_varlen_func, get_flash_attn_version
@@ -93,10 +93,11 @@ def main():
                 fn = lambda plan=plan: ck.long_attention(c["q"], c["kc"], c["vc"], out, c["cu"], c["sl"], c["bt"],
                                                          c["q_len"], plan, scale, c["st"])
             else:
-                qk, nw = m.split("_")
+                qk, nw, mt = m.split("_")
                 plan = ck.plan_long(c["cu"].cpu(), c["sl"].cpu(), 16)
-                fn = lambda plan=plan, qk=qk, nw=int(nw[2:]): ck.prefill_attention(
-                    c["q"], c["kc"], c["vc"], out, c["cu"], c["sl"], c["bt"], plan, scale, c["st"], qk=qk, nw=nw)
+                fn = lambda plan=plan, qk=qk, nw=int(nw[2:]), mt=int(mt[2:]): ck.prefill_attention(
+                    c["q"], c["kc"], c["vc"], out, c["cu"], c["sl"], c["bt"], plan, scale, c["st"], qk=qk, nw=nw,
+                    mt=mt)
             ms = timeit(fn, reps)
             fn()
             outs[m] = out.clone()

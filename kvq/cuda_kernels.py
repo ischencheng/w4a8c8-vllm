@@ -22,9 +22,10 @@ import torch
 SHORT_Q = int(os.environ.get("KVQ_SHORT_Q", 8))
 # Long-query path: "int8" (prefill kernel on the INT8 pages) or "fa2" (dequantize + FlashAttention).
 LONG_PATH = os.environ.get("KVQ_LONG", "int8")
-# Prefill kernel variant: QK on int8 ("i8") or fp16 ("f16") tensor cores; warps (16 rows each) per CTA.
+# Prefill kernel variant: QK on int8 ("i8") or fp16 ("f16") tensor cores; warps per CTA, m tiles per warp.
 PREFILL_QK = os.environ.get("KVQ_PREFILL_QK", "i8")
 PREFILL_NW = int(os.environ.get("KVQ_PREFILL_NW", 4))
+PREFILL_MT = int(os.environ.get("KVQ_PREFILL_MT", 2))   # m tiles (16 rows) per warp
 
 _EXT = None
 _PREFILL_EXT = None
@@ -54,8 +55,9 @@ def prefill_ext():
         major, minor = torch.cuda.get_device_capability()
         os.environ["TORCH_CUDA_ARCH_LIST"] = f"{major}.{minor}"
         src = os.path.join(os.path.dirname(__file__), "cuda", "int8_prefill.cu")
-        _PREFILL_EXT = load(name="kvq_int8_prefill", sources=[src], extra_cuda_cflags=["-O3", "-lineinfo"],
-                            verbose=False)
+        flags = ["-O3", "-lineinfo"] + (["-Xptxas=-v"] if os.environ.get("KVQ_PTXAS_V") else [])
+        _PREFILL_EXT = load(name="kvq_int8_prefill", sources=[src], extra_cuda_cflags=flags,
+                            verbose=bool(os.environ.get("KVQ_PTXAS_V")))
     return _PREFILL_EXT
 
 
@@ -157,14 +159,14 @@ def per_channel_scales(static, head_dim):
 
 
 def prefill_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, plan, softmax_scale, static,
-                      qk=None, nw=None):
+                      qk=None, nw=None, mt=None):
     """The long requests of the batch on the prefill kernel (rows of short requests are not touched)."""
-    qk, nw = qk or PREFILL_QK, nw or PREFILL_NW
+    qk, nw, mt = qk or PREFILL_QK, nw or PREFILL_NW, mt or PREFILL_MT
     G = q.shape[1] // k_cache.shape[2]
-    work = plan.work(G, 16 * nw, q.device)
+    work = plan.work(G, 16 * nw * mt, q.device)
     ks, vs = per_channel_scales(static, q.shape[-1])
     prefill_ext().int8_prefill_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, work, ks, vs,
-                                         softmax_scale, SHORT_Q, qk == "i8", nw)
+                                         softmax_scale, SHORT_Q, qk == "i8", nw, mt)
     return out
 
 

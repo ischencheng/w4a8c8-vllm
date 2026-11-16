@@ -46,10 +46,10 @@ def long_rows(cu):
     return torch.repeat_interleave(q_lens > ck.SHORT_Q, q_lens)
 
 
-def run(q, kq, vq, cu, sl, bt, st, variant, nw, out=None, host_seq=None):
+def run(q, kq, vq, cu, sl, bt, st, variant, nw, out=None, host_seq=None, mt=2):
     plan = ck.plan_long(cu.cpu(), (sl if host_seq is None else host_seq).cpu(), kq.shape[1])
     out = torch.zeros_like(q) if out is None else out
-    ck.prefill_attention(q, kq, vq, out, cu, sl, bt, plan, q.shape[-1] ** -0.5, st, qk=variant, nw=nw)
+    ck.prefill_attention(q, kq, vq, out, cu, sl, bt, plan, q.shape[-1] ** -0.5, st, qk=variant, nw=nw, mt=mt)
     return out
 
 
@@ -57,21 +57,21 @@ def run(q, kq, vq, cu, sl, bt, st, variant, nw, out=None, host_seq=None):
                                    (14, 2, 64), (16, 4, 64)])
 @pytest.mark.parametrize("case", list(CASES_LONG))
 @pytest.mark.parametrize("variant", ["i8", "f16"])
-@pytest.mark.parametrize("nw", [4, 8])
-def test_prefill_matches_ref(shape, case, variant, nw):
-    """(q heads, kv heads, head_dim): GQA 7, 6, 4, 16 and MHA; head_dim 128 and 64."""
+@pytest.mark.parametrize("nw,mt", [(4, 1), (4, 2), (8, 1), (8, 2)])
+def test_prefill_matches_ref(shape, case, variant, nw, mt):
+    """(q heads, kv heads, head_dim): GQA 7, 6, 4, 16 and MHA; head_dim 128 and 64; 16 * nw * mt rows a CTA."""
     hq, hkv, d = shape
     q_lens, seq_lens = CASES_LONG[case]
     q, k, v, cu, sl, bt = random_paged_case(hq, hkv, q_lens, seq_lens, head_dim=d, scale=3.0, seed=hq + d)
     st = make_static(k, v)
     kq, vq = to_int8(k, v, st)
-    out = run(q, kq, vq, cu, sl, bt, st, variant, nw)
+    out = run(q, kq, vq, cu, sl, bt, st, variant, nw, mt=mt)
     lr = long_rows(cu)
     ref = ref_long(st, variant)(q, kq, vq, cu, sl, bt, d ** -0.5)[lr]
     deq = ref_dequant(st)(q, kq, vq, cu, sl, bt, d ** -0.5)[lr]
     res = {"vs_ref": compare(ref, out[lr])["rel_l2"], "vs_dequant": compare(deq, out[lr])["rel_l2"],
            "nan": bool(out.isnan().any())}
-    record("prefill", heads=shape, case=case, variant=variant, nw=nw, **res)
+    record("prefill", heads=shape, case=case, variant=variant, nw=nw, mt=mt, **res)
     assert not res["nan"]
     # vs implementation A: the int8 rounding of q' moves the scores of these peaked random rows
     assert res["vs_ref"] < 3e-3 and res["vs_dequant"] < (5e-2 if variant == "i8" else 1e-2)
