@@ -68,11 +68,11 @@ def _record(i, c, kpe):
         smp["n"] += c.shape[0]
 
 
-def load_static(path):
+def load_static(path, device="cuda"):
     from safetensors.torch import load_file
 
     out = {}
-    for k, t in load_file(path, device="cuda").items():
+    for k, t in load_file(path, device=device).items():
         i, field = k.split("|")
         out.setdefault(int(i), {})[field] = t
     return out
@@ -94,7 +94,15 @@ def install():
 
     mode = os.environ["KVQ_MLA"]
     orig_update = MLAAttentionImpl.do_kv_cache_update
-    static = load_static(os.environ["KVQ_MLA_SCALES"]) if mode == "fakequant" else None
+    # The plugin runs before a worker picks its GPU ("cuda" would be cuda:0 on every TP rank), so the
+    # scales are read to the CPU here and copied once to each device the latent shows up on.
+    static_cpu = load_static(os.environ["KVQ_MLA_SCALES"], "cpu") if mode == "fakequant" else None
+    static_on = {}
+
+    def static_for(device):
+        if device not in static_on:
+            static_on[device] = {i: {k: v.to(device) for k, v in d.items()} for i, d in static_cpu.items()}
+        return static_on[device]
     rope_too = os.environ.get("KVQ_MLA_ROPE") == "1"
 
     def do_kv_cache_update(self, kv_c_normed, k_pe, kv_cache, slot_mapping, kv_cache_dtype, k_scale):
@@ -104,7 +112,7 @@ def install():
             valid = slot_mapping.flatten() >= 0
             _record(i, kv_c_normed[:n][valid], k_pe[:n].reshape(n, -1)[valid])
         if mode == "fakequant" and kv_cache.numel():
-            st = static[i]
+            st = static_for(kv_c_normed.device)[i]
             c = kv_c_normed.float() - st["c_mu"]
             kv_c_normed = (quant.dequantize(quant.quantize(c, st["c_scale"]), st["c_scale"]) + st["c_mu"]).to(
                 kv_c_normed.dtype)
