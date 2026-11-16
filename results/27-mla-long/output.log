@@ -1,0 +1,785 @@
++ D=/cache/mla/dsv2-lite
++ T='timeout -k 30 1500'
++ python3 -c '
+from safetensors.torch import load_file, save_file
+from kvq import mla
+for f in ('\''scales'\'', '\''scales_smooth'\''):
+    save_file(mla.with_rope_pair_scales(load_file('\''/cache/mla/dsv2-lite/%s.safetensors'\'' % f)), '\''/cache/mla/dsv2-lite/%s_kpe_pair.safetensors'\'' % f)
+'
++ timeout -k 30 1500 python3 scripts/mla_long.py capture
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (302411 > 16384). Running this sequence through the model will result in indexing errors
+(MainProcess pid=17) INFO 11-16 10:15:07 [api_utils.py:286] non-default args: {'trust_remote_code': True, 'max_model_len': 16400, 'gpu_memory_utilization': 0.85, 'disable_log_stats': True, 'enforce_eager': True, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.TRITON_MLA: 'vllm.v1.attention.backends.mla.triton_mla.TritonMLABackend'>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, indexer_kv_dtype='auto', indexer_sparse_logits=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'model': 'deepseek-ai/DeepSeek-V2-Lite-Chat'}
+(MainProcess pid=17) WARNING 11-16 10:15:07 [arg_utils.py:1945] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+(MainProcess pid=17) INFO 11-16 10:15:24 [model.py:733] Resolved architecture: DeepseekV2ForCausalLM
+(MainProcess pid=17) INFO 11-16 10:15:24 [model.py:2152] Using max model len 16400
+(MainProcess pid=17) INFO 11-16 10:15:24 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=17) WARNING 11-16 10:15:24 [vllm.py:1703] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=17) WARNING 11-16 10:15:24 [vllm.py:1727] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=17) INFO 11-16 10:15:24 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=17) INFO 11-16 10:15:24 [vllm.py:1929] Cudagraph is disabled under eager mode
+(MainProcess pid=17) INFO 11-16 10:15:24 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]
+Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 695.51it/s]
+(MainProcess pid=17) INFO 11-16 10:15:25 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='deepseek-ai/DeepSeek-V2-Lite-Chat', speculative_config=None, tokenizer='deepseek-ai/DeepSeek-V2-Lite-Chat', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=16400, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=deepseek-ai/DeepSeek-V2-Lite-Chat, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(MainProcess pid=17) INFO 11-16 10:15:28 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_4ac44c35418a498a81825572808778b9 backend=nccl
+(MainProcess pid=17) INFO 11-16 10:15:28 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(MainProcess pid=17) INFO 11-16 10:15:28 [gpu_worker.py:518] Using V2 Model Runner
+(MainProcess pid=17) INFO 11-16 10:15:29 [model_runner.py:392] Loading model from scratch...
+(MainProcess pid=17) INFO 11-16 10:15:29 [cuda.py:446] Using AttentionBackendEnum.TRITON_MLA backend.
+(MainProcess pid=17) INFO 11-16 10:15:29 [selector.py:131] Using FLASH_ATTN MLA prefill backend.
+(MainProcess pid=17) INFO 11-16 10:15:29 [unquantized.py:364] Using TRITON Unquantized MoE backend out of potential backends: ['FlashInfer TRTLLM', 'FlashInfer CUTLASS', 'TRITON', 'BATCHED_TRITON'].
+(MainProcess pid=17) INFO 11-16 10:15:29 [base_loader.py:82] Initializing model took 0.534301 seconds
+(MainProcess pid=17) INFO 11-16 10:15:30 [weight_utils.py:1108] Filesystem type for checkpoints: 9P. Checkpoint size: 29.26 GiB. Available RAM: 773.16 GiB.
+(MainProcess pid=17) INFO 11-16 10:15:30 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:05<00:15,  5.32s/it]
+
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:10<00:10,  5.19s/it]
+
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:15<00:05,  5.18s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:19<00:00,  4.52s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:19<00:00,  4.77s/it]
+
+(MainProcess pid=17) INFO 11-16 10:15:49 [default_loader.py:501] Loading weights took 19.31 seconds
+(MainProcess pid=17) INFO 11-16 10:15:49 [unquantized.py:528] Using MoEPrepareAndFinalizeNoDPEPModular
+(MainProcess pid=17) INFO 11-16 10:15:49 [unquantized.py:529] Using TritonExperts MoE backend
+(MainProcess pid=17) INFO 11-16 10:15:51 [model_runner.py:424] Model loading took 29.32 GiB memory and 22.396246 seconds
+(MainProcess pid=17) INFO 11-16 10:15:52 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(MainProcess pid=17) WARNING 11-16 10:15:52 [torch_utils.py:284] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(MainProcess pid=17) INFO 11-16 10:15:52 [utils.py:347] Using LBNHC KV cache layout.
+(MainProcess pid=17) WARNING 11-16 10:15:53 [fused_moe.py:1163] Using default MoE config. Performance might be sub-optimal! Config file not found at /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/fused_moe/configs/E=64,N=1408,device_name=NVIDIA_A100_80GB_PCIe.json
+(MainProcess pid=17) INFO 11-16 10:15:57 [gpu_worker.py:759] Available KV cache memory: 36.65 GiB
+(MainProcess pid=17) INFO 11-16 10:15:57 [kv_cache_utils.py:2327] GPU KV cache size: 1,265,056 tokens, Maximum concurrency for 16,400 tokens per request: 77.14x
+(MainProcess pid=17) INFO 11-16 10:15:57 [gpu_worker.py:1034] Free memory on device (78.86/79.27 GiB) on startup. Desired GPU memory utilization is (0.85, 67.38 GiB). Actual usage is 30.06 GiB for consumed memory (weights + non-torch), 0.67 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=39191308800` (36.5 GiB) to fit into requested memory, or `--kv-cache-memory=51513584128` (47.98 GiB) to fully utilize gpu memory. Current kv cache memory in use is 36.65 GiB.
+(MainProcess pid=17) INFO 11-16 10:15:58 [core.py:402] init engine (profile, create kv cache, warmup model) took 5.32 s
+(MainProcess pid=17) INFO 11-16 10:15:59 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]
+Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 248.88it/s]
+
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.81s/it, est. speed input: 9029.66 toks/s, output: 0.55 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.81s/it, est. speed input: 9029.66 toks/s, output: 0.55 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:01<00:00,  1.81s/it, est. speed input: 9029.66 toks/s, output: 0.55 toks/s]
+{
+ "buckets": [
+  [
+   0,
+   256
+  ],
+  [
+   256,
+   512
+  ],
+  [
+   512,
+   1024
+  ],
+  [
+   1024,
+   2048
+  ],
+  [
+   2048,
+   4096
+  ],
+  [
+   4096,
+   8192
+  ],
+  [
+   8192,
+   16384
+  ]
+ ],
+ "mean_over_layers": {
+  "c_plain": {
+   "rel": [
+    0.010724549699160788,
+    0.01034944887376494,
+    0.010199973325210589,
+    0.010203172280280679,
+    0.010270878672599792,
+    0.010192606977566524,
+    0.010077159058440614
+   ],
+   "clip": [
+    8.816189236111111e-05,
+    0.00010398582175925926,
+    0.00010101883499710648,
+    0.00010391517921730324,
+    0.00011189778645833333,
+    0.0001205691584834346,
+    0.00016737867284704138
+   ]
+  },
+  "c_smooth": {
+   "rel": [
+    0.010780990572163352,
+    0.010393864923605212,
+    0.010378918403552638,
+    0.010452781148530819,
+    0.010600975300702784,
+    0.010799377880714557,
+    0.010395904313083048
+   ],
+   "clip": [
+    0.00012687400535300926,
+    0.00015004475911458334,
+    0.00015682644314236112,
+    0.0001678466796875,
+    0.00018303482620804398,
+    0.00021835609718605324,
+    0.00024083808616355614
+   ]
+  },
+  "kpe_per_channel": {
+   "rel": [
+    0.004881192205680741,
+    0.004853185895761406,
+    0.005019413419412794,
+    0.011782084246752438,
+    0.03684553578151045,
+    0.02583293913415185,
+    0.03357431973779091
+   ],
+   "clip": [
+    8.590133101851852e-05,
+    0.00015823929398148148,
+    0.00047132703993055556,
+    0.004931979709201389,
+    0.010546931514033565,
+    0.005869971381293403,
+    0.010472756844979746
+   ]
+  },
+  "kpe_pair_interleaved": {
+   "rel": [
+    0.006844900686431814,
+    0.006811958927385233,
+    0.006800552140231486,
+    0.007031072810706165,
+    0.006920202928422777,
+    0.006963586934876663,
+    0.006977340344477583
+   ],
+   "clip": [
+    0.0,
+    0.0,
+    3.3908420138888887e-06,
+    7.3468243634259255e-06,
+    3.6734121817129628e-06,
+    2.4018464265046297e-06,
+    7.558751989293981e-06
+   ]
+  },
+  "kpe_pair_neox": {
+   "rel": [
+    0.006830132221458135,
+    0.006801470182836056,
+    0.006793908153971036,
+    0.007704307221704059,
+    0.015194861028619387,
+    0.01403264544421324,
+    0.013112758407024321
+   ],
+   "clip": [
+    0.0,
+    0.0,
+    1.0172526041666666e-05,
+    0.0006900363498263889,
+    0.003437466091579861,
+    0.002121536820023148,
+    0.002032809787326389
+   ]
+  },
+  "kpe_oracle_per_channel": {
+   "rel": [
+    0.0046623067292212335,
+    0.004628885830580084,
+    0.004620492432473434,
+    0.004781924610681556,
+    0.004706022795289755,
+    0.004731599845130135,
+    0.0047385860493199695
+   ],
+   "clip": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "range_ratio_max_over_layers": {
+  "channel_max": 4.6299214363098145,
+  "pair_interleaved_max": 1.3115777969360352,
+  "pair_neox_max": 2.383356809616089,
+  "c_channel_max": 1.75
+ }
+}
++ timeout -k 30 1500 python3 scripts/mla_long.py nll --label bf16
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (302411 > 16384). Running this sequence through the model will result in indexing errors
+(MainProcess pid=182) INFO 11-16 10:16:26 [api_utils.py:286] non-default args: {'trust_remote_code': True, 'max_model_len': 16400, 'gpu_memory_utilization': 0.85, 'max_num_batched_tokens': 512, 'disable_log_stats': True, 'enforce_eager': True, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.TRITON_MLA: 'vllm.v1.attention.backends.mla.triton_mla.TritonMLABackend'>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, indexer_kv_dtype='auto', indexer_sparse_logits=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'model': 'deepseek-ai/DeepSeek-V2-Lite-Chat'}
+(MainProcess pid=182) WARNING 11-16 10:16:26 [arg_utils.py:1945] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+(MainProcess pid=182) INFO 11-16 10:16:26 [model.py:733] Resolved architecture: DeepseekV2ForCausalLM
+(MainProcess pid=182) INFO 11-16 10:16:26 [model.py:2152] Using max model len 16400
+(MainProcess pid=182) INFO 11-16 10:16:26 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=512.
+(MainProcess pid=182) WARNING 11-16 10:16:26 [vllm.py:1703] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=182) WARNING 11-16 10:16:26 [vllm.py:1727] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=182) INFO 11-16 10:16:26 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=182) INFO 11-16 10:16:26 [vllm.py:1929] Cudagraph is disabled under eager mode
+(MainProcess pid=182) INFO 11-16 10:16:26 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]
+Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 598.84it/s]
+(MainProcess pid=182) INFO 11-16 10:16:28 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='deepseek-ai/DeepSeek-V2-Lite-Chat', speculative_config=None, tokenizer='deepseek-ai/DeepSeek-V2-Lite-Chat', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=16400, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=deepseek-ai/DeepSeek-V2-Lite-Chat, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [512], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(MainProcess pid=182) INFO 11-16 10:16:30 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_07cda582813a4a0f994fe9d8937058f4 backend=nccl
+(MainProcess pid=182) INFO 11-16 10:16:30 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(MainProcess pid=182) INFO 11-16 10:16:30 [gpu_worker.py:518] Using V2 Model Runner
+(MainProcess pid=182) INFO 11-16 10:16:31 [model_runner.py:392] Loading model from scratch...
+(MainProcess pid=182) INFO 11-16 10:16:31 [cuda.py:446] Using AttentionBackendEnum.TRITON_MLA backend.
+(MainProcess pid=182) INFO 11-16 10:16:31 [selector.py:131] Using FLASH_ATTN MLA prefill backend.
+(MainProcess pid=182) INFO 11-16 10:16:31 [unquantized.py:364] Using TRITON Unquantized MoE backend out of potential backends: ['FlashInfer TRTLLM', 'FlashInfer CUTLASS', 'TRITON', 'BATCHED_TRITON'].
+(MainProcess pid=182) INFO 11-16 10:16:32 [base_loader.py:82] Initializing model took 0.474093 seconds
+(MainProcess pid=182) INFO 11-16 10:16:32 [weight_utils.py:1108] Filesystem type for checkpoints: 9P. Checkpoint size: 29.26 GiB. Available RAM: 773.17 GiB.
+(MainProcess pid=182) INFO 11-16 10:16:32 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:01<00:04,  1.60s/it]
+
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:03<00:03,  1.77s/it]
+
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:05<00:01,  1.82s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:06<00:00,  1.62s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:06<00:00,  1.67s/it]
+
+(MainProcess pid=182) INFO 11-16 10:16:38 [default_loader.py:501] Loading weights took 6.89 seconds
+(MainProcess pid=182) INFO 11-16 10:16:39 [unquantized.py:528] Using MoEPrepareAndFinalizeNoDPEPModular
+(MainProcess pid=182) INFO 11-16 10:16:39 [unquantized.py:529] Using TritonExperts MoE backend
+(MainProcess pid=182) INFO 11-16 10:16:40 [model_runner.py:424] Model loading took 29.32 GiB memory and 9.167005 seconds
+(MainProcess pid=182) INFO 11-16 10:16:41 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(MainProcess pid=182) WARNING 11-16 10:16:41 [torch_utils.py:284] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(MainProcess pid=182) INFO 11-16 10:16:41 [utils.py:347] Using LBNHC KV cache layout.
+(MainProcess pid=182) WARNING 11-16 10:16:42 [fused_moe.py:1163] Using default MoE config. Performance might be sub-optimal! Config file not found at /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/fused_moe/configs/E=64,N=1408,device_name=NVIDIA_A100_80GB_PCIe.json
+(MainProcess pid=182) INFO 11-16 10:16:44 [gpu_worker.py:759] Available KV cache memory: 37.24 GiB
+(MainProcess pid=182) INFO 11-16 10:16:44 [kv_cache_utils.py:2327] GPU KV cache size: 1,285,680 tokens, Maximum concurrency for 16,400 tokens per request: 78.40x
+(MainProcess pid=182) INFO 11-16 10:16:44 [gpu_worker.py:1034] Free memory on device (78.86/79.27 GiB) on startup. Desired GPU memory utilization is (0.85, 67.38 GiB). Actual usage is 29.63 GiB for consumed memory (weights + non-torch), 0.51 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=39832971776` (37.1 GiB) to fit into requested memory, or `--kv-cache-memory=52155247104` (48.57 GiB) to fully utilize gpu memory. Current kv cache memory in use is 37.24 GiB.
+(MainProcess pid=182) INFO 11-16 10:16:44 [core.py:402] init engine (profile, create kv cache, warmup model) took 3.30 s
+(MainProcess pid=182) INFO 11-16 10:16:45 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]
+Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 248.32it/s]
+
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.74s/it, est. speed input: 5982.78 toks/s, output: 0.37 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.74s/it, est. speed input: 5982.78 toks/s, output: 0.37 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.74s/it, est. speed input: 5982.78 toks/s, output: 0.37 toks/s]
+{
+ "label": "bf16",
+ "env": [],
+ "len": 16384,
+ "buckets": [
+  [
+   0,
+   256
+  ],
+  [
+   256,
+   512
+  ],
+  [
+   512,
+   1024
+  ],
+  [
+   1024,
+   2048
+  ],
+  [
+   2048,
+   4096
+  ],
+  [
+   4096,
+   8192
+  ],
+  [
+   8192,
+   16384
+  ]
+ ],
+ "nll": [
+  2.1981696303822433,
+  1.4596789714782328,
+  1.5630325561734002,
+  1.963014447529902,
+  2.2870279770868294,
+  2.275318847916588,
+  1.56929067260724
+ ],
+ "nll_all": 1.8680204494668853
+}
+++ fq scales 0
+++ echo '--env KVQ_MLA=fakequant --env KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales.safetensors --env KVQ_MLA_ROPE=0'
++ timeout -k 30 1500 python3 scripts/mla_long.py nll --label c_plain --env KVQ_MLA=fakequant --env KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales.safetensors --env KVQ_MLA_ROPE=0
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (302411 > 16384). Running this sequence through the model will result in indexing errors
+(MainProcess pid=312) INFO 11-16 10:17:10 [api_utils.py:286] non-default args: {'trust_remote_code': True, 'max_model_len': 16400, 'gpu_memory_utilization': 0.85, 'max_num_batched_tokens': 512, 'disable_log_stats': True, 'enforce_eager': True, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.TRITON_MLA: 'vllm.v1.attention.backends.mla.triton_mla.TritonMLABackend'>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, indexer_kv_dtype='auto', indexer_sparse_logits=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'model': 'deepseek-ai/DeepSeek-V2-Lite-Chat'}
+(MainProcess pid=312) WARNING 11-16 10:17:10 [arg_utils.py:1945] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+(MainProcess pid=312) INFO 11-16 10:17:10 [model.py:733] Resolved architecture: DeepseekV2ForCausalLM
+(MainProcess pid=312) INFO 11-16 10:17:10 [model.py:2152] Using max model len 16400
+(MainProcess pid=312) INFO 11-16 10:17:10 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=512.
+(MainProcess pid=312) WARNING 11-16 10:17:10 [vllm.py:1703] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=312) WARNING 11-16 10:17:10 [vllm.py:1727] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=312) INFO 11-16 10:17:10 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=312) INFO 11-16 10:17:10 [vllm.py:1929] Cudagraph is disabled under eager mode
+(MainProcess pid=312) INFO 11-16 10:17:10 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]
+Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 735.67it/s]
+(MainProcess pid=312) INFO 11-16 10:17:11 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='deepseek-ai/DeepSeek-V2-Lite-Chat', speculative_config=None, tokenizer='deepseek-ai/DeepSeek-V2-Lite-Chat', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=16400, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=deepseek-ai/DeepSeek-V2-Lite-Chat, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [512], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(MainProcess pid=312) INFO 11-16 10:17:13 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_45f68e1e01d444c292537b348256c9c4 backend=nccl
+(MainProcess pid=312) INFO 11-16 10:17:13 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(MainProcess pid=312) INFO 11-16 10:17:13 [gpu_worker.py:518] Using V2 Model Runner
+(MainProcess pid=312) INFO 11-16 10:17:14 [model_runner.py:392] Loading model from scratch...
+(MainProcess pid=312) INFO 11-16 10:17:14 [cuda.py:446] Using AttentionBackendEnum.TRITON_MLA backend.
+(MainProcess pid=312) INFO 11-16 10:17:14 [selector.py:131] Using FLASH_ATTN MLA prefill backend.
+(MainProcess pid=312) INFO 11-16 10:17:14 [unquantized.py:364] Using TRITON Unquantized MoE backend out of potential backends: ['FlashInfer TRTLLM', 'FlashInfer CUTLASS', 'TRITON', 'BATCHED_TRITON'].
+(MainProcess pid=312) INFO 11-16 10:17:15 [base_loader.py:82] Initializing model took 0.496968 seconds
+(MainProcess pid=312) INFO 11-16 10:17:15 [weight_utils.py:1108] Filesystem type for checkpoints: 9P. Checkpoint size: 29.26 GiB. Available RAM: 773.18 GiB.
+(MainProcess pid=312) INFO 11-16 10:17:15 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:01<00:04,  1.58s/it]
+
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:03<00:03,  1.73s/it]
+
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:05<00:01,  1.77s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:06<00:00,  1.58s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:06<00:00,  1.63s/it]
+
+(MainProcess pid=312) INFO 11-16 10:17:22 [default_loader.py:501] Loading weights took 6.75 seconds
+(MainProcess pid=312) INFO 11-16 10:17:22 [unquantized.py:528] Using MoEPrepareAndFinalizeNoDPEPModular
+(MainProcess pid=312) INFO 11-16 10:17:22 [unquantized.py:529] Using TritonExperts MoE backend
+(MainProcess pid=312) INFO 11-16 10:17:23 [model_runner.py:424] Model loading took 29.32 GiB memory and 9.093093 seconds
+(MainProcess pid=312) INFO 11-16 10:17:24 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(MainProcess pid=312) WARNING 11-16 10:17:24 [torch_utils.py:284] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(MainProcess pid=312) INFO 11-16 10:17:24 [utils.py:347] Using LBNHC KV cache layout.
+(MainProcess pid=312) WARNING 11-16 10:17:25 [fused_moe.py:1163] Using default MoE config. Performance might be sub-optimal! Config file not found at /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/fused_moe/configs/E=64,N=1408,device_name=NVIDIA_A100_80GB_PCIe.json
+(MainProcess pid=312) INFO 11-16 10:17:26 [gpu_worker.py:759] Available KV cache memory: 37.24 GiB
+(MainProcess pid=312) INFO 11-16 10:17:26 [kv_cache_utils.py:2327] GPU KV cache size: 1,285,680 tokens, Maximum concurrency for 16,400 tokens per request: 78.40x
+(MainProcess pid=312) INFO 11-16 10:17:27 [gpu_worker.py:1034] Free memory on device (78.86/79.27 GiB) on startup. Desired GPU memory utilization is (0.85, 67.38 GiB). Actual usage is 29.63 GiB for consumed memory (weights + non-torch), 0.51 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=39832971776` (37.1 GiB) to fit into requested memory, or `--kv-cache-memory=52155247104` (48.57 GiB) to fully utilize gpu memory. Current kv cache memory in use is 37.24 GiB.
+(MainProcess pid=312) INFO 11-16 10:17:27 [core.py:402] init engine (profile, create kv cache, warmup model) took 2.63 s
+(MainProcess pid=312) INFO 11-16 10:17:28 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]
+Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 240.17it/s]
+
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.49s/it, est. speed input: 6578.96 toks/s, output: 0.40 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.49s/it, est. speed input: 6578.96 toks/s, output: 0.40 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.49s/it, est. speed input: 6578.96 toks/s, output: 0.40 toks/s]
+{
+ "label": "c_plain",
+ "env": [
+  "KVQ_MLA=fakequant",
+  "KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales.safetensors",
+  "KVQ_MLA_ROPE=0"
+ ],
+ "len": 16384,
+ "buckets": [
+  [
+   0,
+   256
+  ],
+  [
+   256,
+   512
+  ],
+  [
+   512,
+   1024
+  ],
+  [
+   1024,
+   2048
+  ],
+  [
+   2048,
+   4096
+  ],
+  [
+   4096,
+   8192
+  ],
+  [
+   8192,
+   16384
+  ]
+ ],
+ "nll": [
+  2.1981696303822433,
+  1.4596789714782328,
+  1.5576147770134505,
+  1.9624244296473776,
+  2.286953428810704,
+  2.2718629807329935,
+  1.5690195097856883
+ ],
+ "nll_all": 1.8668053268440898
+}
+++ fq scales_smooth 0
+++ echo '--env KVQ_MLA=fakequant --env KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales_smooth.safetensors --env KVQ_MLA_ROPE=0'
++ timeout -k 30 1500 python3 scripts/mla_long.py nll --label c_smooth --env KVQ_MLA=fakequant --env KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales_smooth.safetensors --env KVQ_MLA_ROPE=0
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (302411 > 16384). Running this sequence through the model will result in indexing errors
+(MainProcess pid=437) INFO 11-16 10:17:51 [api_utils.py:286] non-default args: {'trust_remote_code': True, 'max_model_len': 16400, 'gpu_memory_utilization': 0.85, 'max_num_batched_tokens': 512, 'disable_log_stats': True, 'enforce_eager': True, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.TRITON_MLA: 'vllm.v1.attention.backends.mla.triton_mla.TritonMLABackend'>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, indexer_kv_dtype='auto', indexer_sparse_logits=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'model': 'deepseek-ai/DeepSeek-V2-Lite-Chat'}
+(MainProcess pid=437) WARNING 11-16 10:17:51 [arg_utils.py:1945] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+(MainProcess pid=437) INFO 11-16 10:17:51 [model.py:733] Resolved architecture: DeepseekV2ForCausalLM
+(MainProcess pid=437) INFO 11-16 10:17:51 [model.py:2152] Using max model len 16400
+(MainProcess pid=437) INFO 11-16 10:17:51 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=512.
+(MainProcess pid=437) WARNING 11-16 10:17:51 [vllm.py:1703] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=437) WARNING 11-16 10:17:51 [vllm.py:1727] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=437) INFO 11-16 10:17:51 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=437) INFO 11-16 10:17:51 [vllm.py:1929] Cudagraph is disabled under eager mode
+(MainProcess pid=437) INFO 11-16 10:17:51 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]
+Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 745.52it/s]
+(MainProcess pid=437) INFO 11-16 10:17:52 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='deepseek-ai/DeepSeek-V2-Lite-Chat', speculative_config=None, tokenizer='deepseek-ai/DeepSeek-V2-Lite-Chat', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=16400, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=deepseek-ai/DeepSeek-V2-Lite-Chat, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [512], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(MainProcess pid=437) INFO 11-16 10:17:55 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_6abf03106e8e44b5a2311b875b461741 backend=nccl
+(MainProcess pid=437) INFO 11-16 10:17:55 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(MainProcess pid=437) INFO 11-16 10:17:55 [gpu_worker.py:518] Using V2 Model Runner
+(MainProcess pid=437) INFO 11-16 10:17:56 [model_runner.py:392] Loading model from scratch...
+(MainProcess pid=437) INFO 11-16 10:17:56 [cuda.py:446] Using AttentionBackendEnum.TRITON_MLA backend.
+(MainProcess pid=437) INFO 11-16 10:17:56 [selector.py:131] Using FLASH_ATTN MLA prefill backend.
+(MainProcess pid=437) INFO 11-16 10:17:56 [unquantized.py:364] Using TRITON Unquantized MoE backend out of potential backends: ['FlashInfer TRTLLM', 'FlashInfer CUTLASS', 'TRITON', 'BATCHED_TRITON'].
+(MainProcess pid=437) INFO 11-16 10:17:56 [base_loader.py:82] Initializing model took 0.475216 seconds
+(MainProcess pid=437) INFO 11-16 10:17:56 [weight_utils.py:1108] Filesystem type for checkpoints: 9P. Checkpoint size: 29.26 GiB. Available RAM: 773.19 GiB.
+(MainProcess pid=437) INFO 11-16 10:17:56 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:01<00:04,  1.57s/it]
+
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:03<00:03,  1.74s/it]
+
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:05<00:01,  1.79s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:06<00:00,  1.60s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:06<00:00,  1.64s/it]
+
+(MainProcess pid=437) INFO 11-16 10:18:03 [default_loader.py:501] Loading weights took 6.78 seconds
+(MainProcess pid=437) INFO 11-16 10:18:03 [unquantized.py:528] Using MoEPrepareAndFinalizeNoDPEPModular
+(MainProcess pid=437) INFO 11-16 10:18:03 [unquantized.py:529] Using TritonExperts MoE backend
+(MainProcess pid=437) INFO 11-16 10:18:04 [model_runner.py:424] Model loading took 29.32 GiB memory and 8.919693 seconds
+(MainProcess pid=437) INFO 11-16 10:18:06 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(MainProcess pid=437) WARNING 11-16 10:18:06 [torch_utils.py:284] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(MainProcess pid=437) INFO 11-16 10:18:06 [utils.py:347] Using LBNHC KV cache layout.
+(MainProcess pid=437) WARNING 11-16 10:18:06 [fused_moe.py:1163] Using default MoE config. Performance might be sub-optimal! Config file not found at /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/fused_moe/configs/E=64,N=1408,device_name=NVIDIA_A100_80GB_PCIe.json
+(MainProcess pid=437) INFO 11-16 10:18:08 [gpu_worker.py:759] Available KV cache memory: 37.24 GiB
+(MainProcess pid=437) INFO 11-16 10:18:08 [kv_cache_utils.py:2327] GPU KV cache size: 1,285,680 tokens, Maximum concurrency for 16,400 tokens per request: 78.40x
+(MainProcess pid=437) INFO 11-16 10:18:08 [gpu_worker.py:1034] Free memory on device (78.86/79.27 GiB) on startup. Desired GPU memory utilization is (0.85, 67.38 GiB). Actual usage is 29.63 GiB for consumed memory (weights + non-torch), 0.51 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=39832971776` (37.1 GiB) to fit into requested memory, or `--kv-cache-memory=52155247104` (48.57 GiB) to fully utilize gpu memory. Current kv cache memory in use is 37.24 GiB.
+(MainProcess pid=437) INFO 11-16 10:18:08 [core.py:402] init engine (profile, create kv cache, warmup model) took 2.84 s
+(MainProcess pid=437) INFO 11-16 10:18:09 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]
+Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 238.30it/s]
+
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.50s/it, est. speed input: 6551.41 toks/s, output: 0.40 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.50s/it, est. speed input: 6551.41 toks/s, output: 0.40 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.50s/it, est. speed input: 6551.41 toks/s, output: 0.40 toks/s]
+{
+ "label": "c_smooth",
+ "env": [
+  "KVQ_MLA=fakequant",
+  "KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales_smooth.safetensors",
+  "KVQ_MLA_ROPE=0"
+ ],
+ "len": 16384,
+ "buckets": [
+  [
+   0,
+   256
+  ],
+  [
+   256,
+   512
+  ],
+  [
+   512,
+   1024
+  ],
+  [
+   1024,
+   2048
+  ],
+  [
+   2048,
+   4096
+  ],
+  [
+   4096,
+   8192
+  ],
+  [
+   8192,
+   16384
+  ]
+ ],
+ "nll": [
+  2.1981696303822433,
+  1.4596789714782328,
+  1.55723963142553,
+  1.9604805190115386,
+  2.2870680071880867,
+  2.27626913869509,
+  1.5710283072485756
+ ],
+ "nll_all": 1.8687924909357387
+}
+++ fq scales 1
+++ echo '--env KVQ_MLA=fakequant --env KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales.safetensors --env KVQ_MLA_ROPE=1'
++ timeout -k 30 1500 python3 scripts/mla_long.py nll --label all_kpe_per_channel --env KVQ_MLA=fakequant --env KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales.safetensors --env KVQ_MLA_ROPE=1
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (302411 > 16384). Running this sequence through the model will result in indexing errors
+(MainProcess pid=562) INFO 11-16 10:18:32 [api_utils.py:286] non-default args: {'trust_remote_code': True, 'max_model_len': 16400, 'gpu_memory_utilization': 0.85, 'max_num_batched_tokens': 512, 'disable_log_stats': True, 'enforce_eager': True, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.TRITON_MLA: 'vllm.v1.attention.backends.mla.triton_mla.TritonMLABackend'>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, indexer_kv_dtype='auto', indexer_sparse_logits=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'model': 'deepseek-ai/DeepSeek-V2-Lite-Chat'}
+(MainProcess pid=562) WARNING 11-16 10:18:32 [arg_utils.py:1945] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+(MainProcess pid=562) INFO 11-16 10:18:33 [model.py:733] Resolved architecture: DeepseekV2ForCausalLM
+(MainProcess pid=562) INFO 11-16 10:18:33 [model.py:2152] Using max model len 16400
+(MainProcess pid=562) INFO 11-16 10:18:33 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=512.
+(MainProcess pid=562) WARNING 11-16 10:18:33 [vllm.py:1703] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=562) WARNING 11-16 10:18:33 [vllm.py:1727] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=562) INFO 11-16 10:18:33 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=562) INFO 11-16 10:18:33 [vllm.py:1929] Cudagraph is disabled under eager mode
+(MainProcess pid=562) INFO 11-16 10:18:33 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]
+Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 663.88it/s]
+(MainProcess pid=562) INFO 11-16 10:18:34 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='deepseek-ai/DeepSeek-V2-Lite-Chat', speculative_config=None, tokenizer='deepseek-ai/DeepSeek-V2-Lite-Chat', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=16400, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=deepseek-ai/DeepSeek-V2-Lite-Chat, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [512], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(MainProcess pid=562) INFO 11-16 10:18:37 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_c3abcfdb7fb64888a8a46a1c4ca4c2ed backend=nccl
+(MainProcess pid=562) INFO 11-16 10:18:37 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(MainProcess pid=562) INFO 11-16 10:18:37 [gpu_worker.py:518] Using V2 Model Runner
+(MainProcess pid=562) INFO 11-16 10:18:38 [model_runner.py:392] Loading model from scratch...
+(MainProcess pid=562) INFO 11-16 10:18:38 [cuda.py:446] Using AttentionBackendEnum.TRITON_MLA backend.
+(MainProcess pid=562) INFO 11-16 10:18:38 [selector.py:131] Using FLASH_ATTN MLA prefill backend.
+(MainProcess pid=562) INFO 11-16 10:18:38 [unquantized.py:364] Using TRITON Unquantized MoE backend out of potential backends: ['FlashInfer TRTLLM', 'FlashInfer CUTLASS', 'TRITON', 'BATCHED_TRITON'].
+(MainProcess pid=562) INFO 11-16 10:18:38 [base_loader.py:82] Initializing model took 0.498369 seconds
+(MainProcess pid=562) INFO 11-16 10:18:38 [weight_utils.py:1108] Filesystem type for checkpoints: 9P. Checkpoint size: 29.26 GiB. Available RAM: 773.18 GiB.
+(MainProcess pid=562) INFO 11-16 10:18:38 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:01<00:04,  1.58s/it]
+
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:03<00:03,  1.73s/it]
+
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:05<00:01,  1.77s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:06<00:00,  1.59s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:06<00:00,  1.64s/it]
+
+(MainProcess pid=562) INFO 11-16 10:18:45 [default_loader.py:501] Loading weights took 6.76 seconds
+(MainProcess pid=562) INFO 11-16 10:18:45 [unquantized.py:528] Using MoEPrepareAndFinalizeNoDPEPModular
+(MainProcess pid=562) INFO 11-16 10:18:45 [unquantized.py:529] Using TritonExperts MoE backend
+(MainProcess pid=562) INFO 11-16 10:18:46 [model_runner.py:424] Model loading took 29.32 GiB memory and 9.216458 seconds
+(MainProcess pid=562) INFO 11-16 10:18:48 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(MainProcess pid=562) WARNING 11-16 10:18:48 [torch_utils.py:284] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(MainProcess pid=562) INFO 11-16 10:18:48 [utils.py:347] Using LBNHC KV cache layout.
+(MainProcess pid=562) WARNING 11-16 10:18:48 [fused_moe.py:1163] Using default MoE config. Performance might be sub-optimal! Config file not found at /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/fused_moe/configs/E=64,N=1408,device_name=NVIDIA_A100_80GB_PCIe.json
+(MainProcess pid=562) INFO 11-16 10:18:50 [gpu_worker.py:759] Available KV cache memory: 37.24 GiB
+(MainProcess pid=562) INFO 11-16 10:18:50 [kv_cache_utils.py:2327] GPU KV cache size: 1,285,680 tokens, Maximum concurrency for 16,400 tokens per request: 78.40x
+(MainProcess pid=562) INFO 11-16 10:18:50 [gpu_worker.py:1034] Free memory on device (78.86/79.27 GiB) on startup. Desired GPU memory utilization is (0.85, 67.38 GiB). Actual usage is 29.63 GiB for consumed memory (weights + non-torch), 0.51 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=39832971776` (37.1 GiB) to fit into requested memory, or `--kv-cache-memory=52155247104` (48.57 GiB) to fully utilize gpu memory. Current kv cache memory in use is 37.24 GiB.
+(MainProcess pid=562) INFO 11-16 10:18:50 [core.py:402] init engine (profile, create kv cache, warmup model) took 2.74 s
+(MainProcess pid=562) INFO 11-16 10:18:51 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]
+Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 249.04it/s]
+
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.56s/it, est. speed input: 6407.86 toks/s, output: 0.39 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.56s/it, est. speed input: 6407.86 toks/s, output: 0.39 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.56s/it, est. speed input: 6407.86 toks/s, output: 0.39 toks/s]
+{
+ "label": "all_kpe_per_channel",
+ "env": [
+  "KVQ_MLA=fakequant",
+  "KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales.safetensors",
+  "KVQ_MLA_ROPE=1"
+ ],
+ "len": 16384,
+ "buckets": [
+  [
+   0,
+   256
+  ],
+  [
+   256,
+   512
+  ],
+  [
+   512,
+   1024
+  ],
+  [
+   1024,
+   2048
+  ],
+  [
+   2048,
+   4096
+  ],
+  [
+   4096,
+   8192
+  ],
+  [
+   8192,
+   16384
+  ]
+ ],
+ "nll": [
+  2.1981696303822433,
+  1.4596789714782328,
+  1.5564394013450071,
+  1.9619880486064987,
+  2.2836546046686803,
+  2.2742594649158376,
+  1.576770645289756
+ ],
+ "nll_all": 1.87080390237307
+}
+++ fq scales_kpe_pair 1
+++ echo '--env KVQ_MLA=fakequant --env KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales_kpe_pair.safetensors --env KVQ_MLA_ROPE=1'
++ timeout -k 30 1500 python3 scripts/mla_long.py nll --label all_kpe_pair --env KVQ_MLA=fakequant --env KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales_kpe_pair.safetensors --env KVQ_MLA_ROPE=1
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (302411 > 16384). Running this sequence through the model will result in indexing errors
+(MainProcess pid=687) INFO 11-16 10:19:14 [api_utils.py:286] non-default args: {'trust_remote_code': True, 'max_model_len': 16400, 'gpu_memory_utilization': 0.85, 'max_num_batched_tokens': 512, 'disable_log_stats': True, 'enforce_eager': True, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.TRITON_MLA: 'vllm.v1.attention.backends.mla.triton_mla.TritonMLABackend'>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, indexer_kv_dtype='auto', indexer_sparse_logits=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'model': 'deepseek-ai/DeepSeek-V2-Lite-Chat'}
+(MainProcess pid=687) WARNING 11-16 10:19:14 [arg_utils.py:1945] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+(MainProcess pid=687) INFO 11-16 10:19:14 [model.py:733] Resolved architecture: DeepseekV2ForCausalLM
+(MainProcess pid=687) INFO 11-16 10:19:14 [model.py:2152] Using max model len 16400
+(MainProcess pid=687) INFO 11-16 10:19:14 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=512.
+(MainProcess pid=687) WARNING 11-16 10:19:14 [vllm.py:1703] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=687) WARNING 11-16 10:19:14 [vllm.py:1727] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=687) INFO 11-16 10:19:14 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=687) INFO 11-16 10:19:14 [vllm.py:1929] Cudagraph is disabled under eager mode
+(MainProcess pid=687) INFO 11-16 10:19:14 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]
+Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 723.90it/s]
+(MainProcess pid=687) INFO 11-16 10:19:15 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='deepseek-ai/DeepSeek-V2-Lite-Chat', speculative_config=None, tokenizer='deepseek-ai/DeepSeek-V2-Lite-Chat', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=16400, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=deepseek-ai/DeepSeek-V2-Lite-Chat, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [512], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(MainProcess pid=687) INFO 11-16 10:19:18 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_2e113e8005e94b4b8f5315a72290368f backend=nccl
+(MainProcess pid=687) INFO 11-16 10:19:18 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(MainProcess pid=687) INFO 11-16 10:19:18 [gpu_worker.py:518] Using V2 Model Runner
+(MainProcess pid=687) INFO 11-16 10:19:18 [model_runner.py:392] Loading model from scratch...
+(MainProcess pid=687) INFO 11-16 10:19:19 [cuda.py:446] Using AttentionBackendEnum.TRITON_MLA backend.
+(MainProcess pid=687) INFO 11-16 10:19:19 [selector.py:131] Using FLASH_ATTN MLA prefill backend.
+(MainProcess pid=687) INFO 11-16 10:19:19 [unquantized.py:364] Using TRITON Unquantized MoE backend out of potential backends: ['FlashInfer TRTLLM', 'FlashInfer CUTLASS', 'TRITON', 'BATCHED_TRITON'].
+(MainProcess pid=687) INFO 11-16 10:19:19 [base_loader.py:82] Initializing model took 0.501444 seconds
+(MainProcess pid=687) INFO 11-16 10:19:19 [weight_utils.py:1108] Filesystem type for checkpoints: 9P. Checkpoint size: 29.26 GiB. Available RAM: 773.20 GiB.
+(MainProcess pid=687) INFO 11-16 10:19:19 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:01<00:04,  1.56s/it]
+
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:03<00:03,  1.73s/it]
+
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:05<00:01,  1.78s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:06<00:00,  1.59s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:06<00:00,  1.64s/it]
+
+(MainProcess pid=687) INFO 11-16 10:19:26 [default_loader.py:501] Loading weights took 6.75 seconds
+(MainProcess pid=687) INFO 11-16 10:19:26 [unquantized.py:528] Using MoEPrepareAndFinalizeNoDPEPModular
+(MainProcess pid=687) INFO 11-16 10:19:26 [unquantized.py:529] Using TritonExperts MoE backend
+(MainProcess pid=687) INFO 11-16 10:19:27 [model_runner.py:424] Model loading took 29.32 GiB memory and 9.058475 seconds
+(MainProcess pid=687) INFO 11-16 10:19:29 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(MainProcess pid=687) WARNING 11-16 10:19:29 [torch_utils.py:284] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(MainProcess pid=687) INFO 11-16 10:19:29 [utils.py:347] Using LBNHC KV cache layout.
+(MainProcess pid=687) WARNING 11-16 10:19:29 [fused_moe.py:1163] Using default MoE config. Performance might be sub-optimal! Config file not found at /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/fused_moe/configs/E=64,N=1408,device_name=NVIDIA_A100_80GB_PCIe.json
+(MainProcess pid=687) INFO 11-16 10:19:31 [gpu_worker.py:759] Available KV cache memory: 37.24 GiB
+(MainProcess pid=687) INFO 11-16 10:19:31 [kv_cache_utils.py:2327] GPU KV cache size: 1,285,680 tokens, Maximum concurrency for 16,400 tokens per request: 78.40x
+(MainProcess pid=687) INFO 11-16 10:19:31 [gpu_worker.py:1034] Free memory on device (78.86/79.27 GiB) on startup. Desired GPU memory utilization is (0.85, 67.38 GiB). Actual usage is 29.63 GiB for consumed memory (weights + non-torch), 0.51 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=39832971776` (37.1 GiB) to fit into requested memory, or `--kv-cache-memory=52155247104` (48.57 GiB) to fully utilize gpu memory. Current kv cache memory in use is 37.24 GiB.
+(MainProcess pid=687) INFO 11-16 10:19:31 [core.py:402] init engine (profile, create kv cache, warmup model) took 2.59 s
+(MainProcess pid=687) INFO 11-16 10:19:32 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]
+Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 247.67it/s]
+
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.56s/it, est. speed input: 6398.91 toks/s, output: 0.39 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.56s/it, est. speed input: 6398.91 toks/s, output: 0.39 toks/s]
+Processed prompts: 100%|██████████| 1/1 [00:02<00:00,  2.56s/it, est. speed input: 6398.91 toks/s, output: 0.39 toks/s]
+{
+ "label": "all_kpe_pair",
+ "env": [
+  "KVQ_MLA=fakequant",
+  "KVQ_MLA_SCALES=/cache/mla/dsv2-lite/scales_kpe_pair.safetensors",
+  "KVQ_MLA_ROPE=1"
+ ],
+ "len": 16384,
+ "buckets": [
+  [
+   0,
+   256
+  ],
+  [
+   256,
+   512
+  ],
+  [
+   512,
+   1024
+  ],
+  [
+   1024,
+   2048
+  ],
+  [
+   2048,
+   4096
+  ],
+  [
+   4096,
+   8192
+  ],
+  [
+   8192,
+   16384
+  ]
+ ],
+ "nll": [
+  2.1981696303822433,
+  1.4596789714782328,
+  1.5569330104499426,
+  1.9627372715769806,
+  2.2879857174086373,
+  2.274984362033828,
+  1.5681134018488958
+ ],
+ "nll_all": 1.8672599294378747
+}
+
+[modal_app] exit=0 wall=299s
