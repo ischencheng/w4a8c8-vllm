@@ -121,3 +121,35 @@ def merge_ranks(records, num_kv_heads):
 def for_layer(all_scales, name, tp_rank, tp_size, device):
     """This rank's slice of one layer's scales, on device."""
     return {k: shard(v, tp_rank, tp_size).to(device) for k, v in all_scales[name].items()}
+
+
+def rope_pair_absmax(absmax, rotary_dim, style="neox"):
+    """|K| max per channel -> a bound that holds at every RoPE position.
+
+    RoPE rotates each channel pair (NeoX: (i, i + rotary_dim/2); GPT-J: (2i, 2i+1)) by an angle that
+    grows with the position and keeps the pair's norm. sqrt(m_i^2 + m_j^2) bounds that norm (both
+    maxima may come from different tokens, so it is at most sqrt(2) wider than needed) and so bounds
+    both channels at any position, also positions the calibration never reached. Channels past
+    rotary_dim (partial rotary) do not rotate and keep their own max."""
+    a = absmax.float()
+    out = a.clone()
+    m2 = a[..., :rotary_dim] ** 2
+    if style == "neox":
+        h = rotary_dim // 2
+        pair = (m2[..., :h] + m2[..., h:]).sqrt()
+        out[..., :rotary_dim] = torch.cat([pair, pair], -1)
+    elif style == "gptj":
+        pair = (m2[..., 0::2] + m2[..., 1::2]).sqrt()
+        out[..., :rotary_dim] = pair.repeat_interleave(2, dim=-1)
+    else:
+        raise ValueError(style)
+    return out
+
+
+def from_stats_rope_pair(st, rotary_dim, style="neox"):
+    """One layer's per-channel scales whose K bound survives RoPE at any position (rope_pair_absmax).
+    No smooth-K (no k_mu: the backend then subtracts zero): the mean smooth-K removes is measured in the
+    rotated frame of short positions and points elsewhere at long ones. V is not rotated: per-channel max.
+    Works on merged stats (merge_ranks), so TP / PP / DP calibration needs nothing extra."""
+    return {"k_scale": quant.scale_from_absmax(rope_pair_absmax(st["k_absmax"], rotary_dim, style)),
+            "v_scale": quant.scale_from_absmax(st["v_absmax"].float())}
