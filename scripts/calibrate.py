@@ -3,7 +3,9 @@
     python3 scripts/calibrate.py --calib math [--tp N] [--pp N] [--dp N [--ep]]
 writes /cache/scales/<tag>/<calib>[_tpN][_ppN][_dpN][_ep].stats.pt (merged stats, plus the stats each
 rank recorded in .ranks.pt) and one scales file per (granularity, method, smooth) variant under
-/cache/scales/<tag>/ and $OUT/scales/. Every rank records only what it writes into its own KV cache
+/cache/scales/<tag>/ and $OUT/scales/, plus <calib>..._per_channel_rope_pair.safetensors, the default:
+K scales that hold at every RoPE position (scales.from_stats_rope_pair; the pairing comes from the HF
+config via kvq.rope and is checked against the loaded model's RotaryEmbedding). Every rank records only what it writes into its own KV cache
 (its kv heads, its pipeline stage's layers, its DP share of the prompts); scales.merge_ranks combines.
 Calibration never uses the evaluation splits (GSM8K test, AIME24).
 """
@@ -20,7 +22,7 @@ from datasets import load_dataset
 from transformers import AutoConfig
 from vllm import LLM, SamplingParams
 
-from kvq import capture, data, dp, scales
+from kvq import capture, data, dp, rope, scales
 
 VARIANTS = [  # (granularity, method, smooth_k)
     ("per_channel", "max", False), ("per_channel", "max", True), ("per_channel", "q0.999", True),
@@ -53,7 +55,8 @@ def engine_records(dp_rank, dp_size, args):
               tensor_parallel_size=args.tp, pipeline_parallel_size=args.pp, enable_expert_parallel=args.ep)
     llm.chat(msgs, SamplingParams(temperature=0, max_tokens=max_tokens))
     # The replica index comes from here: independent engines (dense DP) all see DP rank 0 in vLLM.
-    return [{**r, "dp_rank": dp_rank, "dp_size": dp_size} for r in llm.collective_rpc(capture.collect)]
+    rope_rt = llm.collective_rpc(rope.runtime_layout)[0]  # what vLLM rotates, to check the config-derived pairing
+    return [{**r, "dp_rank": dp_rank, "dp_size": dp_size, "rope": rope_rt} for r in llm.collective_rpc(capture.collect)]
 
 
 def main():
@@ -94,6 +97,24 @@ def main():
     for gran, method, smooth in VARIANTS:
         layer_scales = {name: scales.from_stats(stats[name], samples[name], gran, method, smooth) for name in stats}
         fname = f"{suffix}_{gran}_{method}{'_smooth' if smooth else ''}.safetensors"
+        scales.save(f"{root}/{fname}", layer_scales)
+        scales.save(f"{out_dir}/{fname}", layer_scales)
+        summary["variants"].append(fname)
+    # RoPE-pair K scales (the default since the long-context check, docs/ext/evals.md).
+    layout = rope.layout_from_config(AutoConfig.from_pretrained(args.model))
+    runtime = next((r["rope"] for r in records if r.get("rope")), None)
+    summary["rope"] = {"config": layout, "runtime": runtime}
+    head_dim = next(iter(stats.values()))["k_absmax"].shape[-1]
+    if layout is None:
+        print("no per-head RoPE pairing (MLA latent): rope_pair not written")
+    elif layout["head_dim"] != head_dim or (runtime is not None and any(
+            runtime[k] != layout[k] for k in ("style", "rotary_dim", "head_dim"))):
+        print(f"WARNING: RoPE layout from the config {layout} disagrees with the model ({runtime}, "
+              f"K head_dim {head_dim}): rope_pair not written")
+    else:
+        layer_scales = {name: scales.from_stats_rope_pair(stats[name], layout["rotary_dim"], layout["style"])
+                        for name in stats}
+        fname = f"{suffix}_per_channel_rope_pair.safetensors"
         scales.save(f"{root}/{fname}", layer_scales)
         scales.save(f"{out_dir}/{fname}", layer_scales)
         summary["variants"].append(fname)
