@@ -1,0 +1,597 @@
++ SUITE=r1
++ source scripts/kvq_env.sh
+++ TAG=qwen2.5-7b
+++ '[' pair = smooth ']'
+++ S=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors
+++ CFG=B_channel
+++ INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+++ OURS='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel'
++ PAIR='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel'
+++ KVQ_VARIANT=smooth
+++ bash -c 'source scripts/kvq_env.sh; echo $OURS'
++ SMOOTH='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel_smooth'
++ R=/cache/refs/qwen2.5-7b
++ REFS='/cache/refs/qwen2.5-7b/eval_fa2_gsm8k.jsonl /cache/refs/qwen2.5-7b/eval_fa2_aime24.jsonl'
++ '[' r1 = acc ']'
++ '[' r1 = long ']'
++ '[' r1 = r1 ']'
++ M=deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
+++ KVQ_TAG=r1-distill-qwen-7b
+++ bash -c 'source scripts/kvq_env.sh; echo $OURS'
++ P='--env KVQ_SCALES=/cache/scales/r1-distill-qwen-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel'
++ for task in aime24 aime25
++ python3 scripts/run_eval.py --model deepseek-ai/DeepSeek-R1-Distill-Qwen-7B --label r1_pair_default --task aime24 --temperature 0.6 --samples 8 --max-tokens 32768 --max-model-len 34816 --env KVQ_SCALES=/cache/scales/r1-distill-qwen-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+(MainProcess pid=9) INFO 11-16 10:20:24 [api_utils.py:286] non-default args: {'kv_cache_dtype': 'int8_static', 'max_model_len': 34816, 'gpu_memory_utilization': 0.85, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.CUSTOM: None>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, indexer_kv_dtype='auto', indexer_sparse_logits=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'model': 'deepseek-ai/DeepSeek-R1-Distill-Qwen-7B'}
+(MainProcess pid=9) INFO 11-16 10:20:35 [model.py:733] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=9) INFO 11-16 10:20:35 [model.py:2152] Using max model len 34816
+(MainProcess pid=9) INFO 11-16 10:20:35 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=9) INFO 11-16 10:20:35 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]
+Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1173.85it/s]
+(EngineCore pid=64) INFO 11-16 10:20:38 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='deepseek-ai/DeepSeek-R1-Distill-Qwen-7B', speculative_config=None, tokenizer='deepseek-ai/DeepSeek-R1-Distill-Qwen-7B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=34816, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=int8_static, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=deepseek-ai/DeepSeek-R1-Distill-Qwen-7B, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=64) INFO 11-16 10:20:40 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_33f85036f29b44468b9f481f54233c0c backend=nccl
+(EngineCore pid=64) INFO 11-16 10:20:40 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=64) INFO 11-16 10:20:40 [gpu_worker.py:518] Using V2 Model Runner
+(EngineCore pid=64) INFO 11-16 10:20:41 [model_runner.py:392] Loading model from scratch...
+(EngineCore pid=64) INFO 11-16 10:20:41 [cuda.py:446] Using AttentionBackendEnum.CUSTOM backend.
+(EngineCore pid=64) INFO 11-16 10:22:45 [base_loader.py:82] Initializing model took 123.624122 seconds
+(EngineCore pid=64) INFO 11-16 10:22:45 [weight_utils.py:1108] Filesystem type for checkpoints: 9P. Checkpoint size: 14.19 GiB. Available RAM: 899.97 GiB.
+(EngineCore pid=64) INFO 11-16 10:22:45 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:04<00:04,  4.58s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:08<00:00,  4.42s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:08<00:00,  4.45s/it]
+
+(EngineCore pid=64) INFO 11-16 10:22:54 [default_loader.py:501] Loading weights took 9.02 seconds
+(EngineCore pid=64) INFO 11-16 10:22:55 [model_runner.py:424] Model loading took 14.32 GiB memory and 134.322438 seconds
+(EngineCore pid=64) INFO 11-16 10:22:55 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=64) WARNING 11-16 10:22:55 [torch_utils.py:284] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(EngineCore pid=64) INFO 11-16 10:22:55 [utils.py:347] Using LBNHC KV cache layout.
+(EngineCore pid=64) INFO 11-16 10:22:57 [monitor.py:40] [backbone] Starting torch.compile
+(EngineCore pid=64) INFO 11-16 10:23:04 [backends.py:1104] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/5a2cb42dce/rank_0_0/backbone for vLLM's torch.compile
+(EngineCore pid=64) INFO 11-16 10:23:04 [backends.py:1166] [backbone] Dynamo bytecode transform time: 6.75 s
+(EngineCore pid=64) INFO 11-16 10:23:11 [backends.py:398] [backbone] Compiling a graph for compile range (1, 8192) takes 6.86 s
+(EngineCore pid=64) INFO 11-16 10:23:15 [backends.py:927] collected artifacts: 29 entries, 3 artifacts, 4752970 bytes total
+(EngineCore pid=64) INFO 11-16 10:23:15 [decorators.py:743] [backbone] saved AOT compiled function to /root/.cache/vllm/torch_compile_cache/torch_aot_compile/a5bbaf59d93c7cb2543bff3307e83878c97157e333f4abf6ca419b3ed77ed6b5/rank_0_0/model
+(EngineCore pid=64) INFO 11-16 10:23:15 [monitor.py:62] [backbone] torch.compile took 17.75 s in total
+(EngineCore pid=64) INFO 11-16 10:23:15 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.15 s
+(EngineCore pid=64) INFO 11-16 10:23:17 [backend.py:113] kvq: static INT8 scales for 28 layers from /cache/scales/r1-distill-qwen-7b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel, kernel cuda)
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:02, 17.55it/s]
+Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:02, 18.59it/s]
+Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 19.20it/s]
+Capturing CUDA graphs (PIECEWISE):  18%|█▊        | 9/51 [00:00<00:02, 19.95it/s]
+Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:01, 21.00it/s]
+Capturing CUDA graphs (PIECEWISE):  29%|██▉       | 15/51 [00:00<00:01, 21.44it/s]
+Capturing CUDA graphs (PIECEWISE):  35%|███▌      | 18/51 [00:00<00:01, 22.75it/s]
+Capturing CUDA graphs (PIECEWISE):  41%|████      | 21/51 [00:00<00:01, 24.26it/s]
+Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 25.24it/s]
+Capturing CUDA graphs (PIECEWISE):  53%|█████▎    | 27/51 [00:01<00:00, 25.41it/s]
+Capturing CUDA graphs (PIECEWISE):  59%|█████▉    | 30/51 [00:01<00:00, 26.31it/s]
+Capturing CUDA graphs (PIECEWISE):  65%|██████▍   | 33/51 [00:01<00:00, 27.24it/s]
+Capturing CUDA graphs (PIECEWISE):  73%|███████▎  | 37/51 [00:01<00:00, 28.85it/s]
+Capturing CUDA graphs (PIECEWISE):  80%|████████  | 41/51 [00:01<00:00, 30.06it/s]
+Capturing CUDA graphs (PIECEWISE):  88%|████████▊ | 45/51 [00:01<00:00, 31.32it/s]
+Capturing CUDA graphs (PIECEWISE):  96%|█████████▌| 49/51 [00:01<00:00, 31.18it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:01<00:00, 26.38it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 34.94it/s]
+(EngineCore pid=64) INFO 11-16 10:23:20 [model_runner.py:1127] Graph capturing finished in 3 secs, took 0.33 GiB
+(EngineCore pid=64) INFO 11-16 10:23:20 [gpu_worker.py:759] Available KV cache memory: 51.26 GiB
+(EngineCore pid=64) INFO 11-16 10:23:20 [gpu_worker.py:774] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8450 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8550. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=64) INFO 11-16 10:23:20 [kv_cache_utils.py:2327] GPU KV cache size: 1,919,808 tokens, Maximum concurrency for 34,816 tokens per request: 55.14x
+(EngineCore pid=64) INFO 11-16 10:23:20 [backend.py:113] kvq: static INT8 scales for 28 layers from /cache/scales/r1-distill-qwen-7b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel, kernel cuda)
+(EngineCore pid=64) INFO 11-16 10:23:20 [kernel_warmup.py:176] JIT kernel warmup starting.
+(EngineCore pid=64) INFO 11-16 10:23:20 [kernel_warmup.py:189] JIT kernel warmup finished in 0.00s.
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:02, 17.83it/s]
+Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:02, 18.88it/s]
+Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 19.33it/s]
+Capturing CUDA graphs (PIECEWISE):  18%|█▊        | 9/51 [00:00<00:02, 20.23it/s]
+Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:01, 21.54it/s]
+Capturing CUDA graphs (PIECEWISE):  29%|██▉       | 15/51 [00:00<00:01, 22.37it/s]
+Capturing CUDA graphs (PIECEWISE):  35%|███▌      | 18/51 [00:00<00:01, 23.87it/s]
+Capturing CUDA graphs (PIECEWISE):  41%|████      | 21/51 [00:00<00:01, 25.53it/s]
+Capturing CUDA graphs (PIECEWISE):  49%|████▉     | 25/51 [00:01<00:00, 27.08it/s]
+Capturing CUDA graphs (PIECEWISE):  55%|█████▍    | 28/51 [00:01<00:00, 27.71it/s]
+Capturing CUDA graphs (PIECEWISE):  61%|██████    | 31/51 [00:01<00:00, 28.24it/s]
+Capturing CUDA graphs (PIECEWISE):  69%|██████▊   | 35/51 [00:01<00:00, 29.52it/s]
+Capturing CUDA graphs (PIECEWISE):  76%|███████▋  | 39/51 [00:01<00:00, 30.63it/s]
+Capturing CUDA graphs (PIECEWISE):  84%|████████▍ | 43/51 [00:01<00:00, 31.57it/s]
+Capturing CUDA graphs (PIECEWISE):  92%|█████████▏| 47/51 [00:01<00:00, 32.93it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:01<00:00, 33.70it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:01<00:00, 27.68it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL):  11%|█▏        | 4/35 [00:00<00:00, 33.63it/s]
+Capturing CUDA graphs (FULL):  23%|██▎       | 8/35 [00:00<00:00, 34.53it/s]
+Capturing CUDA graphs (FULL):  34%|███▍      | 12/35 [00:00<00:00, 35.74it/s]
+Capturing CUDA graphs (FULL):  46%|████▌     | 16/35 [00:00<00:00, 36.72it/s]
+Capturing CUDA graphs (FULL):  60%|██████    | 21/35 [00:00<00:00, 39.44it/s]
+Capturing CUDA graphs (FULL):  74%|███████▍  | 26/35 [00:00<00:00, 41.70it/s]
+Capturing CUDA graphs (FULL):  89%|████████▊ | 31/35 [00:00<00:00, 44.15it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:00<00:00, 41.09it/s]
+(EngineCore pid=64) INFO 11-16 10:23:27 [model_runner.py:1127] Graph capturing finished in 4 secs, took 0.22 GiB
+(EngineCore pid=64) INFO 11-16 10:23:27 [gpu_worker.py:971] CUDA graph pool memory: 0.22 GiB (actual), 0.4 GiB (estimated), difference: 0.18 GiB (83.8%).
+(EngineCore pid=64) INFO 11-16 10:23:27 [gpu_worker.py:1034] Free memory on device (78.86/79.27 GiB) on startup. Desired GPU memory utilization is (0.85, 67.38 GiB). Actual usage is 14.6 GiB for consumed memory (weights + non-torch), 1.52 GiB for peak activation, and 0.22 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=54654750208` (50.9 GiB) to fit into requested memory, or `--kv-cache-memory=66977025536` (62.38 GiB) to fully utilize gpu memory. Current kv cache memory in use is 51.26 GiB.
+(EngineCore pid=64) INFO 11-16 10:23:27 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=64) INFO 11-16 10:23:28 [core.py:395] init engine (profile, create kv cache, warmup model) took 32.70 s (compilation: 17.75 s)
+(EngineCore pid=64) WARNING 11-16 10:23:28 [serial_utils.py:78] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+(EngineCore pid=64) INFO 11-16 10:23:28 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=9) WARNING 11-16 10:23:28 [serial_utils.py:78] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+(MainProcess pid=9) INFO 11-16 10:23:29 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Rendering conversations:   0%|          | 0/30 [00:00<?, ?it/s]
+Rendering conversations: 100%|██████████| 30/30 [00:00<00:00, 973.54it/s]
+
+Processed prompts:   0%|          | 0/240 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s](EngineCore pid=64) WARNING 11-16 10:23:29 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topp_sb_stats_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=64) WARNING 11-16 10:23:29 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topp_sb_step_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=64) WARNING 11-16 10:23:30 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topp_sb_mask_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=64) WARNING 11-16 10:23:30 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _gumbel_sample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=64) WARNING 11-16 10:23:32 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topk_topp_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(MainProcess pid=9) INFO 11-16 10:23:42 [loggers.py:335] Engine 000: Avg prompt throughput: 394.2 tokens/s, Avg generation throughput: 7137.8 tokens/s, Running: 240 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.6%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:23:52 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 9207.9 tokens/s, Running: 240 reqs, Waiting: 0 reqs, GPU KV cache usage: 10.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:24:02 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 8652.2 tokens/s, Running: 240 reqs, Waiting: 0 reqs, GPU KV cache usage: 14.9%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:24:12 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 8208.5 tokens/s, Running: 240 reqs, Waiting: 0 reqs, GPU KV cache usage: 19.2%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:24:22 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 7828.6 tokens/s, Running: 240 reqs, Waiting: 0 reqs, GPU KV cache usage: 23.2%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:24:32 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 7484.4 tokens/s, Running: 240 reqs, Waiting: 0 reqs, GPU KV cache usage: 27.2%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:24:42 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 7175.1 tokens/s, Running: 238 reqs, Waiting: 0 reqs, GPU KV cache usage: 30.6%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:24:52 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 6861.6 tokens/s, Running: 236 reqs, Waiting: 0 reqs, GPU KV cache usage: 33.9%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:25:02 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 6541.5 tokens/s, Running: 227 reqs, Waiting: 0 reqs, GPU KV cache usage: 36.0%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:25:12 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 6206.4 tokens/s, Running: 224 reqs, Waiting: 0 reqs, GPU KV cache usage: 38.8%, Prefix cache hit rate: 82.1%
+
+Processed prompts:   3%|▎         | 8/240 [01:48<52:15, 13.51s/it, est. speed input: 10.73 toks/s, output: 221.58 toks/s](MainProcess pid=9) INFO 11-16 10:25:22 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5949.4 tokens/s, Running: 217 reqs, Waiting: 0 reqs, GPU KV cache usage: 40.6%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:25:32 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5753.3 tokens/s, Running: 214 reqs, Waiting: 0 reqs, GPU KV cache usage: 43.0%, Prefix cache hit rate: 82.1%
+
+Processed prompts:   7%|▋         | 16/240 [02:11<27:08,  7.27s/it, est. speed input: 18.16 toks/s, output: 359.65 toks/s](MainProcess pid=9) INFO 11-16 10:25:42 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5537.8 tokens/s, Running: 209 reqs, Waiting: 0 reqs, GPU KV cache usage: 44.9%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:25:52 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5309.5 tokens/s, Running: 204 reqs, Waiting: 0 reqs, GPU KV cache usage: 46.6%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:26:02 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5082.8 tokens/s, Running: 196 reqs, Waiting: 0 reqs, GPU KV cache usage: 47.4%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  10%|█         | 24/240 [02:37<19:34,  5.44s/it, est. speed input: 23.49 toks/s, output: 507.54 toks/s](MainProcess pid=9) INFO 11-16 10:26:12 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4891.1 tokens/s, Running: 187 reqs, Waiting: 0 reqs, GPU KV cache usage: 47.7%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:26:22 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4771.4 tokens/s, Running: 182 reqs, Waiting: 0 reqs, GPU KV cache usage: 48.9%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:26:32 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4611.3 tokens/s, Running: 177 reqs, Waiting: 0 reqs, GPU KV cache usage: 49.9%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:26:42 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4459.9 tokens/s, Running: 170 reqs, Waiting: 0 reqs, GPU KV cache usage: 50.2%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:26:52 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4290.6 tokens/s, Running: 167 reqs, Waiting: 0 reqs, GPU KV cache usage: 51.5%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:27:02 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4189.5 tokens/s, Running: 166 reqs, Waiting: 0 reqs, GPU KV cache usage: 53.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:27:12 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4073.9 tokens/s, Running: 162 reqs, Waiting: 0 reqs, GPU KV cache usage: 54.2%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:27:22 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3977.9 tokens/s, Running: 158 reqs, Waiting: 0 reqs, GPU KV cache usage: 54.9%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  13%|█▎        | 32/240 [04:01<25:50,  7.45s/it, est. speed input: 17.74 toks/s, output: 497.56 toks/s](MainProcess pid=9) INFO 11-16 10:27:32 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3863.4 tokens/s, Running: 154 reqs, Waiting: 0 reqs, GPU KV cache usage: 55.5%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:27:42 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3747.6 tokens/s, Running: 150 reqs, Waiting: 0 reqs, GPU KV cache usage: 56.0%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  17%|█▋        | 40/240 [04:22<18:56,  5.68s/it, est. speed input: 18.81 toks/s, output: 637.89 toks/s](MainProcess pid=9) INFO 11-16 10:27:52 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3628.4 tokens/s, Running: 146 reqs, Waiting: 0 reqs, GPU KV cache usage: 56.4%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  20%|██        | 48/240 [04:30<13:08,  4.11s/it, est. speed input: 20.23 toks/s, output: 765.38 toks/s](MainProcess pid=9) INFO 11-16 10:28:02 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3518.3 tokens/s, Running: 143 reqs, Waiting: 0 reqs, GPU KV cache usage: 57.0%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:28:12 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3431.8 tokens/s, Running: 142 reqs, Waiting: 0 reqs, GPU KV cache usage: 58.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:28:23 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3345.4 tokens/s, Running: 140 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.3%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:28:33 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3270.9 tokens/s, Running: 135 reqs, Waiting: 0 reqs, GPU KV cache usage: 58.9%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:28:43 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3214.4 tokens/s, Running: 132 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.3%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:28:53 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3131.4 tokens/s, Running: 129 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.5%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:29:03 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3296.4 tokens/s, Running: 125 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:29:13 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3336.4 tokens/s, Running: 123 reqs, Waiting: 0 reqs, GPU KV cache usage: 60.2%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:29:23 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3255.2 tokens/s, Running: 121 reqs, Waiting: 0 reqs, GPU KV cache usage: 60.9%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  23%|██▎       | 56/240 [06:00<19:45,  6.44s/it, est. speed input: 16.98 toks/s, output: 680.73 toks/s](MainProcess pid=9) INFO 11-16 10:29:33 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3147.8 tokens/s, Running: 118 reqs, Waiting: 0 reqs, GPU KV cache usage: 61.0%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:29:43 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3068.2 tokens/s, Running: 116 reqs, Waiting: 0 reqs, GPU KV cache usage: 61.6%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:29:53 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3004.6 tokens/s, Running: 116 reqs, Waiting: 0 reqs, GPU KV cache usage: 63.1%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  27%|██▋       | 64/240 [06:31<16:30,  5.63s/it, est. speed input: 18.04 toks/s, output: 741.26 toks/s](MainProcess pid=9) INFO 11-16 10:30:03 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2945.1 tokens/s, Running: 113 reqs, Waiting: 0 reqs, GPU KV cache usage: 63.0%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  30%|███       | 72/240 [06:41<11:58,  4.28s/it, est. speed input: 19.64 toks/s, output: 895.14 toks/s](MainProcess pid=9) INFO 11-16 10:30:13 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2870.0 tokens/s, Running: 111 reqs, Waiting: 0 reqs, GPU KV cache usage: 63.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:30:23 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2874.1 tokens/s, Running: 109 reqs, Waiting: 0 reqs, GPU KV cache usage: 63.7%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  33%|███▎      | 80/240 [06:56<09:21,  3.51s/it, est. speed input: 22.02 toks/s, output: 1013.80 toks/s](MainProcess pid=9) INFO 11-16 10:30:33 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2835.9 tokens/s, Running: 102 reqs, Waiting: 0 reqs, GPU KV cache usage: 61.1%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:30:43 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2769.5 tokens/s, Running: 102 reqs, Waiting: 0 reqs, GPU KV cache usage: 62.5%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:30:53 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2733.7 tokens/s, Running: 102 reqs, Waiting: 0 reqs, GPU KV cache usage: 64.0%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:31:03 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2700.0 tokens/s, Running: 102 reqs, Waiting: 0 reqs, GPU KV cache usage: 65.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:31:13 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2657.9 tokens/s, Running: 101 reqs, Waiting: 0 reqs, GPU KV cache usage: 66.1%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:31:23 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2591.5 tokens/s, Running: 96 reqs, Waiting: 0 reqs, GPU KV cache usage: 64.2%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:31:33 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2539.6 tokens/s, Running: 94 reqs, Waiting: 0 reqs, GPU KV cache usage: 64.1%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:31:43 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2467.0 tokens/s, Running: 91 reqs, Waiting: 0 reqs, GPU KV cache usage: 63.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:31:53 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2399.1 tokens/s, Running: 89 reqs, Waiting: 0 reqs, GPU KV cache usage: 63.2%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:32:03 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2325.4 tokens/s, Running: 86 reqs, Waiting: 0 reqs, GPU KV cache usage: 62.3%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:32:13 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2237.4 tokens/s, Running: 84 reqs, Waiting: 0 reqs, GPU KV cache usage: 62.0%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:32:23 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2202.7 tokens/s, Running: 84 reqs, Waiting: 0 reqs, GPU KV cache usage: 63.1%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:32:33 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2168.4 tokens/s, Running: 83 reqs, Waiting: 0 reqs, GPU KV cache usage: 63.5%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:32:43 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2138.3 tokens/s, Running: 83 reqs, Waiting: 0 reqs, GPU KV cache usage: 64.6%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:32:53 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2111.8 tokens/s, Running: 81 reqs, Waiting: 0 reqs, GPU KV cache usage: 64.1%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:33:03 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2067.4 tokens/s, Running: 77 reqs, Waiting: 0 reqs, GPU KV cache usage: 62.0%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:33:13 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1974.0 tokens/s, Running: 73 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.8%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:33:23 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1925.0 tokens/s, Running: 73 reqs, Waiting: 0 reqs, GPU KV cache usage: 60.8%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:33:33 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1876.8 tokens/s, Running: 70 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.3%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:33:43 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1835.4 tokens/s, Running: 69 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:33:53 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1783.8 tokens/s, Running: 68 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.5%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:34:03 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1758.7 tokens/s, Running: 67 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.5%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:34:13 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1703.2 tokens/s, Running: 65 reqs, Waiting: 0 reqs, GPU KV cache usage: 58.6%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:34:23 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1419.7 tokens/s, Running: 63 reqs, Waiting: 0 reqs, GPU KV cache usage: 57.5%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:34:33 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1569.1 tokens/s, Running: 60 reqs, Waiting: 0 reqs, GPU KV cache usage: 55.6%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:34:43 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1537.7 tokens/s, Running: 57 reqs, Waiting: 0 reqs, GPU KV cache usage: 53.6%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:34:53 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1492.1 tokens/s, Running: 57 reqs, Waiting: 0 reqs, GPU KV cache usage: 54.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:35:03 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1475.6 tokens/s, Running: 56 reqs, Waiting: 0 reqs, GPU KV cache usage: 54.2%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:35:13 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1457.7 tokens/s, Running: 56 reqs, Waiting: 0 reqs, GPU KV cache usage: 55.0%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:35:23 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1457.6 tokens/s, Running: 55 reqs, Waiting: 0 reqs, GPU KV cache usage: 54.7%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  37%|███▋      | 88/240 [12:03<35:55, 14.18s/it, est. speed input: 13.48 toks/s, output: 663.49 toks/s] (MainProcess pid=9) INFO 11-16 10:35:33 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1376.7 tokens/s, Running: 53 reqs, Waiting: 0 reqs, GPU KV cache usage: 53.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:35:43 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1618.9 tokens/s, Running: 51 reqs, Waiting: 0 reqs, GPU KV cache usage: 52.3%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:35:53 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1576.3 tokens/s, Running: 50 reqs, Waiting: 0 reqs, GPU KV cache usage: 52.0%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:36:03 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1543.2 tokens/s, Running: 48 reqs, Waiting: 0 reqs, GPU KV cache usage: 50.7%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  40%|████      | 96/240 [12:37<26:49, 11.18s/it, est. speed input: 13.88 toks/s, output: 809.07 toks/s](MainProcess pid=9) INFO 11-16 10:36:13 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1514.6 tokens/s, Running: 46 reqs, Waiting: 0 reqs, GPU KV cache usage: 49.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:36:23 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1483.4 tokens/s, Running: 46 reqs, Waiting: 0 reqs, GPU KV cache usage: 50.2%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:36:33 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1471.6 tokens/s, Running: 46 reqs, Waiting: 0 reqs, GPU KV cache usage: 50.9%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  43%|████▎     | 104/240 [13:07<20:12,  8.92s/it, est. speed input: 14.70 toks/s, output: 884.04 toks/s](MainProcess pid=9) INFO 11-16 10:36:43 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1428.5 tokens/s, Running: 43 reqs, Waiting: 0 reqs, GPU KV cache usage: 48.3%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  47%|████▋     | 112/240 [13:20<14:19,  6.72s/it, est. speed input: 15.47 toks/s, output: 1017.30 toks/s](MainProcess pid=9) INFO 11-16 10:36:53 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1371.5 tokens/s, Running: 40 reqs, Waiting: 0 reqs, GPU KV cache usage: 45.7%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:37:03 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1352.0 tokens/s, Running: 40 reqs, Waiting: 0 reqs, GPU KV cache usage: 46.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:37:13 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1311.3 tokens/s, Running: 38 reqs, Waiting: 0 reqs, GPU KV cache usage: 44.7%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  50%|█████     | 120/240 [13:54<11:54,  5.96s/it, est. speed input: 16.75 toks/s, output: 1148.17 toks/s](MainProcess pid=9) INFO 11-16 10:37:23 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1272.0 tokens/s, Running: 35 reqs, Waiting: 0 reqs, GPU KV cache usage: 41.8%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  53%|█████▎    | 128/240 [13:56<07:56,  4.25s/it, est. speed input: 17.49 toks/s, output: 1308.81 toks/s](MainProcess pid=9) INFO 11-16 10:37:34 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1188.7 tokens/s, Running: 33 reqs, Waiting: 0 reqs, GPU KV cache usage: 40.1%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:37:44 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1203.3 tokens/s, Running: 32 reqs, Waiting: 0 reqs, GPU KV cache usage: 39.5%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:37:54 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1221.0 tokens/s, Running: 32 reqs, Waiting: 0 reqs, GPU KV cache usage: 40.1%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:38:04 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1185.9 tokens/s, Running: 30 reqs, Waiting: 0 reqs, GPU KV cache usage: 38.2%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:38:14 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1147.6 tokens/s, Running: 30 reqs, Waiting: 0 reqs, GPU KV cache usage: 38.8%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:38:24 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1136.7 tokens/s, Running: 29 reqs, Waiting: 0 reqs, GPU KV cache usage: 38.1%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:38:34 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1094.2 tokens/s, Running: 28 reqs, Waiting: 0 reqs, GPU KV cache usage: 37.3%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:38:45 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 925.1 tokens/s, Running: 27 reqs, Waiting: 0 reqs, GPU KV cache usage: 36.5%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  57%|█████▋    | 136/240 [15:26<10:59,  6.34s/it, est. speed input: 16.58 toks/s, output: 1315.75 toks/s](MainProcess pid=9) INFO 11-16 10:38:55 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1081.5 tokens/s, Running: 24 reqs, Waiting: 0 reqs, GPU KV cache usage: 33.0%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  60%|██████    | 144/240 [15:33<07:32,  4.71s/it, est. speed input: 17.43 toks/s, output: 1465.73 toks/s](MainProcess pid=9) INFO 11-16 10:39:05 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 981.4 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 30.8%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:39:15 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 951.6 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 31.3%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:39:25 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 943.8 tokens/s, Running: 20 reqs, Waiting: 0 reqs, GPU KV cache usage: 28.9%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:39:35 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 922.3 tokens/s, Running: 20 reqs, Waiting: 0 reqs, GPU KV cache usage: 29.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:39:45 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 910.5 tokens/s, Running: 19 reqs, Waiting: 0 reqs, GPU KV cache usage: 28.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:39:55 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 885.0 tokens/s, Running: 19 reqs, Waiting: 0 reqs, GPU KV cache usage: 28.8%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:40:05 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 878.3 tokens/s, Running: 19 reqs, Waiting: 0 reqs, GPU KV cache usage: 29.3%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  63%|██████▎   | 152/240 [16:40<08:32,  5.83s/it, est. speed input: 19.56 toks/s, output: 1547.74 toks/s](MainProcess pid=9) INFO 11-16 10:40:15 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 855.3 tokens/s, Running: 18 reqs, Waiting: 0 reqs, GPU KV cache usage: 28.1%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:40:25 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 836.9 tokens/s, Running: 18 reqs, Waiting: 0 reqs, GPU KV cache usage: 28.6%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:40:35 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 823.0 tokens/s, Running: 17 reqs, Waiting: 0 reqs, GPU KV cache usage: 27.4%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:40:45 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 761.4 tokens/s, Running: 16 reqs, Waiting: 0 reqs, GPU KV cache usage: 26.2%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:40:55 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 750.4 tokens/s, Running: 14 reqs, Waiting: 0 reqs, GPU KV cache usage: 23.3%, Prefix cache hit rate: 82.1%
+(MainProcess pid=9) INFO 11-16 10:41:05 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 721.5 tokens/s, Running: 14 reqs, Waiting: 0 reqs, GPU KV cache usage: 23.7%, Prefix cache hit rate: 82.1%
+
+Processed prompts:  67%|██████▋   | 160/240 [17:45<08:39,  6.49s/it, est. speed input: 19.33 toks/s, output: 1586.73 toks/s]
+Processed prompts: 100%|██████████| 240/240 [17:45<00:00,  6.49s/it, est. speed input: 28.70 toks/s, output: 2836.71 toks/s]
+Processed prompts: 100%|██████████| 240/240 [17:45<00:00,  4.44s/it, est. speed input: 28.70 toks/s, output: 2836.71 toks/s]
+(MainProcess pid=9) INFO 11-16 10:41:14 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=64) INFO 11-16 10:41:14 [core.py:1454] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=64) INFO 11-16 10:41:14 [core.py:1635] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=64) INFO 11-16 10:41:14 [core.py:1666] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=64) INFO 11-16 10:41:14 [core.py:1499] [shutdown] EngineCore: exiting busy loop
+{
+ "label": "r1_pair_default",
+ "task": "aime24",
+ "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+ "n_prompts": 30,
+ "n_samples": 240,
+ "accuracy": 0.55,
+ "wall_s": 1261.8273575305939,
+ "dp": 1,
+ "gen_tokens": 3021705,
+ "truncated": 14,
+ "sampling": {
+  "temperature": 0.6,
+  "samples": 8,
+  "max_tokens": 32768
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/r1-distill-qwen-7b/math_per_channel_rope_pair.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel"
+ ],
+ "llm": {
+  "max_model_len": 34816,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ }
+}
++ for task in aime24 aime25
++ python3 scripts/run_eval.py --model deepseek-ai/DeepSeek-R1-Distill-Qwen-7B --label r1_pair_default --task aime25 --temperature 0.6 --samples 8 --max-tokens 32768 --max-model-len 34816 --env KVQ_SCALES=/cache/scales/r1-distill-qwen-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+(MainProcess pid=288) INFO 11-16 10:41:27 [api_utils.py:286] non-default args: {'kv_cache_dtype': 'int8_static', 'max_model_len': 34816, 'gpu_memory_utilization': 0.85, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.CUSTOM: None>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, indexer_kv_dtype='auto', indexer_sparse_logits=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'model': 'deepseek-ai/DeepSeek-R1-Distill-Qwen-7B'}
+(MainProcess pid=288) INFO 11-16 10:41:27 [model.py:733] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=288) INFO 11-16 10:41:27 [model.py:2152] Using max model len 34816
+(MainProcess pid=288) INFO 11-16 10:41:27 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=288) INFO 11-16 10:41:27 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]
+Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1120.91it/s]
+(EngineCore pid=323) INFO 11-16 10:41:31 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='deepseek-ai/DeepSeek-R1-Distill-Qwen-7B', speculative_config=None, tokenizer='deepseek-ai/DeepSeek-R1-Distill-Qwen-7B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=34816, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=int8_static, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=deepseek-ai/DeepSeek-R1-Distill-Qwen-7B, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=323) INFO 11-16 10:41:32 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_5e4a4800dd884f699aaad32e2dd8c9cd backend=nccl
+(EngineCore pid=323) INFO 11-16 10:41:32 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=323) INFO 11-16 10:41:32 [gpu_worker.py:518] Using V2 Model Runner
+(EngineCore pid=323) INFO 11-16 10:41:33 [model_runner.py:392] Loading model from scratch...
+(EngineCore pid=323) INFO 11-16 10:41:34 [cuda.py:446] Using AttentionBackendEnum.CUSTOM backend.
+(EngineCore pid=323) INFO 11-16 10:41:35 [base_loader.py:82] Initializing model took 1.803064 seconds
+(EngineCore pid=323) INFO 11-16 10:41:35 [weight_utils.py:1108] Filesystem type for checkpoints: 9P. Checkpoint size: 14.19 GiB. Available RAM: 899.08 GiB.
+(EngineCore pid=323) INFO 11-16 10:41:35 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:01<00:01,  1.31s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:02<00:00,  1.14s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:02<00:00,  1.16s/it]
+
+(EngineCore pid=323) INFO 11-16 10:41:38 [default_loader.py:501] Loading weights took 2.46 seconds
+(EngineCore pid=323) INFO 11-16 10:41:39 [model_runner.py:424] Model loading took 14.32 GiB memory and 5.996290 seconds
+(EngineCore pid=323) INFO 11-16 10:41:39 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=323) WARNING 11-16 10:41:39 [torch_utils.py:284] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(EngineCore pid=323) INFO 11-16 10:41:39 [utils.py:347] Using LBNHC KV cache layout.
+(EngineCore pid=323) INFO 11-16 10:41:40 [caching.py:342] reconstructed serializable fn from standalone compile artifacts. num_artifacts=3 num_submods=29
+(EngineCore pid=323) INFO 11-16 10:41:40 [decorators.py:319] [backbone] Directly load AOT compilation from path /root/.cache/vllm/torch_compile_cache/torch_aot_compile/a5bbaf59d93c7cb2543bff3307e83878c97157e333f4abf6ca419b3ed77ed6b5/rank_0_0/model
+(EngineCore pid=323) INFO 11-16 10:41:40 [monitor.py:62] [backbone] torch.compile took 0.19 s in total
+(EngineCore pid=323) INFO 11-16 10:41:40 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.15 s
+(EngineCore pid=323) INFO 11-16 10:41:42 [backend.py:113] kvq: static INT8 scales for 28 layers from /cache/scales/r1-distill-qwen-7b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel, kernel cuda)
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:02, 17.71it/s]
+Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:02, 18.42it/s]
+Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 18.90it/s]
+Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 19.22it/s]
+Capturing CUDA graphs (PIECEWISE):  22%|██▏       | 11/51 [00:00<00:01, 20.38it/s]
+Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:01, 21.00it/s]
+Capturing CUDA graphs (PIECEWISE):  33%|███▎      | 17/51 [00:00<00:01, 22.04it/s]
+Capturing CUDA graphs (PIECEWISE):  39%|███▉      | 20/51 [00:00<00:01, 23.52it/s]
+Capturing CUDA graphs (PIECEWISE):  45%|████▌     | 23/51 [00:01<00:01, 24.63it/s]
+Capturing CUDA graphs (PIECEWISE):  51%|█████     | 26/51 [00:01<00:01, 24.89it/s]
+Capturing CUDA graphs (PIECEWISE):  57%|█████▋    | 29/51 [00:01<00:00, 25.44it/s]
+Capturing CUDA graphs (PIECEWISE):  63%|██████▎   | 32/51 [00:01<00:00, 26.38it/s]
+Capturing CUDA graphs (PIECEWISE):  71%|███████   | 36/51 [00:01<00:00, 28.32it/s]
+Capturing CUDA graphs (PIECEWISE):  78%|███████▊  | 40/51 [00:01<00:00, 29.66it/s]
+Capturing CUDA graphs (PIECEWISE):  86%|████████▋ | 44/51 [00:01<00:00, 30.91it/s]
+Capturing CUDA graphs (PIECEWISE):  94%|█████████▍| 48/51 [00:01<00:00, 32.29it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:01<00:00, 25.80it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 33.88it/s]
+(EngineCore pid=323) INFO 11-16 10:41:45 [model_runner.py:1127] Graph capturing finished in 3 secs, took 0.33 GiB
+(EngineCore pid=323) INFO 11-16 10:41:46 [gpu_worker.py:759] Available KV cache memory: 51.33 GiB
+(EngineCore pid=323) INFO 11-16 10:41:46 [gpu_worker.py:774] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8450 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8550. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=323) INFO 11-16 10:41:46 [kv_cache_utils.py:2327] GPU KV cache size: 1,922,432 tokens, Maximum concurrency for 34,816 tokens per request: 55.22x
+(EngineCore pid=323) INFO 11-16 10:41:46 [backend.py:113] kvq: static INT8 scales for 28 layers from /cache/scales/r1-distill-qwen-7b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel, kernel cuda)
+(EngineCore pid=323) INFO 11-16 10:41:46 [kernel_warmup.py:176] JIT kernel warmup starting.
+(EngineCore pid=323) INFO 11-16 10:41:46 [kernel_warmup.py:189] JIT kernel warmup finished in 0.00s.
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:02, 17.89it/s]
+Capturing CUDA graphs (PIECEWISE):  10%|▉         | 5/51 [00:00<00:02, 19.46it/s]
+Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 20.04it/s]
+Capturing CUDA graphs (PIECEWISE):  22%|██▏       | 11/51 [00:00<00:01, 21.28it/s]
+Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:01, 22.25it/s]
+Capturing CUDA graphs (PIECEWISE):  33%|███▎      | 17/51 [00:00<00:01, 23.39it/s]
+Capturing CUDA graphs (PIECEWISE):  39%|███▉      | 20/51 [00:00<00:01, 25.13it/s]
+Capturing CUDA graphs (PIECEWISE):  45%|████▌     | 23/51 [00:00<00:01, 26.48it/s]
+Capturing CUDA graphs (PIECEWISE):  51%|█████     | 26/51 [00:01<00:00, 27.42it/s]
+Capturing CUDA graphs (PIECEWISE):  59%|█████▉    | 30/51 [00:01<00:00, 28.34it/s]
+Capturing CUDA graphs (PIECEWISE):  67%|██████▋   | 34/51 [00:01<00:00, 29.25it/s]
+Capturing CUDA graphs (PIECEWISE):  75%|███████▍  | 38/51 [00:01<00:00, 29.62it/s]
+Capturing CUDA graphs (PIECEWISE):  82%|████████▏ | 42/51 [00:01<00:00, 31.01it/s]
+Capturing CUDA graphs (PIECEWISE):  90%|█████████ | 46/51 [00:01<00:00, 32.43it/s]
+Capturing CUDA graphs (PIECEWISE):  98%|█████████▊| 50/51 [00:01<00:00, 33.77it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:01<00:00, 27.84it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL):  11%|█▏        | 4/35 [00:00<00:00, 36.03it/s]
+Capturing CUDA graphs (FULL):  23%|██▎       | 8/35 [00:00<00:00, 35.70it/s]
+Capturing CUDA graphs (FULL):  34%|███▍      | 12/35 [00:00<00:00, 36.44it/s]
+Capturing CUDA graphs (FULL):  46%|████▌     | 16/35 [00:00<00:00, 36.97it/s]
+Capturing CUDA graphs (FULL):  60%|██████    | 21/35 [00:00<00:00, 39.70it/s]
+Capturing CUDA graphs (FULL):  74%|███████▍  | 26/35 [00:00<00:00, 42.06it/s]
+Capturing CUDA graphs (FULL):  91%|█████████▏| 32/35 [00:00<00:00, 45.26it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:00<00:00, 42.12it/s]
+(EngineCore pid=323) INFO 11-16 10:41:52 [model_runner.py:1127] Graph capturing finished in 3 secs, took 0.22 GiB
+(EngineCore pid=323) INFO 11-16 10:41:52 [gpu_worker.py:971] CUDA graph pool memory: 0.22 GiB (actual), 0.4 GiB (estimated), difference: 0.18 GiB (83.8%).
+(EngineCore pid=323) INFO 11-16 10:41:52 [gpu_worker.py:1034] Free memory on device (78.86/79.27 GiB) on startup. Desired GPU memory utilization is (0.85, 67.38 GiB). Actual usage is 14.6 GiB for consumed memory (weights + non-torch), 1.45 GiB for peak activation, and 0.22 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=54730156544` (50.97 GiB) to fit into requested memory, or `--kv-cache-memory=67052431872` (62.45 GiB) to fully utilize gpu memory. Current kv cache memory in use is 51.33 GiB.
+(EngineCore pid=323) INFO 11-16 10:41:53 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=323) INFO 11-16 10:41:53 [core.py:395] init engine (profile, create kv cache, warmup model) took 14.11 s (compilation: 0.19 s)
+(EngineCore pid=323) WARNING 11-16 10:41:53 [serial_utils.py:78] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+(EngineCore pid=323) INFO 11-16 10:41:53 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=288) WARNING 11-16 10:41:53 [serial_utils.py:78] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+(MainProcess pid=288) INFO 11-16 10:41:54 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Rendering conversations:   0%|          | 0/30 [00:00<?, ?it/s]
+Rendering conversations: 100%|██████████| 30/30 [00:00<00:00, 874.83it/s]
+
+Processed prompts:   0%|          | 0/240 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s](EngineCore pid=323) WARNING 11-16 10:41:54 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topp_sb_stats_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=323) WARNING 11-16 10:41:54 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topp_sb_step_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=323) WARNING 11-16 10:41:55 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topp_sb_mask_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=323) WARNING 11-16 10:41:56 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _gumbel_sample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=323) WARNING 11-16 10:41:57 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topk_topp_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(MainProcess pid=288) INFO 11-16 10:42:07 [loggers.py:335] Engine 000: Avg prompt throughput: 564.5 tokens/s, Avg generation throughput: 6896.5 tokens/s, Running: 240 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.5%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:42:17 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 9044.0 tokens/s, Running: 240 reqs, Waiting: 0 reqs, GPU KV cache usage: 10.3%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:42:27 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 8541.2 tokens/s, Running: 240 reqs, Waiting: 0 reqs, GPU KV cache usage: 14.7%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:42:37 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 8100.7 tokens/s, Running: 240 reqs, Waiting: 0 reqs, GPU KV cache usage: 18.9%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:42:47 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 7729.1 tokens/s, Running: 240 reqs, Waiting: 0 reqs, GPU KV cache usage: 23.0%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:42:57 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 7389.6 tokens/s, Running: 239 reqs, Waiting: 0 reqs, GPU KV cache usage: 26.7%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:43:07 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 7010.1 tokens/s, Running: 234 reqs, Waiting: 0 reqs, GPU KV cache usage: 29.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:43:17 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 6683.0 tokens/s, Running: 226 reqs, Waiting: 0 reqs, GPU KV cache usage: 32.2%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:43:27 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 6333.4 tokens/s, Running: 220 reqs, Waiting: 0 reqs, GPU KV cache usage: 34.6%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:43:37 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 6073.5 tokens/s, Running: 215 reqs, Waiting: 0 reqs, GPU KV cache usage: 37.0%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:43:47 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5855.6 tokens/s, Running: 210 reqs, Waiting: 0 reqs, GPU KV cache usage: 39.1%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:43:57 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5594.6 tokens/s, Running: 199 reqs, Waiting: 0 reqs, GPU KV cache usage: 39.9%, Prefix cache hit rate: 84.2%
+
+Processed prompts:   3%|▎         | 8/240 [02:12<1:04:00, 16.55s/it, est. speed input: 6.10 toks/s, output: 187.22 toks/s](MainProcess pid=288) INFO 11-16 10:44:07 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5279.5 tokens/s, Running: 192 reqs, Waiting: 0 reqs, GPU KV cache usage: 41.2%, Prefix cache hit rate: 84.2%
+
+Processed prompts:   7%|▋         | 16/240 [02:21<27:58,  7.49s/it, est. speed input: 12.48 toks/s, output: 376.59 toks/s]
+Processed prompts:  10%|█         | 24/240 [02:22<14:53,  4.14s/it, est. speed input: 19.84 toks/s, output: 558.35 toks/s]
+Processed prompts:  13%|█▎        | 32/240 [02:23<08:46,  2.53s/it, est. speed input: 22.72 toks/s, output: 722.76 toks/s](MainProcess pid=288) INFO 11-16 10:44:17 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5134.6 tokens/s, Running: 186 reqs, Waiting: 0 reqs, GPU KV cache usage: 42.5%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  17%|█▋        | 40/240 [02:27<06:05,  1.83s/it, est. speed input: 24.66 toks/s, output: 858.21 toks/s](MainProcess pid=288) INFO 11-16 10:44:27 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4967.0 tokens/s, Running: 184 reqs, Waiting: 0 reqs, GPU KV cache usage: 44.7%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  20%|██        | 48/240 [02:36<05:03,  1.58s/it, est. speed input: 30.02 toks/s, output: 993.43 toks/s](MainProcess pid=288) INFO 11-16 10:44:38 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4846.2 tokens/s, Running: 183 reqs, Waiting: 0 reqs, GPU KV cache usage: 47.0%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:44:48 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4723.9 tokens/s, Running: 181 reqs, Waiting: 0 reqs, GPU KV cache usage: 48.9%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:44:58 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4581.1 tokens/s, Running: 179 reqs, Waiting: 0 reqs, GPU KV cache usage: 50.7%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:45:08 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4465.6 tokens/s, Running: 177 reqs, Waiting: 0 reqs, GPU KV cache usage: 52.5%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:45:18 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4365.4 tokens/s, Running: 172 reqs, Waiting: 0 reqs, GPU KV cache usage: 53.2%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:45:28 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4224.6 tokens/s, Running: 170 reqs, Waiting: 0 reqs, GPU KV cache usage: 54.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:45:38 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4140.5 tokens/s, Running: 168 reqs, Waiting: 0 reqs, GPU KV cache usage: 56.3%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:45:48 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4040.0 tokens/s, Running: 165 reqs, Waiting: 0 reqs, GPU KV cache usage: 57.4%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:45:58 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3935.8 tokens/s, Running: 163 reqs, Waiting: 0 reqs, GPU KV cache usage: 58.7%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:46:08 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3852.4 tokens/s, Running: 160 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.7%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:46:18 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3773.6 tokens/s, Running: 158 reqs, Waiting: 0 reqs, GPU KV cache usage: 60.9%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:46:28 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3677.3 tokens/s, Running: 156 reqs, Waiting: 0 reqs, GPU KV cache usage: 62.0%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:46:38 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3595.2 tokens/s, Running: 154 reqs, Waiting: 0 reqs, GPU KV cache usage: 63.1%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  23%|██▎       | 56/240 [04:48<19:49,  6.47s/it, est. speed input: 22.37 toks/s, output: 664.34 toks/s](MainProcess pid=288) INFO 11-16 10:46:48 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3514.8 tokens/s, Running: 148 reqs, Waiting: 0 reqs, GPU KV cache usage: 62.4%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:46:58 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3419.5 tokens/s, Running: 148 reqs, Waiting: 0 reqs, GPU KV cache usage: 64.2%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:47:08 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3336.0 tokens/s, Running: 144 reqs, Waiting: 0 reqs, GPU KV cache usage: 64.2%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:47:18 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3271.9 tokens/s, Running: 144 reqs, Waiting: 0 reqs, GPU KV cache usage: 65.9%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:47:28 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3212.3 tokens/s, Running: 143 reqs, Waiting: 0 reqs, GPU KV cache usage: 67.1%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:47:38 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3156.5 tokens/s, Running: 141 reqs, Waiting: 0 reqs, GPU KV cache usage: 67.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:47:48 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3080.8 tokens/s, Running: 138 reqs, Waiting: 0 reqs, GPU KV cache usage: 68.0%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:47:58 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3031.0 tokens/s, Running: 135 reqs, Waiting: 0 reqs, GPU KV cache usage: 68.1%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:48:08 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2980.0 tokens/s, Running: 130 reqs, Waiting: 0 reqs, GPU KV cache usage: 67.1%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:48:18 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2910.5 tokens/s, Running: 129 reqs, Waiting: 0 reqs, GPU KV cache usage: 68.1%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:48:28 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3034.8 tokens/s, Running: 127 reqs, Waiting: 0 reqs, GPU KV cache usage: 68.6%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:48:38 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3159.2 tokens/s, Running: 127 reqs, Waiting: 0 reqs, GPU KV cache usage: 70.2%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  27%|██▋       | 64/240 [06:46<26:40,  9.09s/it, est. speed input: 18.08 toks/s, output: 619.46 toks/s]
+Processed prompts:  30%|███       | 72/240 [06:51<17:59,  6.43s/it, est. speed input: 19.36 toks/s, output: 727.68 toks/s](MainProcess pid=288) INFO 11-16 10:48:48 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3092.1 tokens/s, Running: 123 reqs, Waiting: 0 reqs, GPU KV cache usage: 69.6%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:48:58 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2988.9 tokens/s, Running: 119 reqs, Waiting: 0 reqs, GPU KV cache usage: 68.9%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:49:08 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2900.3 tokens/s, Running: 118 reqs, Waiting: 0 reqs, GPU KV cache usage: 69.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:49:18 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2839.0 tokens/s, Running: 117 reqs, Waiting: 0 reqs, GPU KV cache usage: 70.7%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:49:28 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2779.8 tokens/s, Running: 113 reqs, Waiting: 0 reqs, GPU KV cache usage: 69.7%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:49:38 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2722.9 tokens/s, Running: 113 reqs, Waiting: 0 reqs, GPU KV cache usage: 71.1%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  33%|███▎      | 80/240 [07:48<17:45,  6.66s/it, est. speed input: 18.88 toks/s, output: 760.36 toks/s](MainProcess pid=288) INFO 11-16 10:49:48 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2685.8 tokens/s, Running: 112 reqs, Waiting: 0 reqs, GPU KV cache usage: 71.9%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:49:58 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2646.9 tokens/s, Running: 111 reqs, Waiting: 0 reqs, GPU KV cache usage: 72.6%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:50:08 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2660.9 tokens/s, Running: 107 reqs, Waiting: 0 reqs, GPU KV cache usage: 71.4%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:50:18 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2663.0 tokens/s, Running: 104 reqs, Waiting: 0 reqs, GPU KV cache usage: 70.7%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:50:28 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2597.8 tokens/s, Running: 100 reqs, Waiting: 0 reqs, GPU KV cache usage: 69.4%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:50:38 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2529.3 tokens/s, Running: 97 reqs, Waiting: 0 reqs, GPU KV cache usage: 68.6%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  37%|███▋      | 88/240 [08:54<18:04,  7.13s/it, est. speed input: 18.03 toks/s, output: 800.74 toks/s](MainProcess pid=288) INFO 11-16 10:50:48 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2480.6 tokens/s, Running: 95 reqs, Waiting: 0 reqs, GPU KV cache usage: 68.5%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:50:58 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2436.4 tokens/s, Running: 94 reqs, Waiting: 0 reqs, GPU KV cache usage: 69.0%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:51:08 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2371.5 tokens/s, Running: 91 reqs, Waiting: 0 reqs, GPU KV cache usage: 68.0%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:51:18 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2300.4 tokens/s, Running: 89 reqs, Waiting: 0 reqs, GPU KV cache usage: 67.7%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:51:28 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2249.1 tokens/s, Running: 87 reqs, Waiting: 0 reqs, GPU KV cache usage: 67.4%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:51:38 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2196.4 tokens/s, Running: 85 reqs, Waiting: 0 reqs, GPU KV cache usage: 66.9%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:51:48 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2160.4 tokens/s, Running: 83 reqs, Waiting: 0 reqs, GPU KV cache usage: 66.5%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:51:58 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2129.6 tokens/s, Running: 82 reqs, Waiting: 0 reqs, GPU KV cache usage: 66.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:52:08 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2089.5 tokens/s, Running: 81 reqs, Waiting: 0 reqs, GPU KV cache usage: 67.1%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:52:18 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2050.8 tokens/s, Running: 80 reqs, Waiting: 0 reqs, GPU KV cache usage: 67.3%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:52:28 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2006.6 tokens/s, Running: 78 reqs, Waiting: 0 reqs, GPU KV cache usage: 66.6%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  40%|████      | 96/240 [10:43<21:50,  9.10s/it, est. speed input: 18.86 toks/s, output: 830.04 toks/s](MainProcess pid=288) INFO 11-16 10:52:38 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1953.8 tokens/s, Running: 75 reqs, Waiting: 0 reqs, GPU KV cache usage: 65.1%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:52:49 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1890.2 tokens/s, Running: 74 reqs, Waiting: 0 reqs, GPU KV cache usage: 65.2%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  43%|████▎     | 104/240 [11:03<16:05,  7.10s/it, est. speed input: 19.21 toks/s, output: 929.01 toks/s](MainProcess pid=288) INFO 11-16 10:52:59 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1866.4 tokens/s, Running: 73 reqs, Waiting: 0 reqs, GPU KV cache usage: 65.3%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:53:09 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1825.7 tokens/s, Running: 72 reqs, Waiting: 0 reqs, GPU KV cache usage: 65.3%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:53:19 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1798.8 tokens/s, Running: 71 reqs, Waiting: 0 reqs, GPU KV cache usage: 65.4%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:53:29 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1770.9 tokens/s, Running: 71 reqs, Waiting: 0 reqs, GPU KV cache usage: 66.3%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:53:39 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1754.0 tokens/s, Running: 71 reqs, Waiting: 0 reqs, GPU KV cache usage: 67.2%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  47%|████▋     | 112/240 [11:52<14:35,  6.84s/it, est. speed input: 18.98 toks/s, output: 992.50 toks/s](MainProcess pid=288) INFO 11-16 10:53:49 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1730.9 tokens/s, Running: 68 reqs, Waiting: 0 reqs, GPU KV cache usage: 65.2%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  50%|█████     | 120/240 [11:55<09:43,  4.86s/it, est. speed input: 19.89 toks/s, output: 1131.78 toks/s](MainProcess pid=288) INFO 11-16 10:53:59 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1389.2 tokens/s, Running: 64 reqs, Waiting: 0 reqs, GPU KV cache usage: 62.1%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  53%|█████▎    | 128/240 [12:13<07:39,  4.10s/it, est. speed input: 20.42 toks/s, output: 1264.08 toks/s](MainProcess pid=288) INFO 11-16 10:54:09 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1588.0 tokens/s, Running: 63 reqs, Waiting: 0 reqs, GPU KV cache usage: 62.0%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:54:19 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1552.9 tokens/s, Running: 63 reqs, Waiting: 0 reqs, GPU KV cache usage: 62.8%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  57%|█████▋    | 136/240 [12:28<05:56,  3.43s/it, est. speed input: 23.39 toks/s, output: 1385.25 toks/s](MainProcess pid=288) INFO 11-16 10:54:29 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1520.9 tokens/s, Running: 61 reqs, Waiting: 0 reqs, GPU KV cache usage: 61.5%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:54:39 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1474.6 tokens/s, Running: 59 reqs, Waiting: 0 reqs, GPU KV cache usage: 60.3%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:54:49 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1454.0 tokens/s, Running: 58 reqs, Waiting: 0 reqs, GPU KV cache usage: 60.0%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:54:59 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1431.7 tokens/s, Running: 57 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.7%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:55:09 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1397.1 tokens/s, Running: 56 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.4%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:55:19 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1383.4 tokens/s, Running: 56 reqs, Waiting: 0 reqs, GPU KV cache usage: 60.1%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:55:29 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1378.4 tokens/s, Running: 55 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:55:40 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1201.5 tokens/s, Running: 54 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.3%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:55:50 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1576.7 tokens/s, Running: 54 reqs, Waiting: 0 reqs, GPU KV cache usage: 60.2%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:56:00 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1546.8 tokens/s, Running: 53 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.9%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:56:10 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1520.5 tokens/s, Running: 52 reqs, Waiting: 0 reqs, GPU KV cache usage: 59.5%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  60%|██████    | 144/240 [14:22<10:41,  6.68s/it, est. speed input: 26.40 toks/s, output: 1322.28 toks/s](MainProcess pid=288) INFO 11-16 10:56:20 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1482.5 tokens/s, Running: 49 reqs, Waiting: 0 reqs, GPU KV cache usage: 56.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:56:30 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1439.1 tokens/s, Running: 46 reqs, Waiting: 0 reqs, GPU KV cache usage: 54.1%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:56:40 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1412.0 tokens/s, Running: 46 reqs, Waiting: 0 reqs, GPU KV cache usage: 54.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:56:50 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1395.6 tokens/s, Running: 45 reqs, Waiting: 0 reqs, GPU KV cache usage: 54.3%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:57:00 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1360.6 tokens/s, Running: 44 reqs, Waiting: 0 reqs, GPU KV cache usage: 53.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:57:10 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1342.5 tokens/s, Running: 44 reqs, Waiting: 0 reqs, GPU KV cache usage: 54.5%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:57:20 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1332.0 tokens/s, Running: 44 reqs, Waiting: 0 reqs, GPU KV cache usage: 55.2%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:57:30 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1316.2 tokens/s, Running: 42 reqs, Waiting: 0 reqs, GPU KV cache usage: 53.4%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:57:40 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1289.8 tokens/s, Running: 40 reqs, Waiting: 0 reqs, GPU KV cache usage: 51.5%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:57:50 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1263.6 tokens/s, Running: 40 reqs, Waiting: 0 reqs, GPU KV cache usage: 52.2%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:58:00 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1254.5 tokens/s, Running: 40 reqs, Waiting: 0 reqs, GPU KV cache usage: 52.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:58:10 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1246.2 tokens/s, Running: 40 reqs, Waiting: 0 reqs, GPU KV cache usage: 53.5%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:58:20 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1224.8 tokens/s, Running: 39 reqs, Waiting: 0 reqs, GPU KV cache usage: 52.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:58:30 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1208.4 tokens/s, Running: 38 reqs, Waiting: 0 reqs, GPU KV cache usage: 52.0%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:58:40 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1148.9 tokens/s, Running: 34 reqs, Waiting: 0 reqs, GPU KV cache usage: 47.1%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:58:50 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1087.9 tokens/s, Running: 33 reqs, Waiting: 0 reqs, GPU KV cache usage: 46.3%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:59:00 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1067.3 tokens/s, Running: 33 reqs, Waiting: 0 reqs, GPU KV cache usage: 46.9%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:59:10 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1129.9 tokens/s, Running: 32 reqs, Waiting: 0 reqs, GPU KV cache usage: 46.0%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:59:20 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1085.0 tokens/s, Running: 28 reqs, Waiting: 0 reqs, GPU KV cache usage: 40.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:59:30 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1026.2 tokens/s, Running: 28 reqs, Waiting: 0 reqs, GPU KV cache usage: 41.4%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:59:40 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 888.0 tokens/s, Running: 26 reqs, Waiting: 0 reqs, GPU KV cache usage: 38.9%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 10:59:50 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1028.7 tokens/s, Running: 26 reqs, Waiting: 0 reqs, GPU KV cache usage: 39.4%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 11:00:00 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1015.5 tokens/s, Running: 24 reqs, Waiting: 0 reqs, GPU KV cache usage: 36.9%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 11:00:10 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 922.9 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 34.3%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 11:00:20 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 898.3 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 34.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 11:00:30 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 893.6 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 35.2%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  63%|██████▎   | 152/240 [18:45<21:20, 14.56s/it, est. speed input: 25.83 toks/s, output: 1158.38 toks/s](MainProcess pid=288) INFO 11-16 11:00:40 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 887.7 tokens/s, Running: 21 reqs, Waiting: 0 reqs, GPU KV cache usage: 34.0%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 11:00:50 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 877.5 tokens/s, Running: 20 reqs, Waiting: 0 reqs, GPU KV cache usage: 32.9%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 11:01:00 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 867.5 tokens/s, Running: 20 reqs, Waiting: 0 reqs, GPU KV cache usage: 33.3%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 11:01:10 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 861.6 tokens/s, Running: 20 reqs, Waiting: 0 reqs, GPU KV cache usage: 33.8%, Prefix cache hit rate: 84.2%
+(MainProcess pid=288) INFO 11-16 11:01:20 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 841.3 tokens/s, Running: 19 reqs, Waiting: 0 reqs, GPU KV cache usage: 32.5%, Prefix cache hit rate: 84.2%
+
+Processed prompts:  67%|██████▋   | 160/240 [19:26<15:37, 11.72s/it, est. speed input: 26.04 toks/s, output: 1189.93 toks/s]
+Processed prompts: 100%|██████████| 240/240 [19:26<00:00, 11.72s/it, est. speed input: 43.08 toks/s, output: 2777.85 toks/s]
+Processed prompts: 100%|██████████| 240/240 [19:26<00:00,  4.86s/it, est. speed input: 43.08 toks/s, output: 2777.85 toks/s]
+(MainProcess pid=288) INFO 11-16 11:01:21 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=323) INFO 11-16 11:01:21 [core.py:1454] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=323) INFO 11-16 11:01:21 [core.py:1635] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=323) INFO 11-16 11:01:21 [core.py:1666] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=323) INFO 11-16 11:01:21 [core.py:1499] [shutdown] EngineCore: exiting busy loop
+{
+ "label": "r1_pair_default",
+ "task": "aime25",
+ "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+ "n_prompts": 30,
+ "n_samples": 240,
+ "accuracy": 0.4,
+ "wall_s": 1202.2237675189972,
+ "dp": 1,
+ "gen_tokens": 3241617,
+ "truncated": 19,
+ "sampling": {
+  "temperature": 0.6,
+  "samples": 8,
+  "max_tokens": 32768
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/r1-distill-qwen-7b/math_per_channel_rope_pair.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel"
+ ],
+ "llm": {
+  "max_model_len": 34816,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ }
+}
+
+[modal_app] exit=0 wall=2476s
