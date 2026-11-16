@@ -1,0 +1,36 @@
+#!/bin/bash
+# Course stage 8 accuracy: bf16 baseline vs the final int8 configuration (static per-channel max scales
+# with smoothing, CUDA kernels, CUDA graphs on) on HumanEval, MMLU and GPQA (Qwen2.5-7B-Instruct) and on
+# AIME24 / AIME25 (DeepSeek-R1-Distill-Qwen-7B, 8 samples per problem at temperature 0.6).
+#   bash scripts/ext_evals.sh <bf16|int8> <qwen|r1|all>      SMOKE=1 for a few rows of each
+set -x
+ARM=$1
+SUITE=${2:-all}
+INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+arm_args() {  # $1 = scales file
+  if [ "$ARM" = int8 ]; then
+    echo "--env KVQ_SCALES=$1 --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel_smooth"
+  fi
+}
+llm_arg() { if [ "$ARM" = int8 ]; then echo "{$INT8}"; else echo "{}"; fi; }
+if [ -n "$SMOKE" ]; then NH="--n 16"; NG="--n 8"; NM="--n 64"; NA="--n 2"; K=2; LONG=4096; else K=8; LONG=32768; fi
+
+if [ "$SUITE" = qwen ] || [ "$SUITE" = all ]; then
+  S=/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors
+  python3 scripts/run_eval.py --label qwen_$ARM --task humaneval --max-tokens 1024 $NH $(arm_args $S) --llm "$(llm_arg)"
+  python3 scripts/run_eval.py --label qwen_$ARM --task gpqa --max-tokens 2048 $NG $(arm_args $S) --llm "$(llm_arg)"
+  python3 scripts/run_eval.py --label qwen_$ARM --task mmlu --max-tokens 1024 $NM $(arm_args $S) --llm "$(llm_arg)"
+fi
+
+if [ "$SUITE" = r1 ] || [ "$SUITE" = all ]; then
+  M=deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
+  T=r1-distill-qwen-7b
+  S=/cache/scales/$T/math_per_channel_max_smooth.safetensors
+  if [ "$ARM" = int8 ] && [ ! -f "$S" ]; then  # same recipe as Qwen: 512 GSM8K train questions, max scales
+    python3 scripts/calibrate.py --model $M --tag $T --calib math
+  fi
+  for task in aime24 aime25; do
+    python3 scripts/run_eval.py --model $M --label r1_$ARM --task $task --temperature 0.6 --samples $K \
+      --max-tokens $LONG --max-model-len $((LONG + 2048)) $NA $(arm_args $S) --llm "$(llm_arg)"
+  done
+fi
