@@ -54,8 +54,13 @@ def test_quant_q_matches_torch(D, group):
     qi, qs = ck.quant_q(q, ks, group)
     qf = (q.float().reshape(37, 4, 7, D) * ks[None, :, None, :]).reshape(37, 28, D // group, group)
     s = quant.scale_from_absmax(qf.abs().amax(-1, keepdim=True))
-    assert torch.equal(qi.reshape(37, 28, -1, group), quant.quantize(qf, s))
     assert torch.allclose(qs, s[..., 0])
+    # The kernel divides by 127 (IEEE); the reference scale can be 1 ulp off, which flips the rounding of
+    # values sitting on a .5 tie (D 80: one element of 82880, x/s = 38.500004). Allow only those.
+    ref, got = quant.quantize(qf, s), qi.reshape(37, 28, -1, group)
+    bad = got != ref
+    frac = (qf / s).abs().frac()
+    assert ((got.int() - ref.int()).abs() <= 1).all() and ((frac[bad] - 0.5).abs() < 1e-4).all(), int(bad.sum())
 
 
 @pytest.mark.parametrize("shape", [(28, 4, 128), (12, 2, 128), (32, 8, 128), (16, 1, 128), (14, 2, 64), (16, 4, 64),
