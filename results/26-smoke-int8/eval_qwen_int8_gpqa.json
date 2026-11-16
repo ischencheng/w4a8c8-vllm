@@ -1,0 +1,47 @@
+{
+ "label": "qwen_int8",
+ "task": "gpqa",
+ "model": "Qwen/Qwen2.5-7B-Instruct",
+ "n_prompts": 8,
+ "n_samples": 8,
+ "accuracy": 0.625,
+ "wall_s": 56.65187859535217,
+ "dp": 1,
+ "gen_tokens": 5595,
+ "truncated": 0,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 2048
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel_smooth"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "unparsed": 0,
+ "by_category": {
+  "Biology": {
+   "n": 1,
+   "accuracy": 1.0
+  },
+  "Chemistry": {
+   "n": 1,
+   "accuracy": 0.0
+  },
+  "Physics": {
+   "n": 6,
+   "accuracy": 0.6666666666666666
+  }
+ }
+}

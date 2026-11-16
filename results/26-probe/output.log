@@ -1,0 +1,37 @@
+token? False HF_TOKEN env? False
+whoami failed LocalTokenNotFoundError('Token is required to call the /whoami-v2 endpoint, but no token found. You must provide a token or be logged in to Hugging Face with `hf auth login` or `huggingface_hub.login`
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+FAIL ('Idavidrein/gpqa', 'gpqa_diamond') DatasetNotFoundError("Dataset 'Idavidrein/gpqa' is a gated dataset on the Hub. You must be authenticated to access it.")
+
+Generating train split:   0%|          | 0/30 [00:00<?, ? examples/s]
+Generating train split: 100%|██████████| 30/30 [00:00<00:00, 3767.34 examples/s]
+OK ('MathArena/aime_2025', None) {'train': (30, ['problem_idx', 'problem', 'answer', 'problem_type'])}
+
+Generating test split:   0%|          | 0/14042 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 14042/14042 [00:00<00:00, 184734.24 examples/s]
+
+Generating validation split:   0%|          | 0/1531 [00:00<?, ? examples/s]
+Generating validation split: 100%|██████████| 1531/1531 [00:00<00:00, 109892.86 examples/s]
+
+Generating dev split:   0%|          | 0/285 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 285/285 [00:00<00:00, 42644.81 examples/s]
+
+Generating auxiliary_train split:   0%|          | 0/99842 [00:00<?, ? examples/s]
+Generating auxiliary_train split:  14%|█▍        | 14000/99842 [00:00<00:00, 127224.59 examples/s]
+Generating auxiliary_train split:  31%|███       | 31000/99842 [00:00<00:00, 143724.19 examples/s]
+Generating auxiliary_train split:  47%|████▋     | 47000/99842 [00:00<00:00, 149987.63 examples/s]
+Generating auxiliary_train split:  64%|██████▍   | 64000/99842 [00:00<00:00, 154912.16 examples/s]
+Generating auxiliary_train split:  84%|████████▍ | 84000/99842 [00:00<00:00, 168689.66 examples/s]
+Generating auxiliary_train split: 100%|██████████| 99842/99842 [00:00<00:00, 166284.89 examples/s]
+OK ('cais/mmlu', 'all') {'test': (14042, ['question', 'subject', 'choices', 'answer']), 'validation': (1531, ['question', 'subject', 'choices', 'answer']), 'dev': (285, ['question', 'subject', 'choices', 'answer']), 'auxiliary_train': (99842, ['question', 'subject', 'choices', 'answer'])}
+
+Generating test split:   0%|          | 0/164 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 164/164 [00:00<00:00, 5825.03 examples/s]
+OK ('openai/openai_humaneval', None) {'test': (164, ['task_id', 'prompt', 'canonical_solution', 'test', 'entry_point'])}
+
+Generating train split:   0%|          | 0/30 [00:00<?, ? examples/s]
+Generating train split: 100%|██████████| 30/30 [00:00<00:00, 3474.60 examples/s]
+OK ('HuggingFaceH4/aime_2024', None) {'train': (30, ['id', 'problem', 'solution', 'answer', 'url', 'year'])}
+human_eval file /usr/local/lib/python3.12/dist-packages/human_eval/execution.py exec commented: False
+
+[modal_app] exit=0 wall=24s
