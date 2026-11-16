@@ -3,6 +3,8 @@
 # with smoothing, CUDA kernels, CUDA graphs on) on HumanEval, MMLU and GPQA (Qwen2.5-7B-Instruct) and on
 # AIME24 / AIME25 (DeepSeek-R1-Distill-Qwen-7B, 8 samples per problem at temperature 0.6).
 #   bash scripts/ext_evals.sh <bf16|int8> <qwen|r1|all>      SMOKE=1 for a few rows of each
+#   bash scripts/ext_evals.sh - nll   teacher-forced NLL of the bf16 R1 AIME answers (first sample per problem)
+#                                     under bf16 and int8, after the bf16 r1 run saved them to /cache/refs
 set -x
 ARM=$1
 SUITE=${2:-all}
@@ -33,4 +35,18 @@ if [ "$SUITE" = r1 ] || [ "$SUITE" = all ]; then
     python3 scripts/run_eval.py --model $M --label r1_$ARM --task $task --temperature 0.6 --samples $K \
       --max-tokens $LONG --max-model-len $((LONG + 2048)) $NA $(arm_args $S) --llm "$(llm_arg)"
   done
+  if [ "$ARM" = bf16 ] && [ -z "$SMOKE" ]; then
+    mkdir -p /cache/refs/$T && cp $OUT/eval_r1_bf16_aime2*.jsonl /cache/refs/$T/
+  fi
+fi
+
+if [ "$SUITE" = nll ]; then
+  M=deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
+  T=r1-distill-qwen-7b
+  S=/cache/scales/$T/math_per_channel_max_smooth.safetensors
+  REFS="/cache/refs/$T/eval_r1_bf16_aime24.jsonl /cache/refs/$T/eval_r1_bf16_aime25.jsonl"
+  L='"max_model_len":34816,"max_num_batched_tokens":4096'
+  python3 scripts/eval_nll.py --model $M --refs $REFS --first-sample --label r1_bf16 --llm "{$L}"
+  python3 scripts/eval_nll.py --model $M --refs $REFS --first-sample --label r1_int8 $(ARM=int8 arm_args $S) \
+    --llm "{$INT8,$L}"
 fi

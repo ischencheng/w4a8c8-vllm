@@ -18,6 +18,8 @@ def main():
     ap.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
     ap.add_argument("--refs", nargs="+", required=True)
     ap.add_argument("--per-ref", type=int, default=200)
+    ap.add_argument("--first-sample", action="store_true",
+                    help="refs with several samples per prompt: keep each prompt's first sample only")
     ap.add_argument("--label", required=True)
     ap.add_argument("--env", action="append", default=[])
     ap.add_argument("--llm", default="{}")
@@ -32,11 +34,15 @@ def main():
 
     from kvq import data
 
-    questions = {r["id"]: r["question"] for r in data.gsm8k() + data.aime24()}
+    questions = {r["id"]: r["question"] for r in data.gsm8k() + data.aime24() + data.aime25()}
     tok = AutoTokenizer.from_pretrained(args.model)
     prompts, spans, groups = [], [], []
     for path in args.refs:
-        rows = [json.loads(line) for line in open(path)][: args.per_ref]
+        rows = [json.loads(line) for line in open(path)]
+        if args.first_sample:
+            seen = set()
+            rows = [r for r in rows if not (r["id"] in seen or seen.add(r["id"]))]
+        rows = rows[: args.per_ref]
         for r in rows:
             head = tok.apply_chat_template(data.math_messages(questions[r["id"]]), tokenize=False,
                                            add_generation_prompt=True)
