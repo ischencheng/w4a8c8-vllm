@@ -1,0 +1,18 @@
+[
+ {
+  "model": "microsoft/Phi-3.5-mini-instruct",
+  "model_type": "phi3",
+  "config": {
+   "style": "neox",
+   "rotary_dim": 96,
+   "head_dim": 96
+  },
+  "runtime": {
+   "style": "neox",
+   "rotary_dim": 96,
+   "head_dim": 96,
+   "class": "Phi3LongRoPEScaledRotaryEmbedding"
+  },
+  "match": true
+ }
+]
