@@ -29,6 +29,7 @@ PREFILL_MT = int(os.environ.get("KVQ_PREFILL_MT", 2))   # m tiles (16 rows) per 
 
 _EXT = None
 _PREFILL_EXT = None
+_PREFILL_ALT = None
 
 
 def ext():
@@ -47,18 +48,27 @@ def ext():
     return _EXT
 
 
-def prefill_ext():
-    global _PREFILL_EXT
-    if _PREFILL_EXT is None:
+def prefill_ext(alt=False):
+    """The prefill kernel extension; alt=True loads KVQ_PREFILL_ALT_SRC (an earlier version with the same
+    interface) as a second module, for A/B runs in one process."""
+    global _PREFILL_EXT, _PREFILL_ALT
+    if (_PREFILL_ALT if alt else _PREFILL_EXT) is None:
         from torch.utils.cpp_extension import load
 
         major, minor = torch.cuda.get_device_capability()
         os.environ["TORCH_CUDA_ARCH_LIST"] = f"{major}.{minor}"
         src = os.path.join(os.path.dirname(__file__), "cuda", "int8_prefill.cu")
-        flags = ["-O3", "-lineinfo"] + (["-Xptxas=-v"] if os.environ.get("KVQ_PTXAS_V") else [])
-        _PREFILL_EXT = load(name="kvq_int8_prefill", sources=[src], extra_cuda_cflags=flags,
-                            verbose=bool(os.environ.get("KVQ_PTXAS_V")))
-    return _PREFILL_EXT
+        name = "kvq_int8_prefill"
+        if alt:
+            src, name = os.environ["KVQ_PREFILL_ALT_SRC"], "kvq_int8_prefill_alt"
+        flags = ["-O3", "-lineinfo"] + (["-Xptxas=-v"] if os.environ.get("KVQ_PTXAS_V") and not alt else [])
+        mod = load(name=name, sources=[src], extra_cuda_cflags=flags,
+                   verbose=bool(os.environ.get("KVQ_PTXAS_V")) and not alt)
+        if alt:
+            _PREFILL_ALT = mod
+        else:
+            _PREFILL_EXT = mod
+    return _PREFILL_ALT if alt else _PREFILL_EXT
 
 
 def quant_reshape_and_cache(key, value, key_cache, value_cache, slot_mapping, static):
@@ -161,13 +171,13 @@ def per_channel_scales(static, head_dim):
 
 
 def prefill_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, plan, softmax_scale, static,
-                      qk=None, nw=None, mt=None):
+                      qk=None, nw=None, mt=None, alt=False):
     """The long requests of the batch on the prefill kernel (rows of short requests are not touched)."""
     qk, nw, mt = qk or PREFILL_QK, nw or PREFILL_NW, mt or PREFILL_MT
     G = q.shape[1] // k_cache.shape[2]
     work = plan.work(G, 16 * nw * mt, q.device)
     ks, vs = per_channel_scales(static, q.shape[-1])
-    prefill_ext().int8_prefill_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, work, ks, vs,
+    prefill_ext(alt).int8_prefill_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, work, ks, vs,
                                          softmax_scale, SHORT_Q, qk == "i8", nw, mt)
     return out
 

@@ -93,11 +93,13 @@ def main():
                 fn = lambda plan=plan: ck.long_attention(c["q"], c["kc"], c["vc"], out, c["cu"], c["sl"], c["bt"],
                                                          c["q_len"], plan, scale, c["st"])
             else:
-                qk, nw, mt = m.split("_")
+                # i8_nw4_mt2: this kernel; alt-i8_nw4_mt2: the one in KVQ_PREFILL_ALT_SRC
+                alt = m.startswith("alt-")
+                qk, nw, mt = m.removeprefix("alt-").split("_")
                 plan = ck.plan_long(c["cu"].cpu(), c["sl"].cpu(), 16)
-                fn = lambda plan=plan, qk=qk, nw=int(nw[2:]), mt=int(mt[2:]): ck.prefill_attention(
+                fn = lambda plan=plan, qk=qk, nw=int(nw[2:]), mt=int(mt[2:]), alt=alt: ck.prefill_attention(
                     c["q"], c["kc"], c["vc"], out, c["cu"], c["sl"], c["bt"], plan, scale, c["st"], qk=qk, nw=nw,
-                    mt=mt)
+                    mt=mt, alt=alt)
             ms = timeit(fn, reps)
             fn()
             outs[m] = out.clone()

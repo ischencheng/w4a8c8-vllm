@@ -50,10 +50,12 @@ struct PGeom {
   static constexpr int KU = BN / 16;              // PV k-steps (16 keys)
   static constexpr int QST8 = BM * K8ROW;         // q staging, int8
   static constexpr int QST16 = BM * H16ROW * 2;   // q staging, fp16
+  static constexpr int NST = 3;                   // int8 K/V ring stages
+  // [K8 x NST][V8 x NST][fp16 V x 2 (+ fp16 K x 2)]; the q staging aliases the fp16 buffers
   static constexpr size_t smem(bool i8) {
-    const int tiles = i8 ? TILE16 : 2 * TILE16;
+    const int tiles = (i8 ? 2 : 4) * TILE16;
     const int qst = i8 ? QST8 : QST16;
-    return size_t(4 * STAGE) + size_t(tiles > qst ? tiles : qst);
+    return size_t(2 * NST * STAGE) + size_t(tiles > qst ? tiles : qst);
   }
 };
 
@@ -148,11 +150,12 @@ __global__ void __launch_bounds__(NW * 32)
   constexpr int SUB = 32, NJS = SUB / 8, KUS = SUB / 16;  // a tile is consumed in 32-key sub-chunks
   extern __shared__ __align__(16) char smem_raw[];
   __shared__ float s_qscale[BM];
-  int8_t* sK8 = reinterpret_cast<int8_t*>(smem_raw);  // 2 stages
-  int8_t* sV8 = sK8 + 2 * STAGE;                       // 2 stages
-  char* region = reinterpret_cast<char*>(sV8 + 2 * STAGE);
-  __half* sV16 = reinterpret_cast<__half*>(region);    // BN x H16ROW
-  __half* sK16 = sV16 + BN * H16ROW;                   // fp16 QK only
+  constexpr int NST = Gm::NST, T16 = BN * H16ROW;     // T16: halves of one fp16 tile
+  int8_t* sK8 = reinterpret_cast<int8_t*>(smem_raw);  // NST stages
+  int8_t* sV8 = sK8 + NST * STAGE;                     // NST stages
+  char* region = reinterpret_cast<char*>(sV8 + NST * STAGE);
+  __half* sV16 = reinterpret_cast<__half*>(region);    // 2 buffers of BN x H16ROW
+  __half* sK16 = sV16 + 2 * T16;                       // fp16 QK only: 2 buffers
   // q staging aliases region (used before the key loop only)
 
   const int kvh = blockIdx.x;
@@ -196,6 +199,7 @@ __global__ void __launch_bounds__(NW * 32)
     cp_async_commit();
   };
   if (ntiles > 0) issue(0, 0);  // in flight during the q prologue
+  if (ntiles > 1) issue(1, 1);
 
   // ---- q prologue: fold s_k (per channel) into q, scale per row; 8 threads per row ----
 #pragma unroll
@@ -282,43 +286,56 @@ __global__ void __launch_bounds__(NW * 32)
 #pragma unroll
     for (int j = 0; j < NV; ++j) acc[mt][j][0] = acc[mt][j][1] = acc[mt][j][2] = acc[mt][j][3] = 0.f;
   }
-  const __half* v16 = sV16 + ((lane & 7) + 8 * ((lane >> 3) & 1)) * H16ROW + 8 * (lane >> 4);
+  const __half* v16l = sV16 + ((lane & 7) + 8 * ((lane >> 3) & 1)) * H16ROW + 8 * (lane >> 4);
 
-  for (int it = 0; it < ntiles; ++it) {
-    const int st = it & 1;
-    cp_async_wait_all();
-    __syncthreads();  // tile `it` visible to all; every read of the previous tile's buffers is done
-    if (it + 1 < ntiles) issue(it + 1, st ^ 1);
-    // convert this tile's V (and K for fp16 QK) to fp16, shared by all warps
-    {
-      const int8_t* v8 = sV8 + st * STAGE;
-      const int8_t* k8 = sK8 + st * STAGE;
+  // V (and K for fp16 QK) of the int8 stage st -> fp16 buffer b, shared by all warps
+  auto convert = [&](int st, int b) {
+    const int8_t* v8 = sV8 + st * STAGE;
+    const int8_t* k8 = sK8 + st * STAGE;
 #pragma unroll
-      for (int c = threadIdx.x; c < BN * SEGS; c += NT) {
-        const int r = c / SEGS, col = (c % SEGS) * 16;
-        uint4 w = *reinterpret_cast<const uint4*>(v8 + r * K8ROW + col);
-        uint4 o0, o1;
+    for (int c = threadIdx.x; c < BN * SEGS; c += NT) {
+      const int r = c / SEGS, col = (c % SEGS) * 16;
+      uint4 w = *reinterpret_cast<const uint4*>(v8 + r * K8ROW + col);
+      uint4 o0, o1;
+      i8x4_to_h2x2(w.x, o0.x, o0.y);
+      i8x4_to_h2x2(w.y, o0.z, o0.w);
+      i8x4_to_h2x2(w.z, o1.x, o1.y);
+      i8x4_to_h2x2(w.w, o1.z, o1.w);
+      uint4* dst = reinterpret_cast<uint4*>(sV16 + b * T16 + r * H16ROW + col);
+      dst[0] = o0;
+      dst[1] = o1;
+      if constexpr (!QK_I8) {
+        w = *reinterpret_cast<const uint4*>(k8 + r * K8ROW + col);
         i8x4_to_h2x2(w.x, o0.x, o0.y);
         i8x4_to_h2x2(w.y, o0.z, o0.w);
         i8x4_to_h2x2(w.z, o1.x, o1.y);
         i8x4_to_h2x2(w.w, o1.z, o1.w);
-        uint4* dst = reinterpret_cast<uint4*>(sV16 + r * H16ROW + col);
-        dst[0] = o0;
-        dst[1] = o1;
-        if constexpr (!QK_I8) {
-          w = *reinterpret_cast<const uint4*>(k8 + r * K8ROW + col);
-          i8x4_to_h2x2(w.x, o0.x, o0.y);
-          i8x4_to_h2x2(w.y, o0.z, o0.w);
-          i8x4_to_h2x2(w.z, o1.x, o1.y);
-          i8x4_to_h2x2(w.w, o1.z, o1.w);
-          uint4* dk = reinterpret_cast<uint4*>(sK16 + r * H16ROW + col);
-          dk[0] = o0;
-          dk[1] = o1;
-        }
+        uint4* dk = reinterpret_cast<uint4*>(sK16 + b * T16 + r * H16ROW + col);
+        dk[0] = o0;
+        dk[1] = o1;
       }
     }
-    __syncthreads();  // fp16 tiles ready
+  };
+  // Pipeline: tile it+2 is being copied and tile it+1 converted while tile it is computed, with one
+  // barrier per tile. Before the loop: tiles 0 and 1 are in flight; tile 0 is converted here.
+  if (ntiles > 0) {
+    if (ntiles > 1) asm volatile("cp.async.wait_group 1;\n" ::);
+    else cp_async_wait_all();
+    __syncthreads();
+    convert(0, 0);
+  }
+
+  for (int it = 0; it < ntiles; ++it) {
+    const int st = it % NST, buf = it & 1;
+    cp_async_wait_all();  // this thread's copies of tile it+1
+    // all copies of tile it+1 visible; fp16 tile `it` complete; every read of buffer (it+1)&1 (tile
+    // it-1) and of int8 stage (it+2)%NST (tile it-1) is done
+    __syncthreads();
+    if (it + 2 < ntiles) issue(it + 2, (it + 2) % NST);
+    if (it + 1 < ntiles) convert((it + 1) % NST, buf ^ 1);
     const int8_t* k8 = sK8 + st * STAGE;
+    const __half* v16 = v16l + buf * T16;
+    const __half* k16 = sK16 + buf * T16;
 #pragma unroll
     for (int sub = 0; sub < BN / SUB; ++sub) {
       const int kbase = it * BN + sub * SUB;
@@ -349,7 +366,7 @@ __global__ void __launch_bounds__(NW * 32)
 #pragma unroll
           for (int s2 = 0; s2 < KS16 / 2; ++s2) {
             uint32_t b[4];
-            ldsm_x4(b, sK16 + (sub * SUB + 8 * j + (lane & 7)) * H16ROW + 32 * s2 + 8 * (lane >> 3));
+            ldsm_x4(b, k16 + (sub * SUB + 8 * j + (lane & 7)) * H16ROW + 32 * s2 + 8 * (lane >> 3));
 #pragma unroll
             for (int mt = 0; mt < MT; ++mt) {
               mma_f16(cf[mt][j], a16[mt][2 * s2], b[0], b[1]);
