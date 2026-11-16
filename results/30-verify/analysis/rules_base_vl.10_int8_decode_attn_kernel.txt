@@ -1,0 +1,85 @@
+===== NCU rules for base_vl.10_int8_decode_attn_kernel, highest estimated speedup first =====
+Kernel: void <unnamed>::int8_decode_attn_kernel<(int)128, (bool)1, (bool)1>(const __nv_bfloat16 *, const signed char *, const signed char *, __nv_bfloat16 *, float *, float *, float *, const int *, const int *, const int *, const float *, const float *, float, long, long, long, long, long, long, long, long, long, long, int, int, int, int, long, long, int, int)
+speedup: est. % of the kernel's time (global) or of the part the rule is about (local)
+
+[OPT]  59.12% (global)  MemoryWorkloadAnalysis_Tables / MemoryCacheAccessPattern: L2 Global Load Access Pattern
+    The memory access pattern for global loads from L2 might not be optimal. On average, only 2.8 of the 32
+    bytes transmitted per sector are utilized by each thread. This applies to the 92.7% of sectors missed in
+    L1TEX. This could possibly be caused by a stride between threads. Check the Source Counters section for
+    uncoalesced global loads.
+
+[OPT]  53.85% (global)  SourceCounters / UncoalescedSharedAccess
+    This kernel has uncoalesced shared accesses resulting in a total of 22806528 excessive wavefronts (56% of
+    the total 40689664 wavefronts). Check the L1 Wavefronts Shared Excessive table for the primary source
+    locations. The CUDA Best Practices Guide (https://docs.nvidia.com/cuda/cuda-c-best-practices-
+    guide/index.html#shared-memory-in-matrix-multiplication-c-ab) has an example on optimizing shared memory
+    accesses.
+
+[OPT]  36.55% (global)  SourceCounters / UncoalescedGlobalAccess
+    This kernel has uncoalesced global accesses resulting in a total of 20697088 excessive sectors (37% of the
+    total 55365632 sectors). Check the L2 Theoretical Sectors Global Excessive table for the primary source
+    locations. The CUDA Programming Guide (https://docs.nvidia.com/cuda/cuda-c-programming-
+    guide/index.html#device-memory-accesses) has additional information on reducing uncoalesced device memory
+    accesses.
+
+[OPT]  22.88% (global)  MemoryWorkloadAnalysis_Tables / MemoryCacheAccessPattern: L1TEX Global Store Access Pattern
+    The memory access pattern for global stores to L1TEX might not be optimal. On average, only 2.9 of the 32
+    bytes transmitted per sector are utilized by each thread. This could possibly be caused by a stride
+    between threads. Check the Source Counters section for uncoalesced global stores.
+
+[OPT]  19.23% (local)  SchedulerStats / IssueSlotUtilization
+    Every scheduler is capable of issuing one instruction per cycle, but for this workload each scheduler only
+    issues an instruction every 2.9 cycles. This might leave hardware resources underutilized and may lead to
+    less optimal performance. Out of the maximum of 16 warps per scheduler, this workload allocates an average
+    of 1.95 active warps per scheduler, but only an average of 0.40 warps were eligible per cycle. Eligible
+    warps are the subset of active warps that are ready to issue their next instruction. Every cycle with no
+    eligible warp results in no instruction being issued and the issue slot remains unused. To increase the
+    number of eligible warps, avoid possible load imbalances due to highly different execution durations per
+    warp. Reducing stalls indicated on the Warp State Statistics and Source Counters sections can help, too.
+
+[OPT]  19.23% (global)  WarpStateStats / CPIStall: Long Scoreboard Stalls
+    On average, each warp of this workload spends 2.2 cycles being stalled waiting for a scoreboard dependency
+    on a L1TEX (local, global, surface, texture) operation. Find the instruction producing the data being
+    waited upon to identify the culprit. To reduce the number of cycles waiting on L1TEX data accesses verify
+    the memory access patterns are optimal for the target architecture, attempt to increase cache hit rates by
+    increasing data locality (coalescing), or by changing the cache configuration. Consider moving frequently
+    used data to shared memory. This stall type represents about 38.0% of the total average of 5.7 cycles
+    between issuing two instructions.
+
+[OPT]  19.23% (global)  Occupancy / TheoreticalOccupancy
+    The 2.00 theoretical warps per scheduler this kernel can issue according to its occupancy are below the
+    hardware maximum of 16. This kernel's theoretical occupancy (12.5%) is limited by the required amount of
+    shared memory.
+
+[OPT]  13.32% (global)  MemoryWorkloadAnalysis_Tables / SharedMemoryConflicts: Shared Load Bank Conflicts
+    The memory access pattern for shared loads might not be optimal and causes on average a 2.0 - way bank
+    conflict across all 8896512 shared load requests.This results in 9216329 bank conflicts,  which represent
+    50.88% of the overall 18113805 wavefronts for shared loads. Check the Source Counters section for
+    uncoalesced shared loads.
+
+[OPT]   7.22% (global)  InstructionStats / FPInstructions: FP32 Non-Fused Instructions
+    This kernel executes 11198464 fused and 21274624 non-fused FP32 instructions. By converting pairs of non-
+    fused instructions to their fused (https://docs.nvidia.com/cuda/floating-point/#cuda-and-floating-point),
+    higher-throughput equivalent, the achieved FP32 performance could be increased by up to 33% (relative to
+    its current performance).
+
+[OK]      -  SpeedOfLight / SOLBottleneck: High Throughput
+    This workload is utilizing greater than 80.0% of the available compute or memory performance of the
+    device. To further improve performance, work will likely need to be shifted from the most utilized to
+    another unit. Start by analyzing DRAM in the Memory Workload Analysis section.
+
+[OK]      -  WarpStateStats / CPIStall
+    Check the Warp Stall Sampling (All Samples) table for the top stall locations in your source based on
+    sampling data. The Profiling Guide (https://docs.nvidia.com/nsight-
+    compute/ProfilingGuide/index.html#metrics-reference) provides more details on each stall reason.
+
+[OK]      -  ComputeWorkloadAnalysis / HighPipeUtilization: Balanced
+    ALU is the highest-utilized pipeline (23.2%) based on elapsed cycles in the workload, taking into account
+    the rates of its different instructions. It executes integer and logic operations. It is well-utilized,
+    but should not be a bottleneck.
+
+[OK]      -  SpeedOfLight_RooflineChart / SOLFPRoofline: Roofline Analysis
+    The ratio of peak float (FP32) to double (FP64) performance on this device is 2:1. The workload achieved
+    10% of this device's FP32 peak performance and 0% of its FP64 peak performance. See the Profiling Guide
+    (https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#roofline) for more details on roofline
+    analysis.

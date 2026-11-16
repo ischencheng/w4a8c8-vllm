@@ -1,0 +1,63 @@
+===== Stall hotspots for base_vl.1_split_reduce_kernel =====
+Kernel: split_reduce_kernel
+Total distinct (file, line) entries: 9
+
+Rank      Total File                            Line  Breakdown (stall: count)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+   0         23 base.cu                          498  barrier: 23
+   1         21 base.cu                          501  long_scoreboard: 18, wait: 2, no_instructions: 1
+   2          5 base.cu                          480  long_scoreboard: 4, no_instructions: 1
+   3          3 base.cu                          487  short_scoreboard: 3
+   4          2 base.cu                          489  wait: 1, no_instructions: 1
+   5          2 base.cu                          502  wait: 2
+   6          1 base.cu                          485  long_scoreboard: 1
+   7          1 base.cu                          490  short_scoreboard: 1
+   8          1 base.cu                          496  wait: 1
+
+
+===== Per-stall-type top lines =====
+
+--- long_scoreboard ---
+        18  base.cu:501
+         4  base.cu:480
+         1  base.cu:485
+
+--- short_scoreboard ---
+         3  base.cu:487
+         1  base.cu:490
+
+--- wait ---
+         2  base.cu:501
+         2  base.cu:502
+         1  base.cu:489
+         1  base.cu:496
+
+--- no_instructions ---
+         1  base.cu:480
+         1  base.cu:501
+         1  base.cu:489
+
+--- barrier ---
+        23  base.cu:498
+
+
+===== Executed instructions per line (inst_executed, 17052 warp-level) =====
+          8876   52.1%  base.cu:501
+          1680    9.9%  base.cu:502
+          1232    7.2%  base.cu:489
+          1148    6.7%  base.cu:485
+           672    3.9%  base.cu:480
+           476    2.8%  base.cu:498
+           448    2.6%  base.cu:479
+           392    2.3%  base.cu:496
+           336    2.0%  base.cu:481
+           336    2.0%  base.cu:482
+           336    2.0%  base.cu:487
+           308    1.8%  base.cu:495
+           224    1.3%  base.cu:483
+           224    1.3%  base.cu:490
+           112    0.7%  base.cu:473
+           112    0.7%  base.cu:492
+           112    0.7%  base.cu:503
+            28    0.2%  base.cu:491
+             0    0.0%  sm_30_intrinsics.hpp:449

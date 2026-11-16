@@ -15,6 +15,9 @@ def run_fa(q, k, v, cu, seq_lens, bt, scale):
     return out
 
 
+@pytest.mark.skipif(torch.cuda.is_available() and torch.cuda.get_device_capability() != (8, 0),
+                    reason="the dumps were captured on A100 (sm_80); other GPUs run other FlashAttention code, "
+                           "so the last bits differ (test_ref_matches_dump still checks them with a tolerance)")
 def test_vllm_reproduces_dump(dump):
     """The captured inputs must reproduce the captured output bit for bit,
     otherwise the dump (or how we call the kernel) is wrong."""

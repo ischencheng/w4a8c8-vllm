@@ -1,0 +1,87 @@
+===== NCU rules for base.16_split_reduce_kernel, highest estimated speedup first =====
+Kernel: void <unnamed>::split_reduce_kernel<(int)128>(__nv_bfloat16 *, const float *, const float *, const float *, const int *, long, long, long, long, int, int)
+speedup: est. % of the kernel's time (global) or of the part the rule is about (local)
+
+[OPT]  98.29% (local)  ComputeWorkloadAnalysis / HighPipeUtilization: Low Utilization
+    All compute pipelines are under-utilized. Either this workload is very small or it doesn't issue enough
+    warps per scheduler. Check the Launch Statistics and Scheduler Statistics sections for further details.
+
+[OPT]  90.44% (local)  SchedulerStats / IssueSlotUtilization
+    Every scheduler is capable of issuing one instruction per cycle, but for this workload each scheduler only
+    issues an instruction every 25.8 cycles. This might leave hardware resources underutilized and may lead to
+    less optimal performance. Out of the maximum of 16 warps per scheduler, this workload allocates an average
+    of 1.29 active warps per scheduler, but only an average of 0.04 warps were eligible per cycle. Eligible
+    warps are the subset of active warps that are ready to issue their next instruction. Every cycle with no
+    eligible warp results in no instruction being issued and the issue slot remains unused. To increase the
+    number of eligible warps, reduce the time the active warps are stalled by inspecting the top stall reasons
+    on the Warp State Statistics and Source Counters sections.
+
+[OPT]  90.44% (global)  Occupancy / AchievedOccupancy
+    The difference between calculated theoretical (100.0%) and measured achieved occupancy (7.7%) can be the
+    result of warp scheduling overheads or workload imbalances during the kernel execution. Load imbalances
+    can occur between warps within a block as well as across blocks of the same kernel. See the CUDA Best
+    Practices Guide (https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#occupancy) for more
+    details on optimizing occupancy.
+
+[OPT]  37.60% (global)  WarpStateStats / CPIStall: Long Scoreboard Stalls
+    On average, each warp of this workload spends 12.5 cycles being stalled waiting for a scoreboard
+    dependency on a L1TEX (local, global, surface, texture) operation. Find the instruction producing the data
+    being waited upon to identify the culprit. To reduce the number of cycles waiting on L1TEX data accesses
+    verify the memory access patterns are optimal for the target architecture, attempt to increase cache hit
+    rates by increasing data locality (coalescing), or by changing the cache configuration. Consider moving
+    frequently used data to shared memory. This stall type represents about 37.6% of the total average of 33.2
+    cycles between issuing two instructions.
+
+[OPT]  11.72% (global)  WorkloadDistribution / WorkloadImbalance: L2 Slices Workload Imbalance
+    One or more L2 Slices have a much higher number of active cycles than the average number of active cycles.
+    Additionally, other L2 Slices have a much lower number of active cycles than the average number of active
+    cycles. Maximum instance value is 33.63% above the average, while the minimum instance value is 35.19%
+    below the average.
+
+[OPT]   8.58% (global)  WorkloadDistribution / WorkloadImbalance: SMSPs Workload Imbalance
+    One or more SMSPs have a much higher number of active cycles than the average number of active cycles.
+    Additionally, other SMSPs have a much lower number of active cycles than the average number of active
+    cycles. Maximum instance value is 13.54% above the average, while the minimum instance value is 13.50%
+    below the average.
+
+[OPT]   6.29% (global)  WorkloadDistribution / WorkloadImbalance: SMs Workload Imbalance
+    One or more SMs have a much higher number of active cycles than the average number of active cycles.
+    Additionally, other SMs have a much lower number of active cycles than the average number of active
+    cycles. Maximum instance value is 9.41% above the average, while the minimum instance value is 10.96%
+    below the average.
+
+[OPT]   6.29% (global)  WorkloadDistribution / WorkloadImbalance: L1 Slices Workload Imbalance
+    One or more L1 Slices have a much higher number of active cycles than the average number of active cycles.
+    Additionally, other L1 Slices have a much lower number of active cycles than the average number of active
+    cycles. Maximum instance value is 9.41% above the average, while the minimum instance value is 10.96%
+    below the average.
+
+[OPT]   0.23% (global)  MemoryWorkloadAnalysis_Tables / MemoryCacheAccessPattern: DRAM Global Load Access Pattern
+    The memory access pattern for global loads from DRAM might not be optimal. On average, only 31.2 of the 32
+    bytes transmitted per sector are utilized by each thread. This applies to the 95.9% of sectors missed in
+    L2. This could possibly be caused by a stride between threads. Check the Source Counters section for
+    uncoalesced global loads.
+
+[OPT]      -  SpeedOfLight / SOLBottleneck: Small Grid
+    This kernel grid is too small to fill the available resources on this device, resulting in only 0.1 full
+    waves across all SMs. Look at Launch Statistics for more details.
+
+[OK]      -  WarpStateStats / CPIStall
+    Check the Warp Stall Sampling (All Samples) table for the top stall locations in your source based on
+    sampling data. The Profiling Guide (https://docs.nvidia.com/nsight-
+    compute/ProfilingGuide/index.html#metrics-reference) provides more details on each stall reason.
+
+[OPT]      -  LaunchStats / LaunchConfiguration: Small Grid
+    If you execute __syncthreads() to synchronize the threads of a block, it is recommended to have at least
+    two blocks per multiprocessor (compared to the currently executed 1.3 blocks) This way, blocks that aren't
+    waiting for __syncthreads() can keep the hardware busy.
+
+[WRN]      -  PmSampling / PMSamplingData
+    Sampling interval is 2.3x of the workload duration, which likely results in no or very few collected
+    samples.
+
+[OK]      -  SpeedOfLight_RooflineChart / SOLFPRoofline: Roofline Analysis
+    The ratio of peak float (FP32) to double (FP64) performance on this device is 2:1. The workload achieved
+    close to 1% of this device's FP32 peak performance and 0% of its FP64 peak performance. See the Profiling
+    Guide (https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#roofline) for more details on
+    roofline analysis.

@@ -1,0 +1,98 @@
+===== NCU rules for base.15_int8_decode_attn_kernel, highest estimated speedup first =====
+Kernel: void <unnamed>::int8_decode_attn_kernel<(int)128, (bool)1, (bool)1>(const __nv_bfloat16 *, const signed char *, const signed char *, __nv_bfloat16 *, float *, float *, float *, const int *, const int *, const int *, const float *, const float *, float, long, long, long, long, long, long, long, long, long, long, int, int, int, int, long, long, int, int)
+speedup: est. % of the kernel's time (global) or of the part the rule is about (local)
+
+[OPT]  86.99% (local)  ComputeWorkloadAnalysis / HighPipeUtilization: Low Utilization
+    All compute pipelines are under-utilized. Either this workload is very small or it doesn't issue enough
+    warps per scheduler. Check the Launch Statistics and Scheduler Statistics sections for further details.
+
+[OPT]  74.98% (local)  SchedulerStats / IssueSlotUtilization
+    Every scheduler is capable of issuing one instruction per cycle, but for this workload each scheduler only
+    issues an instruction every 4.2 cycles. This might leave hardware resources underutilized and may lead to
+    less optimal performance. Out of the maximum of 16 warps per scheduler, this workload allocates an average
+    of 1.69 active warps per scheduler, but only an average of 0.28 warps were eligible per cycle. Eligible
+    warps are the subset of active warps that are ready to issue their next instruction. Every cycle with no
+    eligible warp results in no instruction being issued and the issue slot remains unused. To increase the
+    number of eligible warps, avoid possible load imbalances due to highly different execution durations per
+    warp. Reducing stalls indicated on the Warp State Statistics and Source Counters sections can help, too.
+
+[OPT]  74.98% (global)  Occupancy / TheoreticalOccupancy
+    The 2.00 theoretical warps per scheduler this kernel can issue according to its occupancy are below the
+    hardware maximum of 16. This kernel's theoretical occupancy (12.5%) is limited by the required amount of
+    shared memory.
+
+[OPT]  45.36% (global)  SourceCounters / UncoalescedGlobalAccess
+    This kernel has uncoalesced global accesses resulting in a total of 794880 excessive sectors (60% of the
+    total 1320576 sectors). Check the L2 Theoretical Sectors Global Excessive table for the primary source
+    locations. The CUDA Programming Guide (https://docs.nvidia.com/cuda/cuda-c-programming-
+    guide/index.html#device-memory-accesses) has additional information on reducing uncoalesced device memory
+    accesses.
+
+[OPT]  44.34% (global)  SourceCounters / UncoalescedSharedAccess
+    This kernel has uncoalesced shared accesses resulting in a total of 368640 excessive wavefronts (54% of
+    the total 682752 wavefronts). Check the L1 Wavefronts Shared Excessive table for the primary source
+    locations. The CUDA Best Practices Guide (https://docs.nvidia.com/cuda/cuda-c-best-practices-
+    guide/index.html#shared-memory-in-matrix-multiplication-c-ab) has an example on optimizing shared memory
+    accesses.
+
+[OPT]  22.92% (global)  MemoryWorkloadAnalysis_Tables / MemoryCacheAccessPattern: L1TEX Global Load Access Pattern
+    The memory access pattern for global loads from L1TEX might not be optimal. On average, only 2.7 of the 32
+    bytes transmitted per sector are utilized by each thread. This could possibly be caused by a stride
+    between threads. Check the Source Counters section for uncoalesced global loads.
+
+[OPT]  22.82% (global)  MemoryWorkloadAnalysis_Tables / MemoryCacheAccessPattern: L1TEX Global Store Access Pattern
+    The memory access pattern for global stores to L1TEX might not be optimal. On average, only 2.8 of the 32
+    bytes transmitted per sector are utilized by each thread. This could possibly be caused by a stride
+    between threads. Check the Source Counters section for uncoalesced global stores.
+
+[OPT]  17.42% (global)  MemoryWorkloadAnalysis_Tables / SharedMemoryConflicts: Shared Load Bank Conflicts
+    The memory access pattern for shared loads might not be optimal and causes on average a 2.3 - way bank
+    conflict across all 159744 shared load requests.This results in 213496 bank conflicts,  which represent
+    57.19% of the overall 373327 wavefronts for shared loads. Check the Source Counters section for
+    uncoalesced shared loads.
+
+[OPT]  11.76% (global)  WorkloadDistribution / WorkloadImbalance: SMSPs Workload Imbalance
+    One or more SMSPs have a much lower number of active cycles than the average number of active cycles.
+    Maximum instance value is 14.61% above the average, while the minimum instance value is 28.58% below the
+    average.
+
+[OPT]   8.57% (global)  WorkloadDistribution / WorkloadImbalance: L2 Slices Workload Imbalance
+    One or more L2 Slices have a much higher number of active cycles than the average number of active cycles.
+    Additionally, other L2 Slices have a much lower number of active cycles than the average number of active
+    cycles. Maximum instance value is 11.37% above the average, while the minimum instance value is 10.75%
+    below the average.
+
+[OPT]   8.44% (global)  WorkloadDistribution / WorkloadImbalance: SMs Workload Imbalance
+    One or more SMs have a much lower number of active cycles than the average number of active cycles.
+    Maximum instance value is 10.28% above the average, while the minimum instance value is 27.09% below the
+    average.
+
+[OPT]   8.44% (global)  WorkloadDistribution / WorkloadImbalance: L1 Slices Workload Imbalance
+    One or more L1 Slices have a much lower number of active cycles than the average number of active cycles.
+    Maximum instance value is 10.28% above the average, while the minimum instance value is 27.09% below the
+    average.
+
+[OPT]   3.89% (global)  InstructionStats / FPInstructions: FP32 Non-Fused Instructions
+    This kernel executes 190464 fused and 356352 non-fused FP32 instructions. By converting pairs of non-fused
+    instructions to their fused (https://docs.nvidia.com/cuda/floating-point/#cuda-and-floating-point),
+    higher-throughput equivalent, the achieved FP32 performance could be increased by up to 33% (relative to
+    its current performance).
+
+[OPT]      -  SpeedOfLight / SOLBottleneck: Small Grid
+    This kernel grid is too small to fill the available resources on this device, resulting in only 0.9 full
+    waves across all SMs. Look at Launch Statistics for more details.
+
+[OPT]      -  LaunchStats / LaunchConfiguration: Small Grid
+    If you execute __syncthreads() to synchronize the threads of a block, it is recommended to have at least
+    two blocks per multiprocessor (compared to the currently executed 1.8 blocks) This way, blocks that aren't
+    waiting for __syncthreads() can keep the hardware busy.
+
+[WRN]      -  PmSampling / PMSamplingData
+    Sampling interval is larger than 10% of the workload duration, which likely results in very few collected
+    samples.
+
+[OK]      -  SpeedOfLight_RooflineChart / SOLFPRoofline: Roofline Analysis
+    The ratio of peak float (FP32) to double (FP64) performance on this device is 2:1. The workload achieved
+    6% of this device's FP32 peak performance and 0% of its FP64 peak performance. See the Profiling Guide
+    (https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#roofline) for more details on roofline
+    analysis.

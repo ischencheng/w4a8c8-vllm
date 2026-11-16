@@ -1,0 +1,96 @@
+===== Stall hotspots for base_vl.11_split_reduce_kernel =====
+Kernel: split_reduce_kernel
+Total distinct (file, line) entries: 12
+
+Rank      Total File                            Line  Breakdown (stall: count)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+   0        284 base.cu                          501  long_scoreboard: 267, wait: 10, selected: 5, math_pipe_throttle: 1, mio_throttle: 1
+   1         75 base.cu                          498  barrier: 75
+   2         41 base.cu                          480  long_scoreboard: 38, wait: 1, not_selected: 1, dispatch_stall: 1
+   3         16 base.cu                          492  long_scoreboard: 15, wait: 1
+   4         15 sm_30_intrinsics.hpp             449  drain: 12, branch_resolving: 2, wait: 1
+   5          8 base.cu                          502  wait: 4, selected: 4
+   6          7 base.cu                          485  long_scoreboard: 6, no_instructions: 1
+   7          4 base.cu                          487  short_scoreboard: 2, selected: 1, wait: 1
+   8          4 base.cu                          495  short_scoreboard: 3, selected: 1
+   9          4 base.cu                          473  no_instructions: 4
+  10          2 base.cu                          479  wait: 1, dispatch_stall: 1
+  11          2 base.cu                          489  wait: 1, no_instructions: 1
+
+
+===== Per-stall-type top lines =====
+
+--- long_scoreboard ---
+       267  base.cu:501
+        38  base.cu:480
+        15  base.cu:492
+         6  base.cu:485
+
+--- short_scoreboard ---
+         3  base.cu:495
+         2  base.cu:487
+
+--- wait ---
+        10  base.cu:501
+         4  base.cu:502
+         1  base.cu:480
+         1  base.cu:492
+         1  base.cu:487
+         1  base.cu:479
+         1  base.cu:489
+         1  sm_30_intrinsics.hpp:449
+
+--- math_pipe_throttle ---
+         1  base.cu:501
+
+--- mio_throttle ---
+         1  base.cu:501
+
+--- not_selected ---
+         1  base.cu:480
+
+--- dispatch_stall ---
+         1  base.cu:480
+         1  base.cu:479
+
+--- drain ---
+        12  sm_30_intrinsics.hpp:449
+
+--- no_instructions ---
+         4  base.cu:473
+         1  base.cu:485
+         1  base.cu:489
+
+--- selected ---
+         5  base.cu:501
+         4  base.cu:502
+         1  base.cu:487
+         1  base.cu:495
+
+--- branch_resolving ---
+         2  sm_30_intrinsics.hpp:449
+
+--- barrier ---
+        75  base.cu:498
+
+
+===== Executed instructions per line (inst_executed, 545664 warp-level) =====
+        284032   52.1%  base.cu:501
+         53760    9.9%  base.cu:502
+         39424    7.2%  base.cu:489
+         36736    6.7%  base.cu:485
+         21504    3.9%  base.cu:480
+         15232    2.8%  base.cu:498
+         14336    2.6%  base.cu:479
+         12544    2.3%  base.cu:496
+         10752    2.0%  base.cu:481
+         10752    2.0%  base.cu:482
+         10752    2.0%  base.cu:487
+          9856    1.8%  base.cu:495
+          7168    1.3%  base.cu:483
+          7168    1.3%  base.cu:490
+          3584    0.7%  base.cu:473
+          3584    0.7%  base.cu:492
+          3584    0.7%  base.cu:503
+           896    0.2%  base.cu:491
+             0    0.0%  sm_30_intrinsics.hpp:449

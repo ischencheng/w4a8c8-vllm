@@ -1,0 +1,108 @@
+===== Stall hotspots for final.11_split_reduce_kernel =====
+Kernel: split_reduce_kernel
+Total distinct (file, line) entries: 19
+
+Rank      Total File                            Line  Breakdown (stall: count)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+   0        147 int8_kv.cu                       565  long_scoreboard: 145, wait: 1, math_pipe_throttle: 1
+   1         83 int8_kv.cu                       562  barrier: 83
+   2         49 int8_kv.cu                       544  long_scoreboard: 45, wait: 2, selected: 2
+   3         20 int8_kv.cu                       542  long_scoreboard: 18, selected: 2
+   4         10 int8_kv.cu                       566  wait: 3, selected: 3, math_pipe_throttle: 2, not_selected: 2
+   5         10 sm_30_intrinsics.hpp             449  drain: 8, wait: 1, branch_resolving: 1
+   6          8 int8_kv.cu                       556  long_scoreboard: 8
+   7          8 int8_kv.cu                       559  short_scoreboard: 6, wait: 2
+   8          5 int8_kv.cu                       535  no_instructions: 5
+   9          4 int8_kv.cu                       545  wait: 3, selected: 1
+  10          3 int8_kv.cu                       549  long_scoreboard: 2, no_instructions: 1
+  11          3 int8_kv.cu                       560  wait: 2, short_scoreboard: 1
+  12          3 int8_kv.cu                        49  wait: 2, selected: 1
+  13          2 int8_kv.cu                       547  short_scoreboard: 1, selected: 1
+  14          2 int8_kv.cu                       543  wait: 2
+  15          2 int8_kv.cu                       551  wait: 2
+  16          2 int8_kv.cu                       546  selected: 2
+  17          1 int8_kv.cu                       567  selected: 1
+  18          1 int8_kv.cu                       553  branch_resolving: 1
+
+
+===== Per-stall-type top lines =====
+
+--- long_scoreboard ---
+       145  int8_kv.cu:565
+        45  int8_kv.cu:544
+        18  int8_kv.cu:542
+         8  int8_kv.cu:556
+         2  int8_kv.cu:549
+
+--- short_scoreboard ---
+         6  int8_kv.cu:559
+         1  int8_kv.cu:547
+         1  int8_kv.cu:560
+
+--- wait ---
+         3  int8_kv.cu:545
+         3  int8_kv.cu:566
+         2  int8_kv.cu:544
+         2  int8_kv.cu:559
+         2  int8_kv.cu:560
+         2  int8_kv.cu:543
+         2  int8_kv.cu:49
+         2  int8_kv.cu:551
+         1  int8_kv.cu:565
+         1  sm_30_intrinsics.hpp:449
+
+--- math_pipe_throttle ---
+         2  int8_kv.cu:566
+         1  int8_kv.cu:565
+
+--- not_selected ---
+         2  int8_kv.cu:566
+
+--- drain ---
+         8  sm_30_intrinsics.hpp:449
+
+--- no_instructions ---
+         5  int8_kv.cu:535
+         1  int8_kv.cu:549
+
+--- selected ---
+         3  int8_kv.cu:566
+         2  int8_kv.cu:542
+         2  int8_kv.cu:544
+         2  int8_kv.cu:546
+         1  int8_kv.cu:547
+         1  int8_kv.cu:49
+         1  int8_kv.cu:545
+         1  int8_kv.cu:567
+
+--- branch_resolving ---
+         1  sm_30_intrinsics.hpp:449
+         1  int8_kv.cu:553
+
+--- barrier ---
+        83  int8_kv.cu:562
+
+
+===== Executed instructions per line (inst_executed, 574336 warp-level) =====
+        244608   42.6%  int8_kv.cu:565
+         53760    9.4%  int8_kv.cu:566
+         39424    6.9%  int8_kv.cu:553
+         36736    6.4%  int8_kv.cu:549
+         28672    5.0%  int8_kv.cu:544
+         25088    4.4%  int8_kv.cu:542
+         21504    3.7%  int8_kv.cu:543
+         17920    3.1%  int8_kv.cu:49
+         15232    2.7%  int8_kv.cu:562
+         14336    2.5%  int8_kv.cu:541
+         12544    2.2%  int8_kv.cu:560
+         10752    1.9%  int8_kv.cu:546
+         10752    1.9%  int8_kv.cu:551
+          9856    1.7%  int8_kv.cu:559
+          7168    1.2%  int8_kv.cu:545
+          7168    1.2%  int8_kv.cu:547
+          7168    1.2%  int8_kv.cu:554
+          3584    0.6%  int8_kv.cu:535
+          3584    0.6%  int8_kv.cu:556
+          3584    0.6%  int8_kv.cu:567
+           896    0.2%  int8_kv.cu:555
+             0    0.0%  sm_30_intrinsics.hpp:449
