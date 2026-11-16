@@ -1,0 +1,200 @@
+(MainProcess pid=1706) INFO 11-16 07:49:15 [api_utils.py:286] non-default args: {'kv_cache_dtype': 'int8_static', 'max_model_len': 8192, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.85, 'max_num_batched_tokens': 16384, 'enable_chunked_prefill': False, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.CUSTOM: None>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, indexer_kv_dtype='auto', indexer_sparse_logits=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'kv_transfer_config': KVTransferConfig(kv_connector='NcclPdConnector', engine_id='bf24800e-12c6-4ac3-a98c-f5a1e72b9fdf', kv_buffer_device='cuda', kv_role='kv_producer', kv_port=14579, kv_connector_extra_config={'port': 29612, 'stats': '/tmp/out/pd_nccl_int8_long4096_producer_transfers.jsonl'}, kv_connector_module_path='kvq.pd_nccl', enable_permute_local_kv=False, kv_load_failure_policy='fail'), 'model': 'Qwen/Qwen2.5-7B-Instruct'}
+(MainProcess pid=1706) INFO 11-16 07:49:16 [model.py:733] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=1706) INFO 11-16 07:49:16 [model.py:2152] Using max model len 8192
+(MainProcess pid=1706) WARNING 11-16 07:49:16 [arg_utils.py:3005] This model does not officially support disabling chunked prefill. Disabling this manually may cause the engine to crash or produce incorrect outputs.
+(MainProcess pid=1706) INFO 11-16 07:49:16 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=1706) WARNING 11-16 07:49:16 [vllm.py:2179] Turning off hybrid kv cache manager because `--kv-transfer-config` selects a KV connector that does not support it. Impact: hybrid SSM models (e.g. Jamba, Bamba) require HMA and will fail at startup without it; models with sliding window attention will run with reduced performance. To add HMA support to a KV connector, subclass `SupportsHMA` defined in kv_connector/v1/base.py (for MultiConnector, all child connectors must support HMA).
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 1056.87it/s]
+(EngineCore pid=1769) INFO 11-16 07:49:18 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='Qwen/Qwen2.5-7B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-7B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=8192, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=int8_static, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=Qwen/Qwen2.5-7B-Instruct, enable_prefix_caching=False, enable_chunked_prefill=False, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [16384], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=1769) INFO 11-16 07:49:20 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_7caadbcb5b4d47ec98f52fd93c75a7de backend=nccl
+(EngineCore pid=1769) INFO 11-16 07:49:20 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=1769) INFO 11-16 07:49:20 [gpu_worker.py:518] Using V2 Model Runner
+(EngineCore pid=1769) INFO 11-16 07:49:21 [model_runner.py:392] Loading model from scratch...
+(EngineCore pid=1769) INFO 11-16 07:49:21 [cuda.py:446] Using AttentionBackendEnum.CUSTOM backend.
+(EngineCore pid=1769) INFO 11-16 07:49:23 [base_loader.py:82] Initializing model took 2.058290 seconds
+(EngineCore pid=1769) INFO 11-16 07:49:24 [weight_utils.py:1108] Filesystem type for checkpoints: 9P. Checkpoint size: 14.19 GiB. Available RAM: 1010.61 GiB.
+(EngineCore pid=1769) INFO 11-16 07:49:24 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:00<00:01,  1.52it/s]
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:01<00:01,  1.43it/s]
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:02<00:00,  1.43it/s]
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:02<00:00,  1.47it/s]
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:02<00:00,  1.46it/s]
+
+(EngineCore pid=1769) INFO 11-16 07:49:26 [default_loader.py:501] Loading weights took 2.83 seconds
+(EngineCore pid=1769) INFO 11-16 07:49:28 [model_runner.py:424] Model loading took 14.29 GiB memory and 6.814741 seconds
+(EngineCore pid=1769) INFO 11-16 07:49:28 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=1769) WARNING 11-16 07:49:28 [torch_utils.py:284] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(EngineCore pid=1769) INFO 11-16 07:49:28 [utils.py:347] Using LBNHC KV cache layout.
+(EngineCore pid=1769) INFO 11-16 07:49:29 [caching.py:342] reconstructed serializable fn from standalone compile artifacts. num_artifacts=3 num_submods=29
+(EngineCore pid=1769) INFO 11-16 07:49:29 [decorators.py:319] [backbone] Directly load AOT compilation from path /root/.cache/vllm/torch_compile_cache/torch_aot_compile/d30d3487edbf25610e188d8ad68e8a8a892b237936cf7742b3860f70fa0c5d7d/rank_0_0/model
+(EngineCore pid=1769) INFO 11-16 07:49:29 [monitor.py:62] [backbone] torch.compile took 0.22 s in total
+(EngineCore pid=1769) INFO 11-16 07:49:29 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.14 s
+(EngineCore pid=1769) INFO 11-16 07:49:31 [backend.py:103] kvq: static INT8 scales for 28 layers from /cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors (tp 0/1, cfg B_channel_smooth, kernel cuda)
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:03, 15.08it/s]Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:02, 17.11it/s]Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 18.11it/s]Capturing CUDA graphs (PIECEWISE):  18%|█▊        | 9/51 [00:00<00:02, 19.52it/s]Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:01, 20.96it/s]Capturing CUDA graphs (PIECEWISE):  29%|██▉       | 15/51 [00:00<00:01, 21.98it/s]Capturing CUDA graphs (PIECEWISE):  35%|███▌      | 18/51 [00:00<00:01, 23.50it/s]Capturing CUDA graphs (PIECEWISE):  41%|████      | 21/51 [00:00<00:01, 24.99it/s]Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 26.09it/s]Capturing CUDA graphs (PIECEWISE):  53%|█████▎    | 27/51 [00:01<00:00, 25.96it/s]Capturing CUDA graphs (PIECEWISE):  61%|██████    | 31/51 [00:01<00:00, 27.30it/s]Capturing CUDA graphs (PIECEWISE):  69%|██████▊   | 35/51 [00:01<00:00, 28.82it/s]Capturing CUDA graphs (PIECEWISE):  76%|███████▋  | 39/51 [00:01<00:00, 30.02it/s]Capturing CUDA graphs (PIECEWISE):  82%|████████▏ | 42/51 [00:01<00:00, 29.95it/s]Capturing CUDA graphs (PIECEWISE):  88%|████████▊ | 45/51 [00:01<00:00, 29.51it/s]Capturing CUDA graphs (PIECEWISE):  96%|█████████▌| 49/51 [00:01<00:00, 29.49it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:01<00:00, 26.16it/s]
+Capturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]Capturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 35.75it/s]
+(EngineCore pid=1769) INFO 11-16 07:49:34 [model_runner.py:1127] Graph capturing finished in 3 secs, took 0.34 GiB
+(EngineCore pid=1769) INFO 11-16 07:49:35 [gpu_worker.py:759] Available KV cache memory: 50.32 GiB
+(EngineCore pid=1769) INFO 11-16 07:49:35 [gpu_worker.py:774] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8448 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8552. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=1769) INFO 11-16 07:49:35 [kv_cache_utils.py:2327] GPU KV cache size: 1,884,624 tokens, Maximum concurrency for 8,192 tokens per request: 230.06x
+(EngineCore pid=1769) INFO 11-16 07:49:35 [factory.py:62] Creating v1 connector with name: NcclPdConnector and engine_id: bf24800e-12c6-4ac3-a98c-f5a1e72b9fdf
+(EngineCore pid=1769) WARNING 11-16 07:49:35 [base.py:214] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+(EngineCore pid=1769) INFO 11-16 07:49:35 [backend.py:103] kvq: static INT8 scales for 28 layers from /cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors (tp 0/1, cfg B_channel_smooth, kernel cuda)
+modal:1769:1769 [0] NCCL INFO ncclOsDlopen(libnccl-env.so) failed: libnccl-env.so: cannot open shared object file: No such file or directory
+modal:1769:1769 [0] NCCL INFO ENV/Plugin: Could not find: libnccl-env.so
+modal:1769:1769 [0] NCCL INFO Stack size limit (unlimited) is unsafe; will use 8192KB for newly launched threads
+modal:1769:1769 [0] NCCL INFO Bootstrap: Using eth0:172.20.18.83<0>
+modal:1769:1977 [0] NCCL INFO Socket handshake magic 0x564ab9f2fc4b9d6c (built-in default)
+(EngineCore pid=1769) INFO 11-16 07:49:35 [pynccl.py:148] vLLM is using nccl==2.30.7
+modal:1769:1769 [0] NCCL INFO cudaDriverVersion 13030
+modal:1769:1769 [0] NCCL INFO NCCL version 2.30.7+cuda13.3
+modal:1769:1769 [0] NCCL INFO NCCL git version HEAD a5187fa2e
+modal:1769:1769 [0] NCCL INFO ncclOsDlopen(libnccl-net.so) failed: libnccl-net.so: cannot open shared object file: No such file or directory
+modal:1769:1769 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so
+modal:1769:1769 [0] NCCL INFO NET/IB : No device found.
+modal:1769:1769 [0] NCCL INFO NET/IB : Using [RO]; OOB eth0:172.20.18.83<0>
+modal:1769:1769 [0] NCCL INFO Failed to initialize NET plugin IB
+modal:1769:1769 [0] NCCL INFO NET/Socket : Using [0]eth0:172.20.18.83<0>
+modal:1769:1769 [0] NCCL INFO Initialized NET plugin Socket
+modal:1769:1769 [0] NCCL INFO Assigned NET plugin Socket to comm
+modal:1769:1769 [0] NCCL INFO ncclOsDlopen(libnccl-rma.so) failed: libnccl-rma.so: cannot open shared object file: No such file or directory
+modal:1769:1769 [0] NCCL INFO RMA/Plugin: Could not find: libnccl-rma.so
+modal:1769:1769 [0] NCCL INFO RMA/Plugin: Failed to load external plugin libnccl-rma.so, dlHandle: (nil), ncclRma: (nil)
+modal:1769:1769 [0] NCCL INFO RMA/Plugin: Failed to initialize any plugin
+modal:1769:1769 [0] NCCL INFO ncclOsDlopen(libnccl-gin.so) failed: libnccl-gin.so: cannot open shared object file: No such file or directory
+modal:1769:1769 [0] NCCL INFO GIN/Plugin: Could not find: libnccl-gin.so
+modal:1769:1769 [0] NCCL INFO GIN/Plugin: Failed to load external plugin libnccl-gin.so, dlHandle: (nil), ncclGin: (nil)
+modal:1769:1769 [0] NCCL INFO GIN/Plugin: Failed to initialize any GIN plugin
+modal:1769:1769 [0] NCCL INFO Using network Socket
+modal:1769:1769 [0] NCCL INFO Loaded NVML from libnvidia-ml.so.1
+modal:1769:1769 [0] NCCL INFO [Rank 0] ncclCommInitRank comm 0x44ef4860 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 1b000 commId 0x2a73e1f5c3076bfb - Init START
+modal:1769:1769 [0] NCCL INFO RAS client listening socket at 127.0.0.1<28028>
+modal:1769:1769 [0] NCCL INFO Bootstrap timings total 0.001757 (create 0.000076, send 0.000292, recv 0.000430, ring 0.000116, delay 0.000001)
+modal:1769:1769 [0] NCCL INFO ncclTopoGetCpuAffinity: Affinity for GPU 0 is empty, ignoring. (GPU affinity =  ; CPU affinity = 0-23).
+modal:1769:1769 [0] NCCL INFO NVLS multicast support is not available on dev 0
+modal:1769:1769 [0] NCCL INFO Rank 0: 1 Net devices
+modal:1769:1769 [0] NCCL INFO Rank 0: 0 CollNet devices
+modal:1769:1769 [0] NCCL INFO Local Net device counts across ranks: min 1 max 1
+modal:1769:1769 [0] NCCL INFO Local CollNet device counts across ranks: min 0 max 0
+modal:1769:1769 [0] NCCL INFO comm 0x44ef4860 rank 0 nRanks 2 nNodes 1 localRanks 2 localRank 0 MNNVL 0
+modal:1769:1769 [0] NCCL INFO Channel 00/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 01/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 02/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 03/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 04/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 05/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 06/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 07/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 08/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 09/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 10/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 11/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 12/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 13/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 14/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 15/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 16/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 17/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 18/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 19/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 20/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 21/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 22/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Channel 23/24 : 0 1
+modal:1769:1769 [0] NCCL INFO Trees [0] 1/-1/-1->0->-1 [1] 1/-1/-1->0->-1 [2] 1/-1/-1->0->-1 [3] 1/-1/-1->0->-1 [4] 1/-1/-1->0->-1 [5] 1/-1/-1->0->-1 [6] -1/-1/-1->0->1 [7] -1/-1/-1->0->1 [8] -1/-1/-1->0->1 [9] -1/-1/-1->0->1 [10] -1/-1/-1->0->1 [11] -1/-1/-1->0->1 [12] 1/-1/-1->0->-1 [13] 1/-1/-1->0->-1 [14] 1/-1/-1->0->-1 [15] 1/-1/-1->0->-1 [16] 1/-1/-1->0->-1 [17] 1/-1/-1->0->-1 [18] -1/-1/-1->0->1 [19] -1/-1/-1->0->1 [20] -1/-1/-1->0->1 [21] -1/-1/-1->0->1 [22] -1/-1/-1->0->1 [23] -1/-1/-1->0->1
+modal:1769:1769 [0] NCCL INFO P2P Chunksize set to 524288
+modal:1769:1769 [0] NCCL INFO ncclOsDlopen(libnccl-profiler.so) failed: libnccl-profiler.so: cannot open shared object file: No such file or directory
+modal:1769:1769 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so
+modal:1769:1769 [0] NCCL INFO Check P2P Type isAllDirectP2p 1 directMode 0 isAllCudaP2p 1
+modal:1769:1982 [0] NCCL INFO [Proxy Service] Device 0 CPU core 14
+modal:1769:1982 [0] NCCL INFO proxy listening socket at 172.20.18.83<51332>
+modal:1769:1983 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 15
+modal:1769:1769 [0] NCCL INFO ncclOsDlopen(libnccl-tuner.so) failed: libnccl-tuner.so: cannot open shared object file: No such file or directory
+modal:1769:1769 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so
+modal:1769:1769 [0] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+modal:1769:1769 [0] NCCL INFO 24 coll channels, 24 collnet channels, 0 nvls channels, 32 p2p channels, 32 p2p channels per peer
+modal:1769:1769 [0] NCCL INFO CC Off, workFifoBytes 1048576
+modal:1769:1769 [0] NCCL INFO ncclCommInitRank comm 0x44ef4860 rank 0 nranks 2 cudaDev 0 nvmlDev 0 busId 1b000 commId 0x2a73e1f5c3076bfb - Init COMPLETE
+modal:1769:1769 [0] NCCL INFO Init timings - ncclCommInitRank: rank 0 nranks 2 total 0.18 (kernels 0.13, alloc 0.01, bootstrap 0.00, allgathers 0.00, topo 0.02, graphs 0.00, connections 0.01, rest 0.00)
+modal:1769:1769 [0] NCCL INFO Symmetric VA size=80GB
+modal:1769:1769 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 02/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 03/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 04/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 05/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 06/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 07/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 08/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 09/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 10/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 11/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 12/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 13/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 14/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 15/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 16/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 17/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 18/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 19/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 20/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 21/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 22/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 23/0 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 1
+modal:1769:1769 [0] NCCL INFO Channel 00/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 01/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 02/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 03/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 04/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 05/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 06/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 07/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 08/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 09/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 10/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 11/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 12/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 13/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 14/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 15/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 16/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 17/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 18/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 19/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 20/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 21/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 22/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 23/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 24/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 25/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 26/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 27/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 28/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 29/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 30/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+modal:1769:1769 [0] NCCL INFO Channel 31/1 : 0[0] -> 1[1] via P2P/CUMEM/read
+(EngineCore pid=1769) INFO 11-16 07:49:35 [pd_nccl.py:124] NcclPdConnector producer ready on cuda:0, 28 layers
+(EngineCore pid=1769) INFO 11-16 07:49:35 [kernel_warmup.py:176] JIT kernel warmup starting.
+(EngineCore pid=1769) INFO 11-16 07:49:35 [kernel_warmup.py:189] JIT kernel warmup finished in 0.00s.
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:02, 17.05it/s]Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:02, 17.95it/s]Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 18.80it/s]Capturing CUDA graphs (PIECEWISE):  18%|█▊        | 9/51 [00:00<00:02, 20.32it/s]Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:01, 21.65it/s]Capturing CUDA graphs (PIECEWISE):  29%|██▉       | 15/51 [00:00<00:01, 22.15it/s]Capturing CUDA graphs (PIECEWISE):  35%|███▌      | 18/51 [00:00<00:01, 23.52it/s]Capturing CUDA graphs (PIECEWISE):  41%|████      | 21/51 [00:00<00:01, 25.28it/s]Capturing CUDA graphs (PIECEWISE):  49%|████▉     | 25/51 [00:01<00:00, 26.98it/s]Capturing CUDA graphs (PIECEWISE):  57%|█████▋    | 29/51 [00:01<00:00, 28.29it/s]Capturing CUDA graphs (PIECEWISE):  65%|██████▍   | 33/51 [00:01<00:00, 29.28it/s]Capturing CUDA graphs (PIECEWISE):  73%|███████▎  | 37/51 [00:01<00:00, 30.95it/s]Capturing CUDA graphs (PIECEWISE):  80%|████████  | 41/51 [00:01<00:00, 32.45it/s]Capturing CUDA graphs (PIECEWISE):  88%|████████▊ | 45/51 [00:01<00:00, 33.42it/s]Capturing CUDA graphs (PIECEWISE):  96%|█████████▌| 49/51 [00:01<00:00, 32.70it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:01<00:00, 27.71it/s]
+Capturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):  11%|█▏        | 4/35 [00:00<00:00, 35.48it/s]Capturing CUDA graphs (FULL):  23%|██▎       | 8/35 [00:00<00:00, 36.13it/s]Capturing CUDA graphs (FULL):  34%|███▍      | 12/35 [00:00<00:00, 37.67it/s]Capturing CUDA graphs (FULL):  46%|████▌     | 16/35 [00:00<00:00, 37.62it/s]Capturing CUDA graphs (FULL):  60%|██████    | 21/35 [00:00<00:00, 40.32it/s]Capturing CUDA graphs (FULL):  74%|███████▍  | 26/35 [00:00<00:00, 42.23it/s]Capturing CUDA graphs (FULL):  91%|█████████▏| 32/35 [00:00<00:00, 45.47it/s]Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:00<00:00, 42.81it/s]
+(EngineCore pid=1769) INFO 11-16 07:49:39 [model_runner.py:1127] Graph capturing finished in 3 secs, took 0.23 GiB
+(EngineCore pid=1769) INFO 11-16 07:49:39 [gpu_worker.py:971] CUDA graph pool memory: 0.23 GiB (actual), 0.41 GiB (estimated), difference: 0.18 GiB (75.0%).
+(EngineCore pid=1769) INFO 11-16 07:49:39 [gpu_worker.py:1034] Free memory on device (78.86/79.27 GiB) on startup. Desired GPU memory utilization is (0.85, 67.38 GiB). Actual usage is 14.58 GiB for consumed memory (weights + non-torch), 2.47 GiB for peak activation, and 0.23 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=53627054592` (49.94 GiB) to fit into requested memory, or `--kv-cache-memory=65949329920` (61.42 GiB) to fully utilize gpu memory. Current kv cache memory in use is 50.32 GiB.
+(EngineCore pid=1769) INFO 11-16 07:49:40 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=1769) INFO 11-16 07:49:40 [core.py:395] init engine (profile, create kv cache, warmup model) took 12.33 s (compilation: 0.22 s)
+(EngineCore pid=1769) INFO 11-16 07:49:40 [factory.py:62] Creating v1 connector with name: NcclPdConnector and engine_id: bf24800e-12c6-4ac3-a98c-f5a1e72b9fdf
+(EngineCore pid=1769) WARNING 11-16 07:49:40 [base.py:214] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+(EngineCore pid=1769) WARNING 11-16 07:49:40 [serial_utils.py:78] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+(EngineCore pid=1769) INFO 11-16 07:49:40 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=1706) WARNING 11-16 07:49:40 [serial_utils.py:78] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+(MainProcess pid=1706) INFO 11-16 07:49:41 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(MainProcess pid=1706) INFO 11-16 07:49:53 [loggers.py:335] Engine 000: Avg prompt throughput: 16269.8 tokens/s, Avg generation throughput: 4.0 tokens/s, Running: 4 reqs, Waiting: 75 reqs, GPU KV cache usage: 0.9%, External prefix cache hit rate: 0.0%
+(MainProcess pid=1706) INFO 11-16 07:50:03 [loggers.py:335] Engine 000: Avg prompt throughput: 18123.8 tokens/s, Avg generation throughput: 4.4 tokens/s, Running: 4 reqs, Waiting: 27 reqs, GPU KV cache usage: 0.9%, External prefix cache hit rate: 0.0%
+{"label": "int8", "role": "producer", "workload": "long:4096", "n": 128, "prompt_tokens": 524288, "wall_s": 29.050677755000038, "sends": 128, "sent_bytes": 14973665280, "sent_tokens": 522240, "bytes_per_token": 28672.0, "send_ms_p50": 1.7612799406051636, "send_ms_p99": 2.96345591545105, "send_ms_sum": 206.94835144281387, "send_GBps_agg": 72.35460043825321, "send_ms_per_req_mean": 1.6167839956469834}
+(MainProcess pid=1706) INFO 11-16 07:50:10 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=1769) INFO 11-16 07:50:10 [core.py:1454] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=1769) INFO 11-16 07:50:10 [core.py:1635] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=1769) INFO 11-16 07:50:10 [core.py:1666] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=1769) INFO 11-16 07:50:10 [core.py:1499] [shutdown] EngineCore: exiting busy loop
