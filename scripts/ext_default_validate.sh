@@ -6,6 +6,8 @@
 #   long   Qwen2.5-7B teacher-forced NLL along 32k-token sequences: bf16, smooth-K, pair; then
 #          pure-decode TPOT at 4k x 128 (FA2 bf16, smooth-K, pair, interleaved, 3 repeats each)
 #   r1     DeepSeek-R1-Distill-Qwen-7B AIME24 / AIME25, 8 samples (seeds 0..7), pair
+#   longx  the long-sequence NLL of pair with the prefill kernel's fp16 QK (KVQ_PREFILL_QK=f16), against the
+#          long suite's bf16 run (copied from /cache/refs/long-nll)
 #   nllx   where pair's short-context NLL goes: pair and smooth-K with the prefill kernel's fp16 QK
 #          (KVQ_PREFILL_QK=f16) and with every row on the INT8 decode kernel (KVQ_SHORT_Q=1000000)
 set -x
@@ -35,11 +37,19 @@ if [ "$SUITE" = long ]; then
   python3 scripts/eval_long_nll.py --label smooth $SMOOTH --llm "{$INT8}"
   python3 scripts/eval_long_nll.py --label pair $PAIR --llm "{$INT8}"
   python3 scripts/eval_long_nll.py --compare bf16 smooth pair
+  mkdir -p /cache/refs/long-nll && cp $OUT/long_nll_*.pt /cache/refs/long-nll/
   for r in 1 2 3; do
     python3 scripts/bench_e2e.py --label fa2_bf16_r$r --pure --repeat 1 --points "4096:128"
     python3 scripts/bench_e2e.py --label smooth_r$r --pure --repeat 1 --points "4096:128" $SMOOTH --llm "{$INT8}"
     python3 scripts/bench_e2e.py --label pair_r$r --pure --repeat 1 --points "4096:128" $PAIR --llm "{$INT8}"
   done
+fi
+
+if [ "$SUITE" = longx ]; then
+  cp /cache/refs/long-nll/long_nll_bf16.pt /cache/refs/long-nll/long_nll_pair.pt $OUT/ 2>/dev/null
+  [ -f $OUT/long_nll_bf16.pt ] || python3 scripts/eval_long_nll.py --label bf16
+  python3 scripts/eval_long_nll.py --label pair_f16qk $PAIR --env KVQ_PREFILL_QK=f16 --llm "{$INT8}"
+  python3 scripts/eval_long_nll.py --compare bf16 pair pair_f16qk
 fi
 
 if [ "$SUITE" = nllx ]; then
