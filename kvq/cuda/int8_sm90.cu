@@ -624,8 +624,6 @@ void launch_cfg(const Params& prm, const CUtensorMap& tk, const CUtensorMap& tv,
   constexpr size_t smem = Geo<D, NC, NST>::SMEM;
   auto go = [&](auto kernel) {
     cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, static_cast<int>(smem));
-    // the default carveout left 168 KB of shared memory per SM: room for 2 CTAs of ~76 KB, not 3
-    cudaFuncSetAttribute(kernel, cudaFuncAttributePreferredSharedMemoryCarveout, 100);
     kernel<<<grid, (NC + 1) * 32, smem, stream>>>(tk, tv, prm);
   };
   if (pk && pv) go(sm90_attn_kernel<D, NC, NST, true, true, WG, MINB>);
@@ -704,10 +702,10 @@ void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor
   prm.qmax = static_cast<int>(qmax);
   prm.MT = MT;
   prm.min_ch = static_cast<int>(std::max<int64_t>(1, min_ch));
-  // waves > 0: at most ~waves x 2 CTAs per SM in the grid (2 CTAs of this kernel fit on an SM)
+  // waves > 0: the most splits that keep the grid within waves x (2 CTAs per SM, the register limit),
+  // so the last wave is not a mostly idle partial one (ncu at 32 x 4k: 2.4 waves ran as 3)
   const int64_t base_ctas = static_cast<int64_t>(num_seqs) * Hkv * mgroups;
-  prm.s_cap = waves == 0 ? MAX_SEGMENTS
-                         : static_cast<int>(std::max<int64_t>(1, (waves * 2 * num_sms + base_ctas - 1) / base_ctas));
+  prm.s_cap = waves == 0 ? MAX_SEGMENTS : static_cast<int>(std::max<int64_t>(1, waves * 2 * num_sms / base_ctas));
   const CUtensorMap& tk = tensor_map(kc, l2);
   const CUtensorMap& tv = tensor_map(vc, l2);
   const bool pk = ks.size(-1) > 1, pv = vs.size(-1) > 1;

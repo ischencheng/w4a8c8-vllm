@@ -23,11 +23,12 @@ SHORT_Q = int(os.environ.get("KVQ_SHORT_Q", 8))
 _EXT = None
 _EXT90 = None
 # Hopper: TMA + warp-specialized kernel (kvq/cuda/int8_sm90.cu) for the short queries. KVQ_SM90=0 keeps the
-# sm_80 kernel; KVQ_SM90_CFG picks the variant (0: 4 consumer warps x 8 stages, 1: 8 x 16, 2: wgmma QK);
+# sm_80 kernel; KVQ_SM90_CFG = variant + 10 * L2 promotion + 100 * waves (see int8_sm90.cu; variant 0: 4 consumer
+# warps x 8 stages, 1: 8 x 16, 2: wgmma QK, 3: 0 capped at 3 CTAs per SM);
 # KVQ_SM90_MINCH is the fewest 32-token chunks per split-KV segment.
 SM90 = os.environ.get("KVQ_SM90", "1") == "1"
-SM90_CFG = int(os.environ.get("KVQ_SM90_CFG", 0))
-SM90_MIN_CH = int(os.environ.get("KVQ_SM90_MINCH", 8))
+SM90_CFG = int(os.environ.get("KVQ_SM90_CFG", 100))   # variant 0, 128B L2 promotion, splits capped at one wave
+SM90_MIN_CH = int(os.environ.get("KVQ_SM90_MINCH", 4))
 
 
 def ext():
