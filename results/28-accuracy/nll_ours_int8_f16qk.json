@@ -1,0 +1,21 @@
+{
+ "label": "ours_int8_f16qk",
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel_smooth",
+  "KVQ_PREFILL_QK=f16"
+ ],
+ "nll": {
+  "gsm8k": 0.07091121760133644,
+  "aime24": 0.06379915769026721
+ },
+ "tokens": {
+  "gsm8k": 57864,
+  "aime24": 31140
+ },
+ "ppl": {
+  "gsm8k": 1.0734859149829918,
+  "aime24": 1.0658783038021322
+ }
+}

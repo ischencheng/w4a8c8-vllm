@@ -1,0 +1,36 @@
+F
+=================================== FAILURES ===================================
+_________________ test_prefill_matches_ref[4-i8-mixed-shape0] __________________
+
+shape = (28, 4, 128), case = 'mixed', variant = 'i8', nw = 4
+
+    @pytest.mark.parametrize("shape", [(28, 4, 128), (12, 2, 128), (32, 8, 128), (16, 1, 128), (8, 8, 128),
+                                       (14, 2, 64), (16, 4, 64)])
+    @pytest.mark.parametrize("case", list(CASES_LONG))
+    @pytest.mark.parametrize("variant", ["i8", "f16"])
+    @pytest.mark.parametrize("nw", [4, 8])
+    def test_prefill_matches_ref(shape, case, variant, nw):
+        """(q heads, kv heads, head_dim): GQA 7, 6, 4, 16 and MHA; head_dim 128 and 64."""
+        hq, hkv, d = shape
+        q_lens, seq_lens = CASES_LONG[case]
+        q, k, v, cu, sl, bt = random_paged_case(hq, hkv, q_lens, seq_lens, head_dim=d, scale=3.0, seed=hq + d)
+        st = make_static(k, v)
+        kq, vq = to_int8(k, v, st)
+        out = run(q, kq, vq, cu, sl, bt, st, variant, nw)
+        lr = long_rows(cu)
+        ref = ref_long(st, variant)(q, kq, vq, cu, sl, bt, d ** -0.5)[lr]
+        deq = ref_dequant(st)(q, kq, vq, cu, sl, bt, d ** -0.5)[lr]
+        res = {"vs_ref": compare(ref, out[lr])["rel_l2"], "vs_dequant": compare(deq, out[lr])["rel_l2"],
+               "nan": bool(out.isnan().any())}
+        record("prefill", heads=shape, case=case, variant=variant, nw=nw, **res)
+        assert not res["nan"]
+>       assert res["vs_ref"] < 3e-3 and res["vs_dequant"] < 1e-2
+E       assert (0.00028218215447850525 < 0.003 and 0.020329199731349945 < 0.01)
+
+tests/test_prefill_kernel.py:76: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_prefill_kernel.py::test_prefill_matches_ref[4-i8-mixed-shape0]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 deselected in 83.42s (0:01:23)
+
+[modal_app] exit=0 wall=90s

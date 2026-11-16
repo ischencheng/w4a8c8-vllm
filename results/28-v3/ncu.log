@@ -1,0 +1,15 @@
+++ head -1
+++ ls /opt/nvidia/nsight-compute/2025.3.1/ncu /usr/local/cuda/bin/ncu
++ NCU=/opt/nvidia/nsight-compute/2025.3.1/ncu
++ cd scripts
++ /opt/nvidia/nsight-compute/2025.3.1/ncu --clock-control none --profile-from-start off --target-processes all --kernel-name 'regex:flash|int8_prefill' --section SpeedOfLight --section ComputeWorkloadAnalysis --section MemoryWorkloadAnalysis --section Occupancy --section LaunchStats --section WarpStateStats --section InstructionStats --metrics sm__inst_executed_pipe_tensor_op_imma.sum,sm__inst_executed_pipe_tensor_op_hmma.sum,sm__pipe_tensor_op_hmma_cycles_active.avg.pct_of_peak_sustained_active,sm__pipe_tensor_op_imma_cycles_active.avg.pct_of_peak_sustained_active,smsp__inst_executed_pipe_alu.sum,smsp__inst_executed_pipe_fma.sum,smsp__inst_executed_pipe_xu.sum,smsp__inst_executed_pipe_lsu.sum,sm__cycles_elapsed.avg -o /tmp/out/prefill -f python3 ncu_prefill.py 8192
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 125 (/usr/bin/python3.12)
+ninja: no work to do.
+==PROF== Profiling "flash_fwd_splitkv_kernel": 0%....50%....100% - 15 passes
+==PROF== Profiling "int8_prefill_kernel": 0%....50%....100% - 15 passes
+==PROF== Profiling "int8_prefill_kernel": 0%....50%....100% - 15 passes
+==PROF== Disconnected from process 125
+==PROF== Report: /tmp/out/prefill.ncu-rep
++ /opt/nvidia/nsight-compute/2025.3.1/ncu --import /tmp/out/prefill.ncu-rep --csv --page raw
++ /opt/nvidia/nsight-compute/2025.3.1/ncu --import /tmp/out/prefill.ncu-rep --page details
