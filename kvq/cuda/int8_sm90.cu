@@ -620,10 +620,12 @@ const CUtensorMap& tensor_map(const torch::Tensor& c, int l2) {
 
 template <int D, int NC, int NST, bool WG, int MINB>
 void launch_cfg(const Params& prm, const CUtensorMap& tk, const CUtensorMap& tv, dim3 grid, bool pk, bool pv,
-                cudaStream_t stream) {
+                bool carve, cudaStream_t stream) {
   constexpr size_t smem = Geo<D, NC, NST>::SMEM;
   auto go = [&](auto kernel) {
     cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, static_cast<int>(smem));
+    // the default carveout is 168 KB: two 12-stage CTAs (~107 KB each) need the full 228 KB
+    if (carve) cudaFuncSetAttribute(kernel, cudaFuncAttributePreferredSharedMemoryCarveout, 100);
     kernel<<<grid, (NC + 1) * 32, smem, stream>>>(tk, tv, prm);
   };
   if (pk && pv) go(sm90_attn_kernel<D, NC, NST, true, true, WG, MINB>);
@@ -635,8 +637,9 @@ void launch_cfg(const Params& prm, const CUtensorMap& tk, const CUtensorMap& tv,
 }  // namespace
 
 // cfg = variant + 10 * l2. variant: 0 = 4 consumer warps x 8 stages (2 CTAs/SM by registers), 1 = 8 x 16,
-// 2 = wgmma QK (8 warps, 16 stages), 3 = as 0 with registers capped for 3 CTAs/SM.
-// l2: TMA L2 promotion, 0 = 128B, 1 = none, 2 = 256B.
+// 2 = wgmma QK (8 warps, 16 stages), 3 = as 0 with registers capped for 3 CTAs/SM, 4 = as 0 with 12 stages
+// (3 per consumer warp). l2: TMA L2 promotion, 0 = 128B, 1 = none, 2 = 256B. waves (hundreds): split cap, 0 = none.
+// thousands digit 1: full shared-memory carveout (always on for variant 4).
 void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor vc, torch::Tensor out,
                                 torch::Tensor cu_q, torch::Tensor seq_lens, torch::Tensor block_table,
                                 torch::Tensor ks, torch::Tensor vs, double softmax_scale,
@@ -657,8 +660,9 @@ void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor
   const int qm = static_cast<int>(std::min(max_query_len, qmax));
   const int mtiles = (G * qm + 15) / 16;
   const int variant = cfg % 10, l2 = cfg / 10 % 10, waves = cfg / 100 % 10;
+  const bool carve = cfg / 1000 % 10 == 1 || variant == 4;
   const bool wg = variant == 2;
-  const int NC = (variant == 0 || variant == 3) ? 4 : 8;
+  const int NC = (variant == 0 || variant == 3 || variant == 4) ? 4 : 8;
   static const int num_sms = [] {
     int dev = 0, n = 0;
     cudaGetDevice(&dev);
@@ -712,15 +716,17 @@ void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor
   auto stream = c10::cuda::getCurrentCUDAStream();
   dim3 grid(num_seqs, Hkv, Smax * mgroups);
   if (D == 128) {
-    if (variant == 0) launch_cfg<128, 4, 8, false, 2>(prm, tk, tv, grid, pk, pv, stream);
-    else if (variant == 1) launch_cfg<128, 8, 16, false, 1>(prm, tk, tv, grid, pk, pv, stream);
-    else if (variant == 2) launch_cfg<128, 8, 16, true, 1>(prm, tk, tv, grid, pk, pv, stream);
-    else launch_cfg<128, 4, 8, false, 3>(prm, tk, tv, grid, pk, pv, stream);
+    if (variant == 0) launch_cfg<128, 4, 8, false, 2>(prm, tk, tv, grid, pk, pv, carve, stream);
+    else if (variant == 1) launch_cfg<128, 8, 16, false, 1>(prm, tk, tv, grid, pk, pv, carve, stream);
+    else if (variant == 2) launch_cfg<128, 8, 16, true, 1>(prm, tk, tv, grid, pk, pv, carve, stream);
+    else if (variant == 3) launch_cfg<128, 4, 8, false, 3>(prm, tk, tv, grid, pk, pv, carve, stream);
+    else launch_cfg<128, 4, 12, false, 2>(prm, tk, tv, grid, pk, pv, carve, stream);
   } else {
-    if (variant == 0) launch_cfg<64, 4, 8, false, 2>(prm, tk, tv, grid, pk, pv, stream);
-    else if (variant == 1) launch_cfg<64, 8, 16, false, 1>(prm, tk, tv, grid, pk, pv, stream);
-    else if (variant == 2) launch_cfg<64, 8, 16, true, 1>(prm, tk, tv, grid, pk, pv, stream);
-    else launch_cfg<64, 4, 8, false, 3>(prm, tk, tv, grid, pk, pv, stream);
+    if (variant == 0) launch_cfg<64, 4, 8, false, 2>(prm, tk, tv, grid, pk, pv, carve, stream);
+    else if (variant == 1) launch_cfg<64, 8, 16, false, 1>(prm, tk, tv, grid, pk, pv, carve, stream);
+    else if (variant == 2) launch_cfg<64, 8, 16, true, 1>(prm, tk, tv, grid, pk, pv, carve, stream);
+    else if (variant == 3) launch_cfg<64, 4, 8, false, 3>(prm, tk, tv, grid, pk, pv, carve, stream);
+    else launch_cfg<64, 4, 12, false, 2>(prm, tk, tv, grid, pk, pv, carve, stream);
   }
   if (split) {
     auto red = D == 128 ? sm90_split_reduce_kernel<128> : sm90_split_reduce_kernel<64>;
