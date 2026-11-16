@@ -87,9 +87,9 @@ def main():
                     seqused_k=c["sl"], max_seqlen_k=c["L"], softmax_scale=scale, causal=True, block_table=c["bt"],
                     fa_version=fa_ver)
             elif m == "dequant_fa2":
-                ck.LONG_PATH = "fa2"
+                saved, ck.LONG_PATH = ck.LONG_PATH, "fa2"
                 plan = ck.plan_long(c["cu"].cpu(), c["sl"].cpu(), 16)
-                ck.LONG_PATH = "int8"
+                ck.LONG_PATH = saved
                 fn = lambda plan=plan: ck.long_attention(c["q"], c["kc"], c["vc"], out, c["cu"], c["sl"], c["bt"],
                                                          c["q_len"], plan, scale, c["st"])
             else:

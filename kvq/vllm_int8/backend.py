@@ -10,9 +10,10 @@ What changes compared with vLLM's Triton backend, whose metadata it reuses (the 
       same memory holds twice the blocks;
   (b)/(e) do_kv_cache_update quantizes the new K/V with the static scales before writing,
       for prefill and decode alike (K first has the smooth-K mean removed);
-  (c) long queries (prefill, chunked prefill) read the int8 cache too: the CUDA path runs the
-      prefill kernel (kvq/cuda/int8_prefill.cu) on the int8 pages, with no temporary bf16 copy
-      (KVQ_LONG=fa2: the earlier path, pages dequantized into a bf16 cache for vLLM's FlashAttention);
+  (c) long queries (prefill, chunked prefill) read the int8 cache too: below sm_90 the CUDA path
+      runs the prefill kernel (kvq/cuda/int8_prefill.cu) on the int8 pages, with no temporary bf16
+      copy; on sm_90+ (and with KVQ_LONG=fa2) their pages are dequantized into a bf16 cache for
+      vLLM's FlashAttention;
   (d) short queries run INT8 arithmetic: q is quantized dynamically, K/V scales are static.
       "Short" is up to cuda_kernels.SHORT_Q query tokens on the CUDA path (decode and
       spec-decode verification), one token on the torch path.
@@ -128,7 +129,7 @@ class Int8StaticImpl(TritonAttentionImpl):
             assert c.impl == "B" and c.q_gran == "token_head" and c.p_quant == "tile" and c.p_norm == "quant", (
                 f"the CUDA kernel implements B with per-(token, head) q and per-tile P, not {c}")
             cuda_kernels.ext()  # JIT-compile at model build time, long before any CUDA graph capture
-            if cuda_kernels.LONG_PATH == "int8":
+            if cuda_kernels.long_path() == "int8":
                 cuda_kernels.prefill_ext()
         else:
             assert self.kernel == "torch", self.kernel

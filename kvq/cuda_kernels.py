@@ -7,8 +7,8 @@ Attention on the INT8 cache is split by query length:
   * longer ones (prefill, chunked prefill) run the prefill kernel straight on the INT8 pages
     (int8_prefill.cu: int8 QK, fp16 PV on the exact int8 V values). Its work list, the (request, row
     block) pairs of the long requests, comes from plan_long(), once per step for all layers.
-    KVQ_LONG=fa2 keeps the earlier path for A/B runs: the long requests' pages are dequantized into a
-    temporary bf16 paged cache that vLLM's FlashAttention reads.
+    The earlier path stays the default on sm_90+ (and is KVQ_LONG=fa2 elsewhere): the long requests'
+    pages are dequantized into a temporary bf16 paged cache that vLLM's FlashAttention reads.
 The two kernels write disjoint rows of the output, so a mixed batch needs no reordering.
 """
 import os
@@ -20,8 +20,18 @@ import torch
 # q_len at or below this: decode kernel; above: prefill kernel. KVQ_SHORT_Q=1000000 puts every row on
 # the decode kernel (teacher-forced NLL of the decode numerics; slow for long prompts).
 SHORT_Q = int(os.environ.get("KVQ_SHORT_Q", 8))
-# Long-query path: "int8" (prefill kernel on the INT8 pages) or "fa2" (dequantize + FlashAttention).
-LONG_PATH = os.environ.get("KVQ_LONG", "int8")
+# Long-query path: "int8" (prefill kernel on the INT8 pages) or "fa2" (dequantize + FlashAttention, FA3 on
+# Hopper). Unset: "int8" below sm_90; on sm_90+ the prefill kernel (mma.sync, no wgmma) measured 1.7x slower
+# than FA3 (results/28-h100), so the dequantize path stays there.
+LONG_PATH = os.environ.get("KVQ_LONG")
+
+
+def long_path():
+    """The long-query path for this process (decided on first use, when CUDA is initialized)."""
+    global LONG_PATH
+    if LONG_PATH is None:
+        LONG_PATH = "int8" if torch.cuda.get_device_capability()[0] < 9 else "fa2"
+    return LONG_PATH
 # Prefill kernel variant: QK on int8 ("i8") or fp16 ("f16") tensor cores; warps per CTA, m tiles per warp.
 PREFILL_QK = os.environ.get("KVQ_PREFILL_QK", "i8")
 PREFILL_NW = int(os.environ.get("KVQ_PREFILL_NW", 8))
@@ -141,7 +151,7 @@ def plan_long(query_start_loc_cpu, seq_lens_cpu, block_size):
         return None
     seq = np.asarray(seq_lens_cpu, dtype=np.int64)[:num_reqs]
     plan = LongPlan(q_lens=q_lens, seq_lens=seq, has_short=bool((q_lens[~long] > 0).any()), block_size=block_size)
-    if LONG_PATH == "fa2":
+    if long_path() == "fa2":
         pages = np.where(long, -(-seq // block_size), 0)
         off = np.cumsum(pages) - pages
         total = int(pages.sum())
@@ -248,7 +258,7 @@ def paged_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_tabl
     if os.environ.get("KVQ_DEBUG") == "1":
         check_inputs(q, k_cache, cu_seqlens_q, seq_lens, block_table, plan)
     if plan is not None:
-        if LONG_PATH == "fa2":
+        if long_path() == "fa2":
             long_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, max_query_len, plan,
                            softmax_scale, static)
         else:
