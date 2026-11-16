@@ -10,8 +10,10 @@ What changes compared with vLLM's Triton backend, whose metadata it reuses (the 
       same memory holds twice the blocks;
   (b)/(e) do_kv_cache_update quantizes the new K/V with the static scales before writing,
       for prefill and decode alike (K first has the smooth-K mean removed);
-  (c) long queries (prefill, chunked prefill) read the int8 cache dequantized: the CUDA path
-      copies their pages into a bf16 paged cache and runs vLLM's FlashAttention on it;
+  (c) long queries (prefill, chunked prefill) read the int8 cache too: below sm_90 the CUDA path
+      runs the prefill kernel (kvq/cuda/int8_prefill.cu) on the int8 pages, with no temporary bf16
+      copy; on sm_90+ (and with KVQ_LONG=fa2) their pages are dequantized into a bf16 cache for
+      vLLM's FlashAttention;
   (d) short queries run INT8 arithmetic: q is quantized dynamically, K/V scales are static.
       "Short" is up to cuda_kernels.SHORT_Q query tokens on the CUDA path (decode and
       spec-decode verification), one token on the torch path.
@@ -71,8 +73,8 @@ class Int8StaticBackend(TritonAttentionBackend):
 
 class Int8StaticBuilder(TritonAttentionMetadataBuilder):
     """Metadata as for the Triton backend (lengths, block table, split-KV scratch) plus, for a
-    batch with long queries, the page table of the temporary bf16 cache (cuda_kernels.plan_long),
-    computed once per step for all layers. Built once per KV-cache group after the model is
+    batch with long queries, the plan of the long-query path (cuda_kernels.plan_long: the prefill
+    kernel's work list), computed once per step for all layers. Built once per KV-cache group after the model is
     loaded and before CUDA graphs are captured, which makes it the place to hand every layer its
     static scales (persistent tensors that a captured graph can keep pointing at)."""
 
@@ -83,8 +85,8 @@ class Int8StaticBuilder(TritonAttentionMetadataBuilder):
     def get_cudagraph_support(cls, vllm_config, kv_cache_spec):
         if _kernel() != "cuda":
             return super().get_cudagraph_support(vllm_config, kv_cache_spec)
-        # Full graphs only for uniform batches the INT8 kernel covers alone: the long-query path
-        # sizes its buffers from host-side lengths. Mixed batches run piecewise (attention eager).
+        # Full graphs only for uniform batches the decode kernel covers alone: the long-query path
+        # takes its work list from host-side lengths. Mixed batches run piecewise (attention eager).
         spec = vllm_config.speculative_config
         q_len = 1 + (spec.num_speculative_tokens if spec is not None else 0)
         if q_len <= cuda_kernels.SHORT_Q:
@@ -93,6 +95,7 @@ class Int8StaticBuilder(TritonAttentionMetadataBuilder):
 
     def __init__(self, kv_cache_spec, layer_names, vllm_config, device):
         super().__init__(kv_cache_spec, layer_names, vllm_config, device)
+        self.kvq_head_size = kv_cache_spec.head_size   # picks the long-query path (cuda_kernels.long_path)
         from vllm.distributed import get_tensor_model_parallel_rank, get_tensor_model_parallel_world_size
 
         all_scales = _load_scales(os.environ["KVQ_SCALES"])
@@ -115,7 +118,8 @@ class Int8StaticBuilder(TritonAttentionMetadataBuilder):
         if _kernel() == "cuda" and c.max_query_len > cuda_kernels.SHORT_Q:
             # Exact on long-query rows, which are the only ones the plan reads.
             seq_cpu = c.seq_lens_cpu_upper_bound if c.seq_lens_cpu_upper_bound is not None else c.seq_lens.cpu()
-            md.kvq_long = cuda_kernels.plan_long(c.query_start_loc_cpu, seq_cpu, self.block_size)
+            md.kvq_long = cuda_kernels.plan_long(c.query_start_loc_cpu, seq_cpu, self.block_size,
+                                                   self.kvq_head_size)
         return md
 
 
@@ -142,6 +146,8 @@ class Int8StaticImpl(TritonAttentionImpl):
             cuda_kernels.ext()  # JIT-compile at model build time, long before any CUDA graph capture
             if cuda_kernels.use_sm90(torch.cuda.current_device()):
                 cuda_kernels.ext_sm90()
+            if cuda_kernels.long_path(self.head_size) == "int8":
+                cuda_kernels.prefill_ext()
         else:
             assert self.kernel == "torch", self.kernel
 

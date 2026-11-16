@@ -94,7 +94,8 @@ def test_short_kernel_leaves_long_requests_alone():
     assert (out[~short] == 7.0).all() and not (out[short] == 7.0).any()
 
 
-def test_plan_long_page_table():
+def test_plan_long_page_table(monkeypatch):
+    monkeypatch.setattr(ck, "LONG_PATH", "fa2")   # the temporary-cache page table exists on that path only
     cu = torch.tensor([0, 1, 13, 14, 314], dtype=torch.int32)        # q_lens 1, 12, 1, 300
     sl = torch.tensor([50, 40, 9, 330], dtype=torch.int32)
     plan = ck.plan_long(cu, sl, 16)
@@ -106,31 +107,39 @@ def test_plan_long_page_table():
     assert ck.plan_long(torch.tensor([0, 1, 9]), torch.tensor([5, 8]), 16) is None   # q_len 8 is short
 
 
+@pytest.mark.parametrize("long_path", ["int8", "fa2"])   # head sizes without a prefill kernel take fa2
 @pytest.mark.parametrize("shape", [(28, 4, 128), (12, 2, 128), (14, 2, 64), (8, 8, 256), (16, 16, 80), (12, 4, 96)])
 @pytest.mark.parametrize("case", ["mixed", "prefill", "serving"])
 @pytest.mark.parametrize("per_channel", [True, False])
-def test_mixed_batch_matches_ref(shape, case, per_channel):
-    """Whole batch the way the backend runs it: long requests dequantize + FlashAttention, short ones INT8."""
+def test_mixed_batch_matches_ref(shape, case, per_channel, long_path, monkeypatch):
+    """Whole batch the way the backend runs it: long requests on the prefill kernel (or dequantize +
+    FlashAttention), short ones on the decode kernel. The reference dequantizes for long rows
+    (implementation A); tests/test_prefill_kernel.py checks the prefill kernel against its own numerics."""
+    monkeypatch.setattr(ck, "LONG_PATH", long_path)
     hq, hkv, d = shape
     q_lens, seq_lens = CASES[case]
     q, k, v, cu, sl, bt = random_paged_case(hq, hkv, q_lens, seq_lens, head_dim=d, scale=3.0)
     st = make_static(k, v, per_channel=per_channel)
     kq, vq = to_int8(k, v, st)
     ref = reference(st, per_channel)(q, kq, vq, cu, sl, bt, d ** -0.5)
-    plan = ck.plan_long(cu.cpu(), sl.cpu(), kq.shape[1])
+    plan = ck.plan_long(cu.cpu(), sl.cpu(), kq.shape[1], head_dim=d)
     assert plan is not None and plan.has_short == (case != "prefill")
+    assert plan.path == (long_path if d in ck.PREFILL_HEAD_DIMS else "fa2")
     out = ck.paged_attention(q, kq, vq, torch.empty_like(q), cu, sl, bt, max(q_lens), d ** -0.5, st, plan)
     short = short_rows(cu)
     res = {"all": compare(ref, out)["rel_l2"], "long": compare(ref[~short], out[~short])["rel_l2"]}
     if short.any():
         res["short"] = compare(ref[short], out[short])["rel_l2"]
-    record("cuda_mixed", heads=shape, case=case, per_channel=per_channel, **res)
-    assert res["long"] < 1e-2 and res.get("short", 0) < 5e-3   # long rows: bf16 FlashAttention on bf16 K/V
+    record("cuda_mixed", heads=shape, case=case, per_channel=per_channel, long_path=plan.path, **res)
+    # long rows vs bf16 attention on dequantized K/V; the prefill kernel's int8 q' adds its rounding
+    assert res["long"] < (1e-2 if plan.path == "fa2" else 5e-2) and res.get("short", 0) < 5e-3
 
 
-def test_long_path_uses_gpu_lengths():
+@pytest.mark.parametrize("long_path", ["int8", "fa2"])
+def test_long_path_uses_gpu_lengths(long_path, monkeypatch):
     """vLLM's host-side lengths can be upper bounds (async spec decode counts every draft as accepted):
-    the plan may copy extra pages, but FlashAttention must use the exact GPU lengths."""
+    the plan may copy extra pages or misorder the work, but the kernels must use the exact GPU lengths."""
+    monkeypatch.setattr(ck, "LONG_PATH", long_path)
     q_lens, seq_lens = CASES["mixed"]
     q, k, v, cu, sl, bt = random_paged_case(28, 4, q_lens, seq_lens, scale=3.0)
     st = make_static(k, v)
@@ -139,7 +148,7 @@ def test_long_path_uses_gpu_lengths():
     bt = torch.cat([bt, bt[:, :1].expand(-1, 2)], 1)                # vLLM's tables are wider than the request
     plan = ck.plan_long(cu.cpu(), (sl + 5).cpu(), kq.shape[1])      # optimistic host lengths
     out = ck.paged_attention(q, kq, vq, torch.empty_like(q), cu, sl, bt, max(q_lens), SCALE, st, plan)
-    assert compare(ref, out)["rel_l2"] < 1e-2
+    assert compare(ref, out)["rel_l2"] < (1e-2 if long_path == "fa2" else 5e-2)
 
 
 def test_cuda_decode_on_real_dumps(dump):

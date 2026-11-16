@@ -1,0 +1,149 @@
+[1/2] /usr/local/cuda/bin/nvcc -MD -MF int8_prefill.cuda.o.d -DTORCH_EXTENSION_NAME=kvq_int8_prefill -DTORCH_API_INCLUDE_EXTENSION_H -isystem /usr/local/lib/python3.12/dist-packages/torch/include -isystem /usr/local/lib/python3.12/dist-packages/torch/include/torch/csrc/api/include -isystem /usr/local/cuda/include -isystem /usr/include/python3.12 -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr -gencode=arch=compute_80,code=sm_80 --compiler-options '-fPIC' -O3 -lineinfo -Xptxas=-v -std=c++20 -c /root/repo/kvq/cuda/int8_prefill.cu -o int8_prefill.cuda.o 
+/root/repo/kvq/cuda/int8_prefill.cu(48): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::NJ [with D=64, NW=8, MT=2]" was declared but never referenced
+    static constexpr int NJ = BN / 8;
+                         ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/root/repo/kvq/cuda/int8_prefill.cu(50): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::KU [with D=64, NW=8, MT=2]" was declared but never referenced
+    static constexpr int KU = BN / 16;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(48): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::NJ [with D=64, NW=8, MT=1]" was declared but never referenced
+    static constexpr int NJ = BN / 8;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(50): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::KU [with D=64, NW=8, MT=1]" was declared but never referenced
+    static constexpr int KU = BN / 16;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(48): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::NJ [with D=64, NW=4, MT=2]" was declared but never referenced
+    static constexpr int NJ = BN / 8;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(50): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::KU [with D=64, NW=4, MT=2]" was declared but never referenced
+    static constexpr int KU = BN / 16;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(48): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::NJ [with D=64, NW=4, MT=1]" was declared but never referenced
+    static constexpr int NJ = BN / 8;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(50): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::KU [with D=64, NW=4, MT=1]" was declared but never referenced
+    static constexpr int KU = BN / 16;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(48): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::NJ [with D=128, NW=8, MT=2]" was declared but never referenced
+    static constexpr int NJ = BN / 8;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(50): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::KU [with D=128, NW=8, MT=2]" was declared but never referenced
+    static constexpr int KU = BN / 16;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(48): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::NJ [with D=128, NW=8, MT=1]" was declared but never referenced
+    static constexpr int NJ = BN / 8;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(50): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::KU [with D=128, NW=8, MT=1]" was declared but never referenced
+    static constexpr int KU = BN / 16;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(48): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::NJ [with D=128, NW=4, MT=2]" was declared but never referenced
+    static constexpr int NJ = BN / 8;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(50): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::KU [with D=128, NW=4, MT=2]" was declared but never referenced
+    static constexpr int KU = BN / 16;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(48): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::NJ [with D=128, NW=4, MT=1]" was declared but never referenced
+    static constexpr int NJ = BN / 8;
+                         ^
+
+/root/repo/kvq/cuda/int8_prefill.cu(50): warning #177-D: member "<unnamed>::PGeom<D, NW, MT>::KU [with D=128, NW=4, MT=1]" was declared but never referenced
+    static constexpr int KU = BN / 16;
+                         ^
+
+ptxas info    : 28 bytes gmem, 224 bytes cmem[4]
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi8ELi2ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi8ELi2ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 204 registers, used 1 barriers, 1024 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 237.909 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi8ELi2ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi8ELi2ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 170 registers, used 1 barriers, 1024 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 287.877 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi8ELi1ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi8ELi1ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 124 registers, used 1 barriers, 512 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 116.763 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi8ELi1ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi8ELi1ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 102 registers, used 1 barriers, 512 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 144.146 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi4ELi2ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi4ELi2ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 204 registers, used 1 barriers, 512 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 224.558 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi4ELi2ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi4ELi2ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 168 registers, used 1 barriers, 512 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 280.830 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi4ELi1ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi4ELi1ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 121 registers, used 1 barriers, 256 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 116.485 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi4ELi1ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi64ELi4ELi1ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 96 registers, used 1 barriers, 256 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 154.646 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi8ELi2ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi8ELi2ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    64 bytes stack frame, 108 bytes spill stores, 152 bytes spill loads
+ptxas info    : Used 255 registers, used 1 barriers, 64 bytes cumulative stack size, 1024 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 350.766 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi8ELi2ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi8ELi2ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    16 bytes stack frame, 16 bytes spill stores, 108 bytes spill loads
+ptxas info    : Used 255 registers, used 1 barriers, 16 bytes cumulative stack size, 1024 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 509.708 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi8ELi1ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi8ELi1ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 174 registers, used 1 barriers, 512 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 172.001 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi8ELi1ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi8ELi1ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 160 registers, used 1 barriers, 512 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 221.796 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi4ELi2ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi4ELi2ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    64 bytes stack frame, 108 bytes spill stores, 152 bytes spill loads
+ptxas info    : Used 255 registers, used 1 barriers, 64 bytes cumulative stack size, 512 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 348.123 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi4ELi2ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi4ELi2ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    16 bytes stack frame, 16 bytes spill stores, 108 bytes spill loads
+ptxas info    : Used 255 registers, used 1 barriers, 16 bytes cumulative stack size, 512 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 507.296 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi4ELi1ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi4ELi1ELb0EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 167 registers, used 1 barriers, 256 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 169.895 ms
+ptxas info    : Compiling entry function '_ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi4ELi1ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii' for 'sm_80'
+ptxas info    : Function properties for _ZN48_GLOBAL__N__5993517e_15_int8_prefill_cu_21f84b0b19int8_prefill_kernelILi128ELi4ELi1ELb1EEEvPK13__nv_bfloat16PKaS5_PS1_PKiS8_S8_S8_PKfSA_flllllllllliiiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 160 registers, used 1 barriers, 256 bytes smem, 540 bytes cmem[0]
+ptxas info    : Compile time = 218.802 ms
+[2/2] c++ int8_prefill.cuda.o -shared -L/usr/local/lib/python3.12/dist-packages/torch/lib -lc10 -lc10_cuda -ltorch_cpu -ltorch_cuda -ltorch -ltorch_python -L/usr/local/cuda/lib64 -lcudart -o kvq_int8_prefill.so
