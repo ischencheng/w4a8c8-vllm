@@ -13,6 +13,11 @@
 //   s  = (q_i8 . k_i8) * s_q * softmax_scale            (int32 accumulate)
 //   P  = exp2(s - m) quantized per (row, 32-token chunk): p_i8 = rint(P / (rowmax / 127))
 //   o  = sum_chunks (p_i8 . v_i8) * rowmax / 127, divided by the sum of the quantized P, times s_v[d]
+//
+// head_dim D: 64, 80, 96, 128 or 256 (multiples of 16). The tensor-core steps work on DP = D rounded up to
+// 32 channels; the padding channels of q are zero, so whatever the padding of a K row in shared memory
+// holds adds nothing to the scores, and padded output channels are never stored.
+#include <c10/cuda/CUDAException.h>
 #include <c10/cuda/CUDAStream.h>  // not ATen/cuda/CUDAContext.h: that pulls cuSPARSE/cuBLAS headers
 #include <cuda_bf16.h>
 #include <torch/extension.h>
@@ -23,7 +28,7 @@
 
 namespace {
 
-// head_dim D is a template parameter (64 or 128); see Geom below for what depends on it.
+// head_dim D is a template parameter; see Geom below for what depends on it.
 constexpr int CHUNK = 32;     // tokens a warp processes per iteration (= k of the PV mma)
 constexpr int NWARPS = 4;
 
@@ -84,30 +89,39 @@ __global__ void quant_cache_kernel(const __nv_bfloat16* __restrict__ key, const 
 }
 
 // ------------------------------------------------------------------------------------------
-// q fold + quantize. One warp per (token, q head), 4 channels per lane; GROUP = 128 or 32 channels.
+// q fold + quantize. One warp per (token, q head); lane l holds channels l, l + 32, ... One scale per
+// (token, q head) (GROUP = D) or per 32 channels (GROUP = 32, D a multiple of 32).
 // ------------------------------------------------------------------------------------------
-template <int GROUP, bool PC_K>
+template <int D, int GROUP, bool PC_K>
 __global__ void quant_q_kernel(const __nv_bfloat16* __restrict__ q, int8_t* __restrict__ q_i8,
                                float* __restrict__ q_scale, const float* __restrict__ ks, int64_t q_st,
                                int64_t q_sh, int G) {
-  constexpr int D = 128;  // standalone variant, written for head_dim 128 (4 channels per lane)
+  constexpr int PER = (D + 31) / 32;
   const int t = blockIdx.x, h = blockIdx.y, lane = threadIdx.x, Hq = gridDim.y;
-  const int d0 = lane * 4;
-  float x[4], amax = 0.f;
+  const int64_t row = static_cast<int64_t>(t) * Hq + h;
+  float x[PER], amax[PER];
 #pragma unroll
-  for (int e = 0; e < 4; ++e) {
-    x[e] = __bfloat162float(q[t * q_st + h * q_sh + d0 + e]) * (PC_K ? ks[(h / G) * D + d0 + e] : 1.f);
-    amax = fmaxf(amax, fabsf(x[e]));
+  for (int i = 0; i < PER; ++i) {
+    const int d = lane + 32 * i;
+    x[i] = d < D ? __bfloat162float(q[t * q_st + h * q_sh + d]) * (PC_K ? ks[(h / G) * D + d] : 1.f) : 0.f;
+    amax[i] = fabsf(x[i]);
+  }
+  if constexpr (GROUP == D) {
+#pragma unroll
+    for (int i = 1; i < PER; ++i) amax[0] = fmaxf(amax[0], amax[i]);
+#pragma unroll
+    for (int i = 1; i < PER; ++i) amax[i] = amax[0];
   }
 #pragma unroll
-  for (int o = 1; o < GROUP / 4; o <<= 1) amax = fmaxf(amax, __shfl_xor_sync(0xffffffff, amax, o));
-  const float s = fmaxf(amax / 127.f, 1e-8f);
-  alignas(4) int8_t out[4];
+  for (int i = 0; i < PER; ++i) {
 #pragma unroll
-  for (int e = 0; e < 4; ++e) out[e] = sat_i8(__fdiv_rn(x[e], s));
-  *reinterpret_cast<uint32_t*>(q_i8 + (static_cast<int64_t>(t) * Hq + h) * D + d0) =
-      *reinterpret_cast<uint32_t*>(out);
-  if (lane % (GROUP / 4) == 0) q_scale[(static_cast<int64_t>(t) * Hq + h) * (D / GROUP) + d0 / GROUP] = s;
+    for (int o = 16; o; o >>= 1) amax[i] = fmaxf(amax[i], __shfl_xor_sync(0xffffffff, amax[i], o));
+    const float s = fmaxf(amax[i] / 127.f, 1e-8f);
+    const int d = lane + 32 * i;
+    if (d < D) q_i8[row * D + d] = sat_i8(__fdiv_rn(x[i], s));
+    if (GROUP == 32 && lane == 0) q_scale[row * (D / 32) + i] = s;
+    if (GROUP == D && lane == 0 && i == 0) q_scale[row] = s;
+  }
 }
 
 // ------------------------------------------------------------------------------------------
@@ -126,15 +140,18 @@ __global__ void quant_q_kernel(const __nv_bfloat16* __restrict__ q, int8_t* __re
 // ------------------------------------------------------------------------------------------
 template <int D>
 struct Geom {
-  static constexpr int KROW = D + 16;               // smem K/V row stride in bytes: 144 for D 128 -> the
-  static constexpr int QROW = D + 16;               // B-fragment loads are conflict free
+  static_assert(D % 16 == 0 && D >= 32 && D <= 256, "head_dim: a multiple of 16 in [32, 256]");
+  static constexpr int DP = (D + 31) / 32 * 32;     // channels the mma steps cover (zero padding past D)
+  static constexpr int KROW = DP + 16;              // smem K/V row stride in bytes: 144 for D 128 -> the
+  static constexpr int QROW = DP + 16;              // B-fragment loads are conflict free
   static constexpr int STAGE_BYTES = CHUNK * KROW;  // one K or V chunk in smem
-  static constexpr int ACC_ROW = D + 1;             // combine buffer row stride in floats
-  static constexpr int KSTEPS = D / 32;             // QK mma k-steps (32 channels each)
-  static constexpr int NTILES = D / 8;              // PV mma n-tiles (8 channels each)
-  static constexpr int CPT = D / 8;                 // channels per thread in prologue/epilogue (8 threads a row)
-  static constexpr int LPR = D / 16;                // cp.async lanes per token row (16 B each)
-  static constexpr int RPS = 32 / LPR;              // token rows per cp.async step of a warp
+  static constexpr int ACC_ROW = DP + 1;            // combine buffer row stride in floats
+  static constexpr int KSTEPS = DP / 32;            // QK mma k-steps (32 channels each)
+  static constexpr int NTILES = DP / 8;             // PV mma n-tiles (8 channels each)
+  static constexpr int CPT = DP / 8;                // q channels per thread in the prologue (8 threads a row)
+  static constexpr int OCPT = D / 8;                // output channels per thread in the epilogue
+  static constexpr int LPR = D / 16;                // 16-byte cp.async pieces per token row
+  static constexpr int RPS = 32 % LPR == 0 ? 32 / LPR : 0;  // token rows per cp.async step (LPR | 32)
   static constexpr size_t SMEM = 16 * QROW + (16 + 2 * NWARPS * 16) * 4 + NWARPS * 4 * STAGE_BYTES;
   static_assert(NWARPS * 4 * STAGE_BYTES >= NWARPS * 16 * ACC_ROW * 4, "s_acc must fit in the K/V ring");
 };
@@ -178,7 +195,8 @@ __global__ void __launch_bounds__(NWARPS * 32)
                             int lbs, int G, int64_t seg_st, int64_t seg_sh, int num_splits, int qmax) {
   using Gm = Geom<D>;
   constexpr int KROW = Gm::KROW, QROW = Gm::QROW, STAGE_BYTES = Gm::STAGE_BYTES, ACC_ROW = Gm::ACC_ROW;
-  constexpr int KSTEPS = Gm::KSTEPS, NTILES = Gm::NTILES, CPT = Gm::CPT, LPR = Gm::LPR, RPS = Gm::RPS;
+  constexpr int KSTEPS = Gm::KSTEPS, NTILES = Gm::NTILES, CPT = Gm::CPT, OCPT = Gm::OCPT, LPR = Gm::LPR;
+  constexpr int RPS = Gm::RPS;
   extern __shared__ __align__(16) char smem_raw[];
   int8_t* s_q = reinterpret_cast<int8_t*>(smem_raw);                 // 16 x QROW
   float* s_qscale = reinterpret_cast<float*>(smem_raw + 16 * QROW);  // 16
@@ -212,20 +230,33 @@ __global__ void __launch_bounds__(NWARPS * 32)
   auto issue = [&](int c, int st, int pa0, int pa1) {
     int8_t* sk = wring + (2 * st) * STAGE_BYTES;
     int8_t* sv = sk + STAGE_BYTES;
-    const int col = (lane % LPR) * 16;
-    const int8_t* kb0 = kc + static_cast<int64_t>(pa0) * k_sb + kvh * k_sh + col;
-    const int8_t* kb1 = kc + static_cast<int64_t>(pa1) * k_sb + kvh * k_sh + col;
-    const int8_t* vb0 = vc + static_cast<int64_t>(pa0) * v_sb + kvh * v_sh + col;
-    const int8_t* vb1 = vc + static_cast<int64_t>(pa1) * v_sb + kvh * v_sh + col;
+    if constexpr (RPS > 0) {  // LPR divides 32: each lane keeps one column, rows step by RPS
+      const int col = (lane % LPR) * 16;
+      const int8_t* kb0 = kc + static_cast<int64_t>(pa0) * k_sb + kvh * k_sh + col;
+      const int8_t* kb1 = kc + static_cast<int64_t>(pa1) * k_sb + kvh * k_sh + col;
+      const int8_t* vb0 = vc + static_cast<int64_t>(pa0) * v_sb + kvh * v_sh + col;
+      const int8_t* vb1 = vc + static_cast<int64_t>(pa1) * v_sb + kvh * v_sh + col;
 #pragma unroll
-    for (int i = 0; i < CHUNK / RPS; ++i) {
-      const int tau = lane / LPR + RPS * i;
-      const int n = c * CHUNK + tau;
-      const int off = n & (block_size - 1);
-      const bool ok = n < L;
-      const bool second = tau >= 16;
-      cp_async16(sk + tau * KROW + col, (second ? kb1 : kb0) + off * k_sn, ok);
-      cp_async16(sv + tau * KROW + col, (second ? vb1 : vb0) + off * v_sn, ok);
+      for (int i = 0; i < CHUNK / RPS; ++i) {
+        const int tau = lane / LPR + RPS * i;
+        const int n = c * CHUNK + tau;
+        const int off = n & (block_size - 1);
+        const bool ok = n < L;
+        const bool second = tau >= 16;
+        cp_async16(sk + tau * KROW + col, (second ? kb1 : kb0) + off * k_sn, ok);
+        cp_async16(sv + tau * KROW + col, (second ? vb1 : vb0) + off * v_sn, ok);
+      }
+    } else {  // D 80 / 96: piece p = lane + 32 i of the chunk's CHUNK x LPR pieces (row p / LPR)
+#pragma unroll
+      for (int i = 0; i < LPR; ++i) {
+        const int p = lane + 32 * i, tau = p / LPR, col = (p % LPR) * 16;
+        const int n = c * CHUNK + tau;
+        const int off = n & (block_size - 1);
+        const bool ok = n < L;
+        const int64_t pg = tau >= 16 ? pa1 : pa0;
+        cp_async16(sk + tau * KROW + col, kc + pg * k_sb + kvh * k_sh + off * k_sn + col, ok);
+        cp_async16(sv + tau * KROW + col, vc + pg * v_sb + kvh * v_sh + off * v_sn + col, ok);
+      }
     }
     cp_async_commit();
   };
@@ -243,7 +274,7 @@ __global__ void __launch_bounds__(NWARPS * 32)
 #pragma unroll
     for (int e = 0; e < CPT; ++e) {
       x[e] = 0.f;
-      if (rt < qlen) {
+      if (rt < qlen && d0 + e < D) {
         x[e] = __bfloat162float(q[(tok + rt) * q_st + (kvh * G + rh) * q_sh + d0 + e]);
         if (PC_K) x[e] *= ks[kvh * D + d0 + e];
       }
@@ -257,10 +288,17 @@ __global__ void __launch_bounds__(NWARPS * 32)
     for (int k = 0; k < CPT / 4; ++k)
       w[k] = pack4(sat_i8(__fdiv_rn(x[4 * k], s)), sat_i8(__fdiv_rn(x[4 * k + 1], s)),
                    sat_i8(__fdiv_rn(x[4 * k + 2], s)), sat_i8(__fdiv_rn(x[4 * k + 3], s)));
-    if constexpr (CPT == 16)
-      *reinterpret_cast<uint4*>(&s_q[row * QROW + d0]) = make_uint4(w[0], w[1], w[2], w[3]);
-    else
+    if constexpr (CPT % 16 == 0) {
+#pragma unroll
+      for (int u = 0; u < CPT / 16; ++u)
+        *reinterpret_cast<uint4*>(&s_q[row * QROW + d0 + 16 * u]) =
+            make_uint4(w[4 * u], w[4 * u + 1], w[4 * u + 2], w[4 * u + 3]);
+    } else if constexpr (CPT == 8) {
       *reinterpret_cast<uint2*>(&s_q[row * QROW + d0]) = make_uint2(w[0], w[1]);
+    } else {  // CPT 12 (DP 96): 4-byte aligned only
+#pragma unroll
+      for (int u = 0; u < CPT / 4; ++u) *reinterpret_cast<uint32_t*>(&s_q[row * QROW + d0 + 4 * u]) = w[u];
+    }
     if (part == 0) s_qscale[row] = s * (PC_K ? 1.f : ks[kvh]) * sm_scale_log2;
   }
   __syncthreads();
@@ -424,8 +462,8 @@ __global__ void __launch_bounds__(NWARPS * 32)
     }
   __syncthreads();
 
-  // ---- epilogue: 8 threads per row, CPT channels each; s_v applied here ----
-  const int row = threadIdx.x >> 3, d0 = (threadIdx.x & 7) * CPT;
+  // ---- epilogue: 8 threads per row, OCPT channels each; s_v applied here ----
+  const int row = threadIdx.x >> 3, d0 = (threadIdx.x & 7) * OCPT;
   const int R = mt * 16 + row, rt = R / G;
   if (rt >= qlen) return;
   const int qt = tok + rt;  // this row's query token
@@ -437,19 +475,25 @@ __global__ void __launch_bounds__(NWARPS * 32)
   const int head = kvh * G + R % G;
   if (num_splits == 1) {
     const float inv = 1.f / fmaxf(Lr, 1e-30f);
-    uint32_t o[CPT / 2];
+    uint32_t o[OCPT / 2];
 #pragma unroll
-    for (int e = 0; e < CPT / 2; ++e) {
+    for (int e = 0; e < OCPT / 2; ++e) {
       const int d = d0 + 2 * e;
       const float v0 = row_sum<ACC_ROW>(s_acc, row, d) * inv * (PC_V ? vs[kvh * D + d] : vs[kvh]);
       const float v1 = row_sum<ACC_ROW>(s_acc, row, d + 1) * inv * (PC_V ? vs[kvh * D + d + 1] : vs[kvh]);
       const __nv_bfloat162 h = __floats2bfloat162_rn(v0, v1);
       o[e] = *reinterpret_cast<const uint32_t*>(&h);
     }
+    if constexpr (OCPT % 8 == 0) {
 #pragma unroll
-    for (int u = 0; u < CPT / 8; ++u)  // 8 bf16 per 16-byte store
-      *reinterpret_cast<uint4*>(out + qt * o_st + head * o_sh + d0 + 8 * u) =
-          make_uint4(o[4 * u], o[4 * u + 1], o[4 * u + 2], o[4 * u + 3]);
+      for (int u = 0; u < OCPT / 8; ++u)  // 8 bf16 per 16-byte store
+        *reinterpret_cast<uint4*>(out + qt * o_st + head * o_sh + d0 + 8 * u) =
+            make_uint4(o[4 * u], o[4 * u + 1], o[4 * u + 2], o[4 * u + 3]);
+    } else {  // D 80 / 96: d0 is a multiple of 10 / 12 channels
+#pragma unroll
+      for (int e = 0; e < OCPT / 2; ++e)
+        *reinterpret_cast<uint32_t*>(out + qt * o_st + head * o_sh + d0 + 2 * e) = o[e];
+    }
   } else {
     const int64_t sidx = qt * seg_st + head * seg_sh + split;
     if ((threadIdx.x & 7) == 0) {
@@ -457,7 +501,7 @@ __global__ void __launch_bounds__(NWARPS * 32)
       segm_sum[sidx] = Lr;
     }
 #pragma unroll
-    for (int e = 0; e < CPT; ++e)
+    for (int e = 0; e < OCPT; ++e)
       segm_out[sidx * D + d0 + e] = row_sum<ACC_ROW>(s_acc, row, d0 + e) * (PC_V ? vs[kvh * D + d0 + e] : vs[kvh]);
   }
 }
@@ -541,12 +585,15 @@ __global__ void dequant_pages_kernel(const int8_t* __restrict__ kc, const int8_t
   }
 }
 
-// Instantiate f for the head_dim of the tensors (the kernels are written for 64 and 128).
+// Instantiate f for the head_dim of the tensors.
 template <typename F>
 void with_head_dim(int64_t d, F&& f) {
   if (d == 128) f(std::integral_constant<int, 128>{});
   else if (d == 64) f(std::integral_constant<int, 64>{});
-  else TORCH_CHECK(false, "head_dim must be 64 or 128, got ", d);
+  else if (d == 256) f(std::integral_constant<int, 256>{});
+  else if (d == 96) f(std::integral_constant<int, 96>{});
+  else if (d == 80) f(std::integral_constant<int, 80>{});
+  else TORCH_CHECK(false, "head_dim must be 64, 80, 96, 128 or 256, got ", d);
 }
 
 }  // namespace
@@ -572,28 +619,35 @@ void quant_cache(torch::Tensor key, torch::Tensor value, torch::Tensor kc, torch
     else if (pv) launch(quant_cache_kernel<D, false, true>);
     else launch(quant_cache_kernel<D, false, false>);
   });
+  C10_CUDA_KERNEL_LAUNCH_CHECK();
 }
 
 std::vector<torch::Tensor> quant_q(torch::Tensor q, torch::Tensor ks, int64_t group) {
-  const int T = q.size(0), Hq = q.size(1);
-  TORCH_CHECK(q.size(2) == 128 && (group == 128 || group == 32), "standalone q quantization: head_dim 128");
-  auto q_i8 = torch::empty({T, Hq, 128}, q.options().dtype(torch::kInt8));
-  auto q_s = torch::empty({T, Hq, 128 / group}, q.options().dtype(torch::kFloat32));
+  const int T = q.size(0), Hq = q.size(1), D = q.size(2);
+  TORCH_CHECK(q.stride(2) == 1 && (group == D || (group == 32 && D % 32 == 0)),
+              "q quantization: one scale per head or per 32 channels");
+  auto q_i8 = torch::empty({T, Hq, D}, q.options().dtype(torch::kInt8));
+  auto q_s = torch::empty({T, Hq, D / group}, q.options().dtype(torch::kFloat32));
   if (T == 0) return {q_i8, q_s};
   const int G = Hq / ks.size(0);
   const bool pk = ks.size(-1) > 1;
   auto stream = c10::cuda::getCurrentCUDAStream();
   dim3 grid(T, Hq);
-#define KVQ_LAUNCH_Q(GR, PK)                                                                                    \
-  quant_q_kernel<GR, PK><<<grid, 32, 0, stream>>>(reinterpret_cast<const __nv_bfloat16*>(q.data_ptr()),         \
-                                                  q_i8.data_ptr<int8_t>(), q_s.data_ptr<float>(),               \
-                                                  ks.data_ptr<float>(), q.stride(0), q.stride(1), G)
-  if (group == 128) {
-    if (pk) KVQ_LAUNCH_Q(128, true); else KVQ_LAUNCH_Q(128, false);
-  } else {
-    if (pk) KVQ_LAUNCH_Q(32, true); else KVQ_LAUNCH_Q(32, false);
-  }
-#undef KVQ_LAUNCH_Q
+  auto launch = [&](auto kernel) {
+    kernel<<<grid, 32, 0, stream>>>(reinterpret_cast<const __nv_bfloat16*>(q.data_ptr()), q_i8.data_ptr<int8_t>(),
+                                    q_s.data_ptr<float>(), ks.data_ptr<float>(), q.stride(0), q.stride(1), G);
+  };
+  with_head_dim(D, [&](auto dt) {
+    constexpr int DD = decltype(dt)::value;
+    if (group == 32) {
+      if constexpr (DD % 32 == 0) {
+        if (pk) launch(quant_q_kernel<DD, 32, true>); else launch(quant_q_kernel<DD, 32, false>);
+      }
+    } else {
+      if (pk) launch(quant_q_kernel<DD, DD, true>); else launch(quant_q_kernel<DD, DD, false>);
+    }
+  });
+  C10_CUDA_KERNEL_LAUNCH_CHECK();
   return {q_i8, q_s};
 }
 
@@ -624,7 +678,7 @@ void int8_decode_attention(torch::Tensor q, torch::Tensor kc, torch::Tensor vc, 
   const bool pk = ks.size(-1) > 1, pv = vs.size(-1) > 1;
   auto launch = [&](auto kernel, size_t smem) {
     // ~76 KB of dynamic smem for D 128 (2-stage K/V ring per warp): above the 48 KB default, so opt in.
-    cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, static_cast<int>(smem));
+    C10_CUDA_CHECK(cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, static_cast<int>(smem)));
     kernel<<<grid, NWARPS * 32, smem, stream>>>(
         reinterpret_cast<const __nv_bfloat16*>(q.data_ptr()), kc.data_ptr<int8_t>(), vc.data_ptr<int8_t>(),
         reinterpret_cast<__nv_bfloat16*>(out.data_ptr()), so, sx, ss, cu_q.data_ptr<int>(), seq_lens.data_ptr<int>(),
@@ -645,6 +699,7 @@ void int8_decode_attention(torch::Tensor q, torch::Tensor kc, torch::Tensor vc, 
           out.stride(1), seg_st, seg_sh, S, static_cast<int>(qmax));
     }
   });
+  C10_CUDA_KERNEL_LAUNCH_CHECK();
 }
 
 void dequant_pages(torch::Tensor kc, torch::Tensor vc, torch::Tensor ko, torch::Tensor vo, torch::Tensor block_table,
@@ -669,6 +724,7 @@ void dequant_pages(torch::Tensor kc, torch::Tensor vc, torch::Tensor ko, torch::
     else if (pv) launch(dequant_pages_kernel<D, false, true>);
     else launch(dequant_pages_kernel<D, false, false>);
   });
+  C10_CUDA_KERNEL_LAUNCH_CHECK();
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {

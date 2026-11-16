@@ -17,6 +17,7 @@ import statistics
 import torch
 from bench_kernels import D, HQ, SCALE, THRESH_3D, bench, static_for
 from bench_short_q import case
+from bench_tune_ncu import vllm_layout
 from torch.utils.cpp_extension import load
 from vllm.v1.attention.backends.fa_utils import flash_attn_varlen_func
 
@@ -41,8 +42,7 @@ for batch, ctx in shapes:
     for q_len in qlens:
         q, k, v, cu, sl, bt = case(batch, ctx, q_len)
         st = static_for(k, v)
-        kq = quant.quantize(k.float() - st["k_mu"], st["k_scale"])
-        vq = quant.quantize(v, st["v_scale"])
+        kq, vq = vllm_layout(quant.quantize(k.float() - st["k_mu"], st["k_scale"]), quant.quantize(v, st["v_scale"]))
         n = q.shape[0]
         segm = None
         if batch <= THRESH_3D and n <= THRESH_3D:  # the backend's split-KV rule
