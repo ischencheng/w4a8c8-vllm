@@ -1,0 +1,24 @@
+{
+ "label": "r1_bf16",
+ "task": "aime24",
+ "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+ "n_prompts": 30,
+ "n_samples": 240,
+ "accuracy": 0.5291666666666667,
+ "wall_s": 2281.4624688625336,
+ "dp": 1,
+ "gen_tokens": 3222667,
+ "truncated": 23,
+ "sampling": {
+  "temperature": 0.6,
+  "samples": 8,
+  "max_tokens": 32768
+ },
+ "env": [],
+ "llm": {
+  "max_model_len": 34816,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false
+ }
+}
