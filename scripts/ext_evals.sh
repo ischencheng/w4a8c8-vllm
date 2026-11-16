@@ -3,6 +3,8 @@
 # with smoothing, CUDA kernels, CUDA graphs on) on HumanEval, MMLU and GPQA (Qwen2.5-7B-Instruct) and on
 # AIME24 / AIME25 (DeepSeek-R1-Distill-Qwen-7B, 8 samples per problem at temperature 0.6).
 #   bash scripts/ext_evals.sh <bf16|int8> <qwen|r1|all>      SMOKE=1 for a few rows of each
+# "int8" here is pinned to the smooth-K scales these results were measured with (the default then); the
+# RoPE-pair suites below and scripts/ext_default_validate.sh run the current default.
 #   bash scripts/ext_evals.sh - nll   teacher-forced NLL of the bf16 R1 AIME answers (first sample per problem)
 #                                     under bf16 and int8, after the bf16 r1 run saved them to /cache/refs
 set -x
