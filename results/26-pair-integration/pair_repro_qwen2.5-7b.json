@@ -1,0 +1,29 @@
+{
+ "tag": "qwen2.5-7b",
+ "layout": {
+  "style": "neox",
+  "rotary_dim": 128,
+  "head_dim": 128
+ },
+ "rederived_vs_file": {
+  "layers": 28,
+  "same_layers": true,
+  "bit_equal_tensors": 28,
+  "tensors": 56,
+  "max_rel_diff": 1.4415867610750865e-07
+ },
+ "recalibrated_vs_file": {
+  "layers": 28,
+  "same_layers": true,
+  "bit_equal_tensors": 28,
+  "tensors": 56,
+  "max_rel_diff": 1.4415867610750865e-07
+ },
+ "recalibrated_smooth_vs_file": {
+  "layers": 28,
+  "same_layers": true,
+  "bit_equal_tensors": 84,
+  "tensors": 84,
+  "max_rel_diff": 0.0
+ }
+}

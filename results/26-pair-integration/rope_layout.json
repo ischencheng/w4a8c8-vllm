@@ -1,0 +1,109 @@
+[
+ {
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "model_type": "qwen2",
+  "config": {
+   "style": "neox",
+   "rotary_dim": 128,
+   "head_dim": 128
+  },
+  "runtime": {
+   "style": "neox",
+   "rotary_dim": 128,
+   "head_dim": 128,
+   "class": "RotaryEmbedding"
+  },
+  "match": true
+ },
+ {
+  "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+  "model_type": "qwen2",
+  "config": {
+   "style": "neox",
+   "rotary_dim": 128,
+   "head_dim": 128
+  },
+  "runtime": {
+   "style": "neox",
+   "rotary_dim": 128,
+   "head_dim": 128,
+   "class": "RotaryEmbedding"
+  },
+  "match": true
+ },
+ {
+  "model": "tiiuae/Falcon3-7B-Instruct",
+  "model_type": "llama",
+  "config": {
+   "style": "neox",
+   "rotary_dim": 256,
+   "head_dim": 256
+  },
+  "runtime": {
+   "style": "neox",
+   "rotary_dim": 256,
+   "head_dim": 256,
+   "class": "RotaryEmbedding"
+  },
+  "match": true
+ },
+ {
+  "model": "microsoft/Phi-3.5-mini-instruct",
+  "model_type": "phi3",
+  "config": {
+   "style": "neox",
+   "rotary_dim": 96,
+   "head_dim": 96
+  },
+  "runtime": null,
+  "match": false
+ },
+ {
+  "model": "stabilityai/stablelm-3b-4e1t",
+  "model_type": "stablelm",
+  "config": {
+   "style": "neox",
+   "rotary_dim": 20,
+   "head_dim": 80
+  },
+  "runtime": {
+   "style": "neox",
+   "rotary_dim": 20,
+   "head_dim": 80,
+   "class": "RotaryEmbedding"
+  },
+  "match": true
+ },
+ {
+  "model": "EleutherAI/gpt-j-6b",
+  "model_type": "gptj",
+  "config": {
+   "style": "gptj",
+   "rotary_dim": 64,
+   "head_dim": 256
+  },
+  "runtime": {
+   "style": "gptj",
+   "rotary_dim": 64,
+   "head_dim": 256,
+   "class": "RotaryEmbedding"
+  },
+  "match": true
+ },
+ {
+  "model": "THUDM/GLM-4-9B-0414",
+  "model_type": "glm4",
+  "config": {
+   "style": "gptj",
+   "rotary_dim": 64,
+   "head_dim": 128
+  },
+  "runtime": {
+   "style": "gptj",
+   "rotary_dim": 64,
+   "head_dim": 128,
+   "class": "RotaryEmbedding"
+  },
+  "match": true
+ }
+]
