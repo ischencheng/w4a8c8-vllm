@@ -85,7 +85,8 @@ def test_short_kernel_leaves_long_requests_alone():
     assert (out[~short] == 7.0).all() and not (out[short] == 7.0).any()
 
 
-def test_plan_long_page_table():
+def test_plan_long_page_table(monkeypatch):
+    monkeypatch.setattr(ck, "LONG_PATH", "fa2")   # the temporary-cache page table exists on that path only
     cu = torch.tensor([0, 1, 13, 14, 314], dtype=torch.int32)        # q_lens 1, 12, 1, 300
     sl = torch.tensor([50, 40, 9, 330], dtype=torch.int32)
     plan = ck.plan_long(cu, sl, 16)
@@ -97,11 +98,15 @@ def test_plan_long_page_table():
     assert ck.plan_long(torch.tensor([0, 1, 9]), torch.tensor([5, 8]), 16) is None   # q_len 8 is short
 
 
+@pytest.mark.parametrize("long_path", ["int8", "fa2"])
 @pytest.mark.parametrize("shape", [(28, 4, 128), (12, 2, 128), (14, 2, 64)])
 @pytest.mark.parametrize("case", ["mixed", "prefill", "serving"])
 @pytest.mark.parametrize("per_channel", [True, False])
-def test_mixed_batch_matches_ref(shape, case, per_channel):
-    """Whole batch the way the backend runs it: long requests dequantize + FlashAttention, short ones INT8."""
+def test_mixed_batch_matches_ref(shape, case, per_channel, long_path, monkeypatch):
+    """Whole batch the way the backend runs it: long requests on the prefill kernel (or dequantize +
+    FlashAttention), short ones on the decode kernel. The reference dequantizes for long rows
+    (implementation A); tests/test_prefill_kernel.py checks the prefill kernel against its own numerics."""
+    monkeypatch.setattr(ck, "LONG_PATH", long_path)
     hq, hkv, d = shape
     q_lens, seq_lens = CASES[case]
     q, k, v, cu, sl, bt = random_paged_case(hq, hkv, q_lens, seq_lens, head_dim=d, scale=3.0)
@@ -115,13 +120,15 @@ def test_mixed_batch_matches_ref(shape, case, per_channel):
     res = {"all": compare(ref, out)["rel_l2"], "long": compare(ref[~short], out[~short])["rel_l2"]}
     if short.any():
         res["short"] = compare(ref[short], out[short])["rel_l2"]
-    record("cuda_mixed", heads=shape, case=case, per_channel=per_channel, **res)
-    assert res["long"] < 1e-2 and res.get("short", 0) < 5e-3   # long rows: bf16 FlashAttention on bf16 K/V
+    record("cuda_mixed", heads=shape, case=case, per_channel=per_channel, long_path=long_path, **res)
+    assert res["long"] < 1e-2 and res.get("short", 0) < 5e-3   # long rows vs bf16 attention on dequantized K/V
 
 
-def test_long_path_uses_gpu_lengths():
+@pytest.mark.parametrize("long_path", ["int8", "fa2"])
+def test_long_path_uses_gpu_lengths(long_path, monkeypatch):
     """vLLM's host-side lengths can be upper bounds (async spec decode counts every draft as accepted):
-    the plan may copy extra pages, but FlashAttention must use the exact GPU lengths."""
+    the plan may copy extra pages or misorder the work, but the kernels must use the exact GPU lengths."""
+    monkeypatch.setattr(ck, "LONG_PATH", long_path)
     q_lens, seq_lens = CASES["mixed"]
     q, k, v, cu, sl, bt = random_paged_case(28, 4, q_lens, seq_lens, scale=3.0)
     st = make_static(k, v)

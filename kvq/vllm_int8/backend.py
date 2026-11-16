@@ -10,8 +10,9 @@ What changes compared with vLLM's Triton backend, whose metadata it reuses (the 
       same memory holds twice the blocks;
   (b)/(e) do_kv_cache_update quantizes the new K/V with the static scales before writing,
       for prefill and decode alike (K first has the smooth-K mean removed);
-  (c) long queries (prefill, chunked prefill) read the int8 cache dequantized: the CUDA path
-      copies their pages into a bf16 paged cache and runs vLLM's FlashAttention on it;
+  (c) long queries (prefill, chunked prefill) read the int8 cache too: the CUDA path runs the
+      prefill kernel (kvq/cuda/int8_prefill.cu) on the int8 pages, with no temporary bf16 copy
+      (KVQ_LONG=fa2: the earlier path, pages dequantized into a bf16 cache for vLLM's FlashAttention);
   (d) short queries run INT8 arithmetic: q is quantized dynamically, K/V scales are static.
       "Short" is up to cuda_kernels.SHORT_Q query tokens on the CUDA path (decode and
       spec-decode verification), one token on the torch path.
@@ -67,8 +68,8 @@ class Int8StaticBackend(TritonAttentionBackend):
 
 class Int8StaticBuilder(TritonAttentionMetadataBuilder):
     """Metadata as for the Triton backend (lengths, block table, split-KV scratch) plus, for a
-    batch with long queries, the page table of the temporary bf16 cache (cuda_kernels.plan_long),
-    computed once per step for all layers. Built once per KV-cache group after the model is
+    batch with long queries, the plan of the long-query path (cuda_kernels.plan_long: the prefill
+    kernel's work list), computed once per step for all layers. Built once per KV-cache group after the model is
     loaded and before CUDA graphs are captured, which makes it the place to hand every layer its
     static scales (persistent tensors that a captured graph can keep pointing at)."""
 
@@ -79,8 +80,8 @@ class Int8StaticBuilder(TritonAttentionMetadataBuilder):
     def get_cudagraph_support(cls, vllm_config, kv_cache_spec):
         if _kernel() != "cuda":
             return super().get_cudagraph_support(vllm_config, kv_cache_spec)
-        # Full graphs only for uniform batches the INT8 kernel covers alone: the long-query path
-        # sizes its buffers from host-side lengths. Mixed batches run piecewise (attention eager).
+        # Full graphs only for uniform batches the decode kernel covers alone: the long-query path
+        # takes its work list from host-side lengths. Mixed batches run piecewise (attention eager).
         spec = vllm_config.speculative_config
         q_len = 1 + (spec.num_speculative_tokens if spec is not None else 0)
         if q_len <= cuda_kernels.SHORT_Q:
@@ -127,6 +128,8 @@ class Int8StaticImpl(TritonAttentionImpl):
             assert c.impl == "B" and c.q_gran == "token_head" and c.p_quant == "tile" and c.p_norm == "quant", (
                 f"the CUDA kernel implements B with per-(token, head) q and per-tile P, not {c}")
             cuda_kernels.ext()  # JIT-compile at model build time, long before any CUDA graph capture
+            if cuda_kernels.LONG_PATH == "int8":
+                cuda_kernels.prefill_ext()
         else:
             assert self.kernel == "torch", self.kernel
 

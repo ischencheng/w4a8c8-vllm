@@ -1,14 +1,15 @@
-"""Python side of the CUDA kernels in kvq/cuda/int8_kv.cu (JIT-compiled on first use).
+"""Python side of the CUDA kernels in kvq/cuda/int8_kv.cu and kvq/cuda/int8_prefill.cu (JIT-compiled on
+first use).
 
 Attention on the INT8 cache is split by query length:
   * requests with at most SHORT_Q query tokens (decode, spec-decode verification) run the INT8
-    tensor-core kernel (implementation B);
-  * longer ones (prefill, chunked prefill) have their pages dequantized into a bf16 paged cache
-    that vLLM's FlashAttention reads (implementation A). The page table of that temporary cache
-    comes from plan_long(), once per step for all layers.
-In a mixed batch FlashAttention runs first over every request, the short ones reading as many keys
-as they have query tokens from temporary page 0, then the INT8 kernel overwrites the short requests'
-rows: no reordering of the batch.
+    tensor-core decode kernel (implementation B);
+  * longer ones (prefill, chunked prefill) run the prefill kernel straight on the INT8 pages
+    (int8_prefill.cu: int8 QK, fp16 PV on the exact int8 V values). Its work list, the (request, row
+    block) pairs of the long requests, comes from plan_long(), once per step for all layers.
+    KVQ_LONG=fa2 keeps the earlier path for A/B runs: the long requests' pages are dequantized into a
+    temporary bf16 paged cache that vLLM's FlashAttention reads.
+The two kernels write disjoint rows of the output, so a mixed batch needs no reordering.
 """
 import os
 from dataclasses import dataclass
@@ -16,11 +17,17 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
-# q_len at or below this: INT8 kernel; above: dequantize + FlashAttention. KVQ_SHORT_Q=1000000 puts
-# every row on the INT8 kernel (teacher-forced NLL of the decode numerics; slow for long prompts).
+# q_len at or below this: decode kernel; above: prefill kernel. KVQ_SHORT_Q=1000000 puts every row on
+# the decode kernel (teacher-forced NLL of the decode numerics; slow for long prompts).
 SHORT_Q = int(os.environ.get("KVQ_SHORT_Q", 8))
+# Long-query path: "int8" (prefill kernel on the INT8 pages) or "fa2" (dequantize + FlashAttention).
+LONG_PATH = os.environ.get("KVQ_LONG", "int8")
+# Prefill kernel variant: QK on int8 ("i8") or fp16 ("f16") tensor cores; warps (16 rows each) per CTA.
+PREFILL_QK = os.environ.get("KVQ_PREFILL_QK", "i8")
+PREFILL_NW = int(os.environ.get("KVQ_PREFILL_NW", 4))
 
 _EXT = None
+_PREFILL_EXT = None
 
 
 def ext():
@@ -37,6 +44,19 @@ def ext():
             src, name = os.environ["KVQ_CUDA_SRC"], "kvq_int8_kv_alt"
         _EXT = load(name=name, sources=[src], extra_cuda_cflags=["-O3", "-lineinfo"], verbose=False)
     return _EXT
+
+
+def prefill_ext():
+    global _PREFILL_EXT
+    if _PREFILL_EXT is None:
+        from torch.utils.cpp_extension import load
+
+        major, minor = torch.cuda.get_device_capability()
+        os.environ["TORCH_CUDA_ARCH_LIST"] = f"{major}.{minor}"
+        src = os.path.join(os.path.dirname(__file__), "cuda", "int8_prefill.cu")
+        _PREFILL_EXT = load(name="kvq_int8_prefill", sources=[src], extra_cuda_cflags=["-O3", "-lineinfo"],
+                            verbose=False)
+    return _PREFILL_EXT
 
 
 def quant_reshape_and_cache(key, value, key_cache, value_cache, slot_mapping, static):
@@ -60,28 +80,51 @@ def decode_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_tab
 
 @dataclass
 class LongPlan:
-    """Temporary bf16 paged cache for the long-query requests of one step. Built on the host in the
-    metadata builder; the GPU copies are made by the first layer's forward (on the forward stream),
-    and the INT8 cache page ids are read from the step's block table by the dequantize kernel."""
-    src_req: np.ndarray         # [P] request of temporary page p
-    src_j: np.ndarray           # [P] page index of temporary page p inside that request
-    block_table: np.ndarray     # [num_reqs, max_pages] into the temporary cache (rows of short requests unused)
-    max_seqlen_k: int           # from the host-side upper bound
-    has_short: bool             # any request left for the INT8 kernel
-    block_size: int             # page size of both caches
+    """The long-query requests of one step, built on the host in the metadata builder (exact query
+    lengths; the sequence lengths may be upper bounds and only order the work). The GPU copies are made
+    by the first layer's forward, on the forward stream.
+
+    Prefill kernel: work(G, bm) lists the (request, row block of bm rows) pairs, heaviest first.
+    KVQ_LONG=fa2: src_req / src_j / block_table describe the temporary bf16 cache instead."""
+    q_lens: np.ndarray          # [num_reqs] query tokens per request
+    seq_lens: np.ndarray        # [num_reqs] host-side sequence lengths (exact or upper bounds)
+    has_short: bool             # any request left for the decode kernel
+    block_size: int             # page size
+    src_req: np.ndarray = None  # fa2 path: [P] request of temporary page p
+    src_j: np.ndarray = None    # fa2 path: [P] page index of temporary page p inside that request
+    block_table: np.ndarray = None  # fa2 path: [num_reqs, max_pages] into the temporary cache
+    max_seqlen_k: int = 0       # fa2 path: from the host-side upper bound
     _gpu: tuple = None
+    _work: dict = None
 
     def gpu(self, device):
         if self._gpu is None:
             self._gpu = tuple(torch.from_numpy(a).to(device) for a in (self.src_req, self.src_j, self.block_table))
         return self._gpu
 
+    def work(self, G, bm, device):
+        """[n, 2] int32 (request, row block) of the long requests on the GPU, cached per (G, bm). Blocks
+        that see more keys (later rows of longer sequences) come first, so the tail of the grid is short."""
+        if self._work is None:
+            self._work = {}
+        key = (G, bm)
+        if key not in self._work:
+            reqs = np.nonzero(self.q_lens > SHORT_Q)[0]
+            nblk = -(-(self.q_lens[reqs] * G) // bm)
+            req = np.repeat(reqs, nblk)
+            mb = np.arange(int(nblk.sum())) - np.repeat(np.cumsum(nblk) - nblk, nblk)
+            ql = self.q_lens[req]
+            t_last = np.minimum(ql - 1, (mb * bm + bm - 1) // G)
+            keys = self.seq_lens[req] - ql + 1 + t_last
+            order = np.argsort(-keys, kind="stable")
+            w = np.stack([req[order], mb[order]], 1).astype(np.int32)
+            self._work[key] = torch.from_numpy(np.ascontiguousarray(w)).to(device)
+        return self._work[key]
+
 
 def plan_long(query_start_loc_cpu, seq_lens_cpu, block_size):
-    """Page table of the temporary cache, or None when no request has more than SHORT_Q query tokens.
-    Host-side lengths (vLLM's CPU copies) size the cache, so this runs only outside full CUDA graphs.
-    They may be upper bounds (async spec decode assumes every draft is accepted): they only decide how
-    many pages to copy; the key counts FlashAttention uses come from the GPU lengths at forward time."""
+    """The step's long-query requests, or None when no request has more than SHORT_Q query tokens.
+    Runs on the host (vLLM's CPU copies), so only outside full CUDA graphs."""
     qsl = np.asarray(query_start_loc_cpu, dtype=np.int64)
     num_reqs = len(qsl) - 1
     q_lens = np.diff(qsl)
@@ -89,24 +132,46 @@ def plan_long(query_start_loc_cpu, seq_lens_cpu, block_size):
     if not long.any():
         return None
     seq = np.asarray(seq_lens_cpu, dtype=np.int64)[:num_reqs]
-    pages = np.where(long, -(-seq // block_size), 0)
-    off = np.cumsum(pages) - pages
-    total = int(pages.sum())
-    src_req = np.repeat(np.arange(num_reqs), pages).astype(np.int32)
-    src_j = (np.arange(total) - np.repeat(off, pages)).astype(np.int32)
-    # FlashAttention looks up a page for every row of a KV tile (up to 256 tokens), also past the last
-    # key of the request (those loads are masked, the page-table reads are not): keep the table at least
-    # one tile wider than the longest request; the extra entries point at temporary page 0.
-    bt = np.zeros((num_reqs, int(pages.max()) + -(-256 // block_size)), dtype=np.int32)
-    bt[src_req, src_j] = np.arange(total)
-    return LongPlan(src_req=src_req, src_j=src_j, block_table=bt, max_seqlen_k=int(seq[long].max()),
-                    has_short=bool((q_lens[~long] > 0).any()), block_size=block_size)
+    plan = LongPlan(q_lens=q_lens, seq_lens=seq, has_short=bool((q_lens[~long] > 0).any()), block_size=block_size)
+    if LONG_PATH == "fa2":
+        pages = np.where(long, -(-seq // block_size), 0)
+        off = np.cumsum(pages) - pages
+        total = int(pages.sum())
+        plan.src_req = np.repeat(np.arange(num_reqs), pages).astype(np.int32)
+        plan.src_j = (np.arange(total) - np.repeat(off, pages)).astype(np.int32)
+        # FlashAttention looks up a page for every row of a KV tile (up to 256 tokens), also past the last
+        # key of the request (those loads are masked, the page-table reads are not): keep the table at least
+        # one tile wider than the longest request; the extra entries point at temporary page 0.
+        bt = np.zeros((num_reqs, int(pages.max()) + -(-256 // block_size)), dtype=np.int32)
+        bt[plan.src_req, plan.src_j] = np.arange(total)
+        plan.block_table, plan.max_seqlen_k = bt, int(seq[long].max())
+    return plan
+
+
+def per_channel_scales(static, head_dim):
+    """[Hkv, D] K and V scales for the prefill kernel (per-head scales broadcast), cached in `static`."""
+    if "k_scale_pc" not in static:
+        static["k_scale_pc"] = static["k_scale"].float().expand(-1, head_dim).contiguous()
+        static["v_scale_pc"] = static["v_scale"].float().expand(-1, head_dim).contiguous()
+    return static["k_scale_pc"], static["v_scale_pc"]
+
+
+def prefill_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, plan, softmax_scale, static,
+                      qk=None, nw=None):
+    """The long requests of the batch on the prefill kernel (rows of short requests are not touched)."""
+    qk, nw = qk or PREFILL_QK, nw or PREFILL_NW
+    G = q.shape[1] // k_cache.shape[2]
+    work = plan.work(G, 16 * nw, q.device)
+    ks, vs = per_channel_scales(static, q.shape[-1])
+    prefill_ext().int8_prefill_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, work, ks, vs,
+                                         softmax_scale, SHORT_Q, qk == "i8", nw)
+    return out
 
 
 def long_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, max_query_len, plan, softmax_scale,
                    static):
-    """Dequantize the long requests' pages, then FlashAttention over the whole batch (short requests
-    read a few keys of temporary page 0 there and are overwritten by decode_attention afterwards)."""
+    """KVQ_LONG=fa2: dequantize the long requests' pages, then FlashAttention over the whole batch (short
+    requests read a few keys of temporary page 0 there and are overwritten by decode_attention afterwards)."""
     from vllm.v1.attention.backends.fa_utils import flash_attn_varlen_func, get_flash_attn_version
 
     bs, h, d = k_cache.shape[1:]
@@ -154,7 +219,7 @@ def check_inputs(q, k_cache, cu_seqlens_q, seq_lens, block_table, plan):
             errs.append(f"req {r}: {pages} pages > block_table width {bt.shape[1]}")
         elif pages and (int(bt[r, :pages].min()) < 0 or int(bt[r, :pages].max()) >= nb):
             errs.append(f"req {r} (q_len {ql}, seq_len {L}): page ids {bt[r, :pages].tolist()[:8]}... outside [0, {nb})")
-    if plan is not None:
+    if plan is not None and plan.src_req is not None:
         src_req, src_j = torch.from_numpy(plan.src_req).long(), torch.from_numpy(plan.src_j).long()
         sp = bt[src_req, src_j]
         if sp.numel() and (int(sp.min()) < 0 or int(sp.max()) >= nb):
@@ -175,8 +240,12 @@ def paged_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_tabl
     if os.environ.get("KVQ_DEBUG") == "1":
         check_inputs(q, k_cache, cu_seqlens_q, seq_lens, block_table, plan)
     if plan is not None:
-        long_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, max_query_len, plan,
-                       softmax_scale, static)
+        if LONG_PATH == "fa2":
+            long_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, max_query_len, plan,
+                           softmax_scale, static)
+        else:
+            prefill_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, plan, softmax_scale,
+                              static)
     if plan is None or plan.has_short:
         decode_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, softmax_scale, static,
                          segm, max_query_len)
