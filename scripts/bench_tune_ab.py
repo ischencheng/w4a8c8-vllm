@@ -9,7 +9,7 @@ Qwen2.5-7B shapes (28 q heads, 4 kv heads, D 128, block 16), batch {1, 32, 128} 
   KVQ_AB_QLENS="1,5"
 
 Every version is checked against the first one on the same inputs (max |diff| of the output) before
-timing. Prints one JSON line per (shape, q_len) with the median and min over rounds (us) and FA2 bf16.
+timing. KVQ_AB_GRAPH=1 (default) times CUDA-graph replays of 20 calls, i.e. GPU time without host launches. Prints one JSON line per (shape, q_len) with the median and min over rounds (us) and FA2 bf16.
 """
 import json
 import os
@@ -40,6 +40,27 @@ if os.environ.get("KVQ_AB_SHAPES"):
     shapes = [tuple(int(x) for x in s.split("x")) for s in os.environ["KVQ_AB_SHAPES"].split(",")]
 qlens = [int(x) for x in os.environ.get("KVQ_AB_QLENS", "1,5").split(",")]
 
+GRAPH = int(os.environ.get("KVQ_AB_GRAPH", 1))
+REPS = 20
+
+
+def graphed(fn):
+    """KVQ_AB_GRAPH=1 (default): REPS calls captured in one CUDA graph, timed by replay (decode runs in full
+    graphs in vLLM, so host launch overhead is not part of the comparison); returns (callable, calls)."""
+    if not GRAPH:
+        return fn, 1
+    s = torch.cuda.Stream()
+    s.wait_stream(torch.cuda.current_stream())
+    with torch.cuda.stream(s):
+        fn()
+    torch.cuda.current_stream().wait_stream(s)
+    g = torch.cuda.CUDAGraph()
+    with torch.cuda.graph(g):
+        for _ in range(REPS):
+            fn()
+    return g.replay, REPS
+
+
 for batch, ctx in shapes:
     for q_len in qlens:
         q, k, v, cu, sl, bt = case(batch, ctx, q_len)
@@ -59,14 +80,18 @@ for batch, ctx in shapes:
             calls[name]()
         torch.cuda.synchronize()
         diff = {name: (outs[name].float() - outs[order[0]].float()).abs().max().item() for name in order[1:]}
+        timed = {name: graphed(calls[name]) for name in order}
         times = {name: [] for name in order}
         for r in range(ROUNDS):
             for name in order[r % len(order):] + order[:r % len(order)]:
-                times[name].append(bench(calls[name]))
+                fn, reps = timed[name]
+                times[name].append(bench(fn) / reps)
         fo = torch.empty_like(q)
-        fa2 = bench(lambda: flash_attn_varlen_func(
+        fn, reps = graphed(lambda: flash_attn_varlen_func(
             q=q, k=k, v=v, out=fo, cu_seqlens_q=cu, max_seqlen_q=q_len, seqused_k=sl, max_seqlen_k=ctx,
             softmax_scale=SCALE, causal=True, block_table=bt, fa_version=2))
+        fa2 = bench(fn) / reps
+        del timed
         row = {"batch": batch, "ctx": ctx, "q_len": q_len, "split": segm is not None, "fa2": round(fa2, 1)}
         for name in order:
             row[name] = round(statistics.median(times[name]), 1)
