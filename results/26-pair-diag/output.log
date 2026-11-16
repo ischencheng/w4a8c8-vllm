@@ -1,0 +1,10 @@
+qwen2.5-7b loads without map_location
+ stats keys ['k_absmax', 'k_max', 'k_min', 'k_sum', 'v_absmax', 'v_max', 'v_min', 'v_sum', 'tokens'] {'k_absmax': ('torch.float32', 'cpu'), 'k_max': ('torch.float32', 'cpu'), 'k_min': ('torch.float32', 'cpu'), 'k_sum': ('torch.float64', 'cpu'), 'v_absmax': ('torch.float32', 'cpu'), 'v_max': ('torch.float32', 'cpu'), 'v_min': ('torch.float32', 'cpu'), 'v_sum': ('torch.float64', 'cpu')}
+ CPU rederive: layers with k differing 0 v differing 0
+ v file vs cpu 0.0 file k_scale dtype torch.float32
+r1-distill-qwen-7b loads without map_location
+ stats keys ['k_absmax', 'k_max', 'k_min', 'k_sum', 'v_absmax', 'v_max', 'v_min', 'v_sum', 'tokens'] {'k_absmax': ('torch.float32', 'cpu'), 'k_max': ('torch.float32', 'cpu'), 'k_min': ('torch.float32', 'cpu'), 'k_sum': ('torch.float64', 'cpu'), 'v_absmax': ('torch.float32', 'cpu'), 'v_max': ('torch.float32', 'cpu'), 'v_min': ('torch.float32', 'cpu'), 'v_sum': ('torch.float64', 'cpu')}
+ CPU rederive: layers with k differing 28 v differing 0
+ v file vs cpu 0.0 file k_scale dtype torch.float32
+
+[modal_app] exit=0 wall=4s

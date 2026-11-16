@@ -2,9 +2,9 @@
 # Prefill kernel end to end: prefill time (ctx x batch points, out_len 16) and capacity-bound throughput
 # (512 x 6k+1k) for FA2 bf16, the earlier long path (KVQ_LONG=fa2) and the prefill kernel, one container.
 set -x
-S=/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors
-INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
-OURS="--env KVQ_SCALES=$S --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel_smooth"
+# The int8 arm uses the project default (scripts/kvq_env.sh, RoPE-pair scales); its results/ from before
+# the switch were measured with KVQ_VARIANT=smooth.
+source scripts/kvq_env.sh
 PTS="4096:64,128;16384:16,32"
 if [ "${TESTS:-1}" = 1 ]; then
   python -m pytest -q --tb=line tests/test_prefill_kernel.py tests/test_cuda_kernels.py tests/test_cudagraph.py 2>&1 | tail -5

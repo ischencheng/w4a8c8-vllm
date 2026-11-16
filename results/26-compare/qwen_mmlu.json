@@ -1,0 +1,47 @@
+{
+ "a": "results/26-qwen-bf16/eval_qwen_bf16_mmlu.jsonl",
+ "b": "results/26-qwen-int8/eval_qwen_int8_mmlu.jsonl",
+ "prompts": 14042,
+ "samples_per_prompt": 1,
+ "acc_a": 0.7494658880501353,
+ "acc_b": 0.752741774675972,
+ "mean_tokens_a": 284.3265916536106,
+ "mean_tokens_b": 285.7082324455206,
+ "truncated_a": 31,
+ "truncated_b": 31,
+ "gained": 559,
+ "lost": 513,
+ "identical_outputs": 0.07014670274889617,
+ "by_category": {
+  "STEM": {
+   "n": 3018,
+   "acc_a": 0.8154406891981445,
+   "acc_b": 0.8170974155069582,
+   "gained": 92,
+   "lost": 87
+  },
+  "humanities": {
+   "n": 4705,
+   "acc_a": 0.6527098831030819,
+   "acc_b": 0.656960680127524,
+   "gained": 258,
+   "lost": 238
+  },
+  "other": {
+   "n": 3242,
+   "acc_a": 0.7800740283775447,
+   "acc_b": 0.7803824799506478,
+   "gained": 110,
+   "lost": 109
+  },
+  "social sciences": {
+   "n": 3077,
+   "acc_a": 0.8004549886252844,
+   "acc_b": 0.8069548261293468,
+   "gained": 99,
+   "lost": 79
+  }
+ },
+ "unparsed_a": 84,
+ "unparsed_b": 80
+}

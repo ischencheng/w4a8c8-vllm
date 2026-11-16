@@ -1,0 +1,39 @@
+{
+ "label": "qwen_bf16_k8",
+ "task": "gpqa",
+ "model": "Qwen/Qwen2.5-7B-Instruct",
+ "n_prompts": 198,
+ "n_samples": 1584,
+ "accuracy": 0.336489898989899,
+ "wall_s": 230.60390186309814,
+ "dp": 1,
+ "gen_tokens": 997387,
+ "truncated": 8,
+ "sampling": {
+  "temperature": 0.6,
+  "samples": 8,
+  "max_tokens": 2048
+ },
+ "env": [],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false
+ },
+ "unparsed": 9,
+ "by_category": {
+  "Biology": {
+   "n": 152,
+   "accuracy": 0.4934210526315789
+  },
+  "Chemistry": {
+   "n": 744,
+   "accuracy": 0.23655913978494625
+  },
+  "Physics": {
+   "n": 688,
+   "accuracy": 0.40988372093023256
+  }
+ }
+}

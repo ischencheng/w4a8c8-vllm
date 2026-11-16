@@ -2,14 +2,16 @@
 
 Run with  kv_cache_dtype="int8_static", attention_config={"backend": "CUSTOM"}  and
   KVQ_SCALES  calibrated scales (safetensors, see kvq/scales.py)
-  KVQ_CFG     numerics of the INT8 path, a name from kvq.int8_ref.CONFIGS (default B_channel_smooth)
+  KVQ_CFG     numerics of the INT8 path, a name from kvq.int8_ref.CONFIGS (default B_channel: per-channel
+              K / V scales without smooth-K, which the RoPE-pair scales need; B_channel_smooth goes with
+              the *_max_smooth scale files)
   KVQ_KERNEL  "cuda" (default, kvq/cuda_kernels.py) or "torch" (the stage-6 PyTorch path)
 
 What changes compared with vLLM's Triton backend, whose metadata it reuses (the stage-6 list):
   (a) the cache is allocated as int8 (patch: CacheDType "int8_static" -> torch.int8), so the
       same memory holds twice the blocks;
   (b)/(e) do_kv_cache_update quantizes the new K/V with the static scales before writing,
-      for prefill and decode alike (K first has the smooth-K mean removed);
+      for prefill and decode alike (with smooth-K configs, K first has its mean removed);
   (c) long queries (prefill, chunked prefill) read the int8 cache too: below sm_90 the CUDA path
       runs the prefill kernel (kvq/cuda/int8_prefill.cu) on the int8 pages, with no temporary bf16
       copy; on sm_90+ (and with KVQ_LONG=fa2) their pages are dequantized into a bf16 cache for
@@ -33,6 +35,7 @@ from vllm.v1.attention.backends.triton_attn import (
 from kvq import cuda_kernels, quant, scales
 from kvq.int8_ref import CONFIGS, paged_static_attention
 
+DEFAULT_CFG = "B_channel"  # pairs with calibrate.py's *_per_channel_rope_pair scales (the default)
 logger = init_logger("vllm.kvq")  # under "vllm" so vLLM's log handler prints it
 _SCALES_CACHE = {}
 
@@ -109,7 +112,7 @@ class Int8StaticBuilder(TritonAttentionMetadataBuilder):
             ctx[name].impl.set_static(scales.for_layer(src, key, rank, size, device))
         logger.info("kvq: static INT8 scales for %d layers from %s (tp %d/%d, cfg %s, kernel %s)",
                     len(layer_names), os.environ["KVQ_SCALES"], rank, size,
-                    os.environ.get("KVQ_CFG", "B_channel_smooth"), _kernel())
+                    os.environ.get("KVQ_CFG", DEFAULT_CFG), _kernel())
 
     def build(self, common_prefix_len, common_attn_metadata, fast_build=False):
         md = super().build(common_prefix_len, common_attn_metadata, fast_build)
@@ -136,7 +139,7 @@ class Int8StaticImpl(TritonAttentionImpl):
             raise NotImplementedError(f"kvq INT8 backend: sliding window {window + 1} < max_model_len {max_len}")
         if self.logits_soft_cap or self.alibi_slopes is not None or self.sinks is not None:
             raise NotImplementedError("kvq INT8 backend: no logits soft-cap, ALiBi or attention sinks")
-        self.cfg = CONFIGS[os.environ.get("KVQ_CFG", "B_channel_smooth")]
+        self.cfg = CONFIGS[os.environ.get("KVQ_CFG", DEFAULT_CFG)]
         self.kernel = _kernel()
         self.static = None
         if self.kernel == "cuda":

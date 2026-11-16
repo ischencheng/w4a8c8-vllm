@@ -1,0 +1,40 @@
+{
+ "a": "results/26-qwen-bf16/eval_qwen_bf16_gpqa.jsonl",
+ "b": "results/26-qwen-int8/eval_qwen_int8_gpqa.jsonl",
+ "prompts": 198,
+ "samples_per_prompt": 1,
+ "acc_a": 0.3282828282828283,
+ "acc_b": 0.3888888888888889,
+ "mean_tokens_a": 612.9949494949495,
+ "mean_tokens_b": 631.9090909090909,
+ "truncated_a": 0,
+ "truncated_b": 1,
+ "gained": 30,
+ "lost": 18,
+ "identical_outputs": 0.010101010101010102,
+ "by_category": {
+  "Biology": {
+   "n": 19,
+   "acc_a": 0.5789473684210527,
+   "acc_b": 0.631578947368421,
+   "gained": 3,
+   "lost": 2
+  },
+  "Chemistry": {
+   "n": 93,
+   "acc_a": 0.24731182795698925,
+   "acc_b": 0.3010752688172043,
+   "gained": 15,
+   "lost": 10
+  },
+  "Physics": {
+   "n": 86,
+   "acc_a": 0.36046511627906974,
+   "acc_b": 0.43023255813953487,
+   "gained": 12,
+   "lost": 6
+  }
+ },
+ "unparsed_a": 1,
+ "unparsed_b": 0
+}

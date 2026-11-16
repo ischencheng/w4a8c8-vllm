@@ -1,0 +1,6 @@
+..........................                                               [100%]
+26 passed in 1.13s
+{"cpu": "unknown", "machine": "x86_64", "torch_cpu_capability": "AVX2", "qwen2.5-7b": {"k_layers_bit_equal": 0, "v_layers_bit_equal": 28, "layers": 28}, "r1-distill-qwen-7b": {"k_layers_bit_equal": 6, "v_layers_bit_equal": 28, "layers": 28}}
+{"model": "microsoft/Phi-3.5-mini-instruct", "model_type": "phi3", "config": {"style": "neox", "rotary_dim": 96, "head_dim": 96}, "runtime": {"style": "neox", "rotary_dim": 96, "head_dim": 96, "class": "Phi3LongRoPEScaledRotaryEmbedding"}, "match": true}
+
+[modal_app] exit=0 wall=68s

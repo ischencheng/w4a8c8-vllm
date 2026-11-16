@@ -1,0 +1,51 @@
+{
+ "label": "qwen_int8",
+ "task": "mmlu",
+ "model": "Qwen/Qwen2.5-7B-Instruct",
+ "n_prompts": 64,
+ "n_samples": 64,
+ "accuracy": 0.78125,
+ "wall_s": 54.613438844680786,
+ "dp": 1,
+ "gen_tokens": 16927,
+ "truncated": 0,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel_smooth"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "unparsed": 0,
+ "by_category": {
+  "STEM": {
+   "n": 11,
+   "accuracy": 0.8181818181818182
+  },
+  "humanities": {
+   "n": 23,
+   "accuracy": 0.7391304347826086
+  },
+  "other": {
+   "n": 16,
+   "accuracy": 0.75
+  },
+  "social sciences": {
+   "n": 14,
+   "accuracy": 0.8571428571428571
+  }
+ }
+}

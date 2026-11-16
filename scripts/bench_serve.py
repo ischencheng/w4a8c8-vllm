@@ -13,11 +13,15 @@ import time
 import urllib.request
 from pathlib import Path
 
-S = "/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors"
+# int8 is the project default (RoPE-pair K scales, no smooth-K; scripts/kvq_env.sh), int8_smooth the earlier
+# default (results from before the switch used it as "int8").
+S = "/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors"
+S_SMOOTH = "/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors"
+INT8_ARGS = ["--kv-cache-dtype", "int8_static", "--attention-config", '{"backend":"CUSTOM"}']
 ARMS = {
     "bf16": ({}, []),
-    "int8": ({"KVQ_SCALES": S, "KVQ_CFG": "B_channel_smooth", "KVQ_KERNEL": "cuda"},
-             ["--kv-cache-dtype", "int8_static", "--attention-config", '{"backend":"CUSTOM"}']),
+    "int8": ({"KVQ_SCALES": S, "KVQ_CFG": "B_channel", "KVQ_KERNEL": "cuda"}, INT8_ARGS),
+    "int8_smooth": ({"KVQ_SCALES": S_SMOOTH, "KVQ_CFG": "B_channel_smooth", "KVQ_KERNEL": "cuda"}, INT8_ARGS),
 }
 
 
