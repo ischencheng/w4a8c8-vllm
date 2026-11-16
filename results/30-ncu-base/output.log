@@ -1,0 +1,131 @@
+NVIDIA (R) Nsight Compute Command Line Profiler
+Copyright (c) 2018-2025 NVIDIA Corporation
+Version 2025.3.1.0 (build 36398880) (public-release)
+name, clocks.current.sm [MHz], clocks.max.sm [MHz], clocks.current.memory [MHz], memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 210 MHz, 1410 MHz, 1593 MHz, 81920 MiB
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 32 (/usr/bin/python3.12)
+==PROF== Profiling "int8_decode_attn_kernel": 0%....50%....100% - 51 passes
+==PROF== Profiling "split_reduce_kernel": 0%....50%....100% - 51 passes
+profiled batch 1 ctx 1024 q_len 1 split True kv_bytes 1048576
+==PROF== Profiling "int8_decode_attn_kernel": 0%....50%....100% - 51 passes
+==PROF== Profiling "split_reduce_kernel": 0%....50%....100% - 50 passes
+profiled batch 1 ctx 4096 q_len 1 split True kv_bytes 4194304
+==PROF== Profiling "int8_decode_attn_kernel": 0%....50%....100% - 51 passes
+==PROF== Profiling "split_reduce_kernel": 0%....50%....100% - 51 passes
+profiled batch 1 ctx 32768 q_len 1 split True kv_bytes 33554432
+==PROF== Profiling "int8_decode_attn_kernel": 0%....50%....100% - 51 passes
+==PROF== Profiling "split_reduce_kernel": 0%....50%....100% - 51 passes
+profiled batch 32 ctx 1024 q_len 1 split True kv_bytes 33554432
+==PROF== Profiling "int8_decode_attn_kernel": 0%....50%....100% - 51 passes
+==PROF== Profiling "split_reduce_kernel": 0%....50%....100% - 50 passes
+profiled batch 32 ctx 4096 q_len 1 split True kv_bytes 134217728
+==PROF== Profiling "int8_decode_attn_kernel": 0%....50%....100% - 51 passes
+==PROF== Profiling "split_reduce_kernel": 0%....50%....100% - 51 passes
+profiled batch 32 ctx 32768 q_len 1 split True kv_bytes 1073741824
+==PROF== Profiling "int8_decode_attn_kernel": 0%....50%....100% - 51 passes
+profiled batch 128 ctx 1024 q_len 1 split False kv_bytes 134217728
+==PROF== Profiling "int8_decode_attn_kernel": 0%....50%....100% - 51 passes
+profiled batch 128 ctx 4096 q_len 1 split False kv_bytes 536870912
+==PROF== Profiling "int8_decode_attn_kernel": 0%....50%....100% - 51 passes
+profiled batch 128 ctx 32768 q_len 1 split False kv_bytes 4294967296
+==PROF== Profiling "int8_decode_attn_kernel": 0%....50%....100% - 51 passes
+==PROF== Profiling "split_reduce_kernel": 0%....50%....100% - 51 passes
+profiled batch 1 ctx 4096 q_len 5 split True kv_bytes 4194304
+==PROF== Profiling "int8_decode_attn_kernel": 0%....50%....100% - 51 passes
+profiled batch 32 ctx 4096 q_len 5 split False kv_bytes 134217728
+==PROF== Disconnected from process 32
+==PROF== Report: /tmp/out/reports/full_base.ncu-rep
+[base.0_int8_decode_attn_kernel] full_base.ncu-rep: 1735 metrics, kernel int8_decode_attn_kernel
+  -> metrics_all_base.0_int8_decode_attn_kernel.json (1735 metrics)
+  -> metrics_key_base.0_int8_decode_attn_kernel.{json,txt}
+  -> rules_base.0_int8_decode_attn_kernel.txt (16 results)
+[base.1_split_reduce_kernel] full_base.ncu-rep: 1735 metrics, kernel split_reduce_kernel
+  -> metrics_all_base.1_split_reduce_kernel.json (1735 metrics)
+  -> metrics_key_base.1_split_reduce_kernel.{json,txt}
+  -> rules_base.1_split_reduce_kernel.txt (14 results)
+[base.2_int8_decode_attn_kernel] full_base.ncu-rep: 1735 metrics, kernel int8_decode_attn_kernel
+  -> metrics_all_base.2_int8_decode_attn_kernel.json (1735 metrics)
+  -> metrics_key_base.2_int8_decode_attn_kernel.{json,txt}
+  -> rules_base.2_int8_decode_attn_kernel.txt (17 results)
+[base.3_split_reduce_kernel] full_base.ncu-rep: 1735 metrics, kernel split_reduce_kernel
+  -> metrics_all_base.3_split_reduce_kernel.json (1735 metrics)
+  -> metrics_key_base.3_split_reduce_kernel.{json,txt}
+  -> rules_base.3_split_reduce_kernel.txt (15 results)
+[base.4_int8_decode_attn_kernel] full_base.ncu-rep: 1735 metrics, kernel int8_decode_attn_kernel
+  -> metrics_all_base.4_int8_decode_attn_kernel.json (1735 metrics)
+  -> metrics_key_base.4_int8_decode_attn_kernel.{json,txt}
+  -> rules_base.4_int8_decode_attn_kernel.txt (16 results)
+[base.5_split_reduce_kernel] full_base.ncu-rep: 1735 metrics, kernel split_reduce_kernel
+  -> metrics_all_base.5_split_reduce_kernel.json (1735 metrics)
+  -> metrics_key_base.5_split_reduce_kernel.{json,txt}
+  -> rules_base.5_split_reduce_kernel.txt (15 results)
+[base.6_int8_decode_attn_kernel] full_base.ncu-rep: 1735 metrics, kernel int8_decode_attn_kernel
+  -> metrics_all_base.6_int8_decode_attn_kernel.json (1735 metrics)
+  -> metrics_key_base.6_int8_decode_attn_kernel.{json,txt}
+  -> rules_base.6_int8_decode_attn_kernel.txt (12 results)
+[base.7_split_reduce_kernel] full_base.ncu-rep: 1735 metrics, kernel split_reduce_kernel
+  -> metrics_all_base.7_split_reduce_kernel.json (1735 metrics)
+  -> metrics_key_base.7_split_reduce_kernel.{json,txt}
+  -> rules_base.7_split_reduce_kernel.txt (13 results)
+[base.8_int8_decode_attn_kernel] full_base.ncu-rep: 1735 metrics, kernel int8_decode_attn_kernel
+  -> metrics_all_base.8_int8_decode_attn_kernel.json (1735 metrics)
+  -> metrics_key_base.8_int8_decode_attn_kernel.{json,txt}
+  -> rules_base.8_int8_decode_attn_kernel.txt (12 results)
+[base.9_split_reduce_kernel] full_base.ncu-rep: 1735 metrics, kernel split_reduce_kernel
+  -> metrics_all_base.9_split_reduce_kernel.json (1735 metrics)
+  -> metrics_key_base.9_split_reduce_kernel.{json,txt}
+  -> rules_base.9_split_reduce_kernel.txt (13 results)
+[base.10_int8_decode_attn_kernel] full_base.ncu-rep: 1735 metrics, kernel int8_decode_attn_kernel
+  -> metrics_all_base.10_int8_decode_attn_kernel.json (1735 metrics)
+  -> metrics_key_base.10_int8_decode_attn_kernel.{json,txt}
+  -> rules_base.10_int8_decode_attn_kernel.txt (13 results)
+[base.11_split_reduce_kernel] full_base.ncu-rep: 1735 metrics, kernel split_reduce_kernel
+  -> metrics_all_base.11_split_reduce_kernel.json (1735 metrics)
+  -> metrics_key_base.11_split_reduce_kernel.{json,txt}
+  -> rules_base.11_split_reduce_kernel.txt (13 results)
+[base.12_int8_decode_attn_kernel] full_base.ncu-rep: 1735 metrics, kernel int8_decode_attn_kernel
+  -> metrics_all_base.12_int8_decode_attn_kernel.json (1735 metrics)
+  -> metrics_key_base.12_int8_decode_attn_kernel.{json,txt}
+  -> rules_base.12_int8_decode_attn_kernel.txt (18 results)
+[base.13_int8_decode_attn_kernel] full_base.ncu-rep: 1735 metrics, kernel int8_decode_attn_kernel
+  -> metrics_all_base.13_int8_decode_attn_kernel.json (1735 metrics)
+  -> metrics_key_base.13_int8_decode_attn_kernel.{json,txt}
+  -> rules_base.13_int8_decode_attn_kernel.txt (17 results)
+[base.14_int8_decode_attn_kernel] full_base.ncu-rep: 1735 metrics, kernel int8_decode_attn_kernel
+  -> metrics_all_base.14_int8_decode_attn_kernel.json (1735 metrics)
+  -> metrics_key_base.14_int8_decode_attn_kernel.{json,txt}
+  -> rules_base.14_int8_decode_attn_kernel.txt (17 results)
+[base.15_int8_decode_attn_kernel] full_base.ncu-rep: 1735 metrics, kernel int8_decode_attn_kernel
+  -> metrics_all_base.15_int8_decode_attn_kernel.json (1735 metrics)
+  -> metrics_key_base.15_int8_decode_attn_kernel.{json,txt}
+  -> rules_base.15_int8_decode_attn_kernel.txt (17 results)
+[base.16_split_reduce_kernel] full_base.ncu-rep: 1735 metrics, kernel split_reduce_kernel
+  -> metrics_all_base.16_split_reduce_kernel.json (1735 metrics)
+  -> metrics_key_base.16_split_reduce_kernel.{json,txt}
+  -> rules_base.16_split_reduce_kernel.txt (14 results)
+[base.17_int8_decode_attn_kernel] full_base.ncu-rep: 1735 metrics, kernel int8_decode_attn_kernel
+  -> metrics_all_base.17_int8_decode_attn_kernel.json (1735 metrics)
+  -> metrics_key_base.17_int8_decode_attn_kernel.{json,txt}
+  -> rules_base.17_int8_decode_attn_kernel.txt (15 results)
+compare -> /tmp/out/analysis/compare_base.0_int8_decode_attn_kernel_and_17_more.txt
+[base.0_int8_decode_attn_kernel] -> /tmp/out/analysis/stall_hotspots_base.0_int8_decode_attn_kernel.txt (48 distinct lines)
+[base.1_split_reduce_kernel] -> /tmp/out/analysis/stall_hotspots_base.1_split_reduce_kernel.txt (5 distinct lines)
+[base.2_int8_decode_attn_kernel] -> /tmp/out/analysis/stall_hotspots_base.2_int8_decode_attn_kernel.txt (66 distinct lines)
+[base.3_split_reduce_kernel] -> /tmp/out/analysis/stall_hotspots_base.3_split_reduce_kernel.txt (10 distinct lines)
+[base.4_int8_decode_attn_kernel] -> /tmp/out/analysis/stall_hotspots_base.4_int8_decode_attn_kernel.txt (97 distinct lines)
+[base.5_split_reduce_kernel] -> /tmp/out/analysis/stall_hotspots_base.5_split_reduce_kernel.txt (11 distinct lines)
+[base.6_int8_decode_attn_kernel] -> /tmp/out/analysis/stall_hotspots_base.6_int8_decode_attn_kernel.txt (127 distinct lines)
+[base.7_split_reduce_kernel] -> /tmp/out/analysis/stall_hotspots_base.7_split_reduce_kernel.txt (13 distinct lines)
+[base.8_int8_decode_attn_kernel] -> /tmp/out/analysis/stall_hotspots_base.8_int8_decode_attn_kernel.txt (133 distinct lines)
+[base.9_split_reduce_kernel] -> /tmp/out/analysis/stall_hotspots_base.9_split_reduce_kernel.txt (9 distinct lines)
+[base.10_int8_decode_attn_kernel] -> /tmp/out/analysis/stall_hotspots_base.10_int8_decode_attn_kernel.txt (143 distinct lines)
+[base.11_split_reduce_kernel] -> /tmp/out/analysis/stall_hotspots_base.11_split_reduce_kernel.txt (13 distinct lines)
+[base.12_int8_decode_attn_kernel] -> /tmp/out/analysis/stall_hotspots_base.12_int8_decode_attn_kernel.txt (132 distinct lines)
+[base.13_int8_decode_attn_kernel] -> /tmp/out/analysis/stall_hotspots_base.13_int8_decode_attn_kernel.txt (132 distinct lines)
+[base.14_int8_decode_attn_kernel] -> /tmp/out/analysis/stall_hotspots_base.14_int8_decode_attn_kernel.txt (133 distinct lines)
+[base.15_int8_decode_attn_kernel] -> /tmp/out/analysis/stall_hotspots_base.15_int8_decode_attn_kernel.txt (91 distinct lines)
+[base.16_split_reduce_kernel] -> /tmp/out/analysis/stall_hotspots_base.16_split_reduce_kernel.txt (10 distinct lines)
+[base.17_int8_decode_attn_kernel] -> /tmp/out/analysis/stall_hotspots_base.17_int8_decode_attn_kernel.txt (124 distinct lines)
+
+[modal_app] exit=0 wall=166s

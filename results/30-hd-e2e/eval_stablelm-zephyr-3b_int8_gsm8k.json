@@ -1,0 +1,26 @@
+{
+ "label": "stablelm-zephyr-3b_int8",
+ "task": "gsm8k",
+ "model": "stabilityai/stablelm-zephyr-3b",
+ "n_prompts": 1319,
+ "n_samples": 1319,
+ "accuracy": 0.45109931766489764,
+ "wall_s": 91.33546876907349,
+ "dp": 1,
+ "gen_tokens": 322759,
+ "env": [
+  "KVQ_SCALES=/cache/scales/stablelm-zephyr-3b/math_per_channel_max_smooth.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel_smooth"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ }
+}

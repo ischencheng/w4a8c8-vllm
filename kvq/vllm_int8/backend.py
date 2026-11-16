@@ -64,6 +64,10 @@ class Int8StaticBackend(TritonAttentionBackend):
     def customize_spec(cls, spec):
         return spec  # scales live in the backend, not inside the KV pages
 
+    @classmethod
+    def supports_head_size(cls, head_size: int) -> bool:
+        return head_size in cuda_kernels.HEAD_DIMS  # what the CUDA kernels are instantiated for
+
 
 class Int8StaticBuilder(TritonAttentionMetadataBuilder):
     """Metadata as for the Triton backend (lengths, block table, split-KV scratch) plus, for a
@@ -119,6 +123,15 @@ class Int8StaticImpl(TritonAttentionImpl):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         assert self.kv_cache_dtype == "int8_static", self.kv_cache_dtype
+        # Attention variants the INT8 paths do not implement: refuse them instead of ignoring them.
+        from vllm.config import get_current_vllm_config
+
+        max_len = get_current_vllm_config().model_config.max_model_len
+        window = self.sliding_window[0]
+        if window >= 0 and window + 1 < max_len:   # a window at least as long as the context is no window
+            raise NotImplementedError(f"kvq INT8 backend: sliding window {window + 1} < max_model_len {max_len}")
+        if self.logits_soft_cap or self.alibi_slopes is not None or self.sinks is not None:
+            raise NotImplementedError("kvq INT8 backend: no logits soft-cap, ALiBi or attention sinks")
         self.cfg = CONFIGS[os.environ.get("KVQ_CFG", "B_channel_smooth")]
         self.kernel = _kernel()
         self.static = None

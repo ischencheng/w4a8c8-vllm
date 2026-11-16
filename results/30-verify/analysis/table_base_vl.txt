@@ -1,0 +1,12 @@
+shape                                        us  dram%   GB/s  occT  occA regs smemKB lim r/s issue%  bankcf  top stalls (% of samples)
+batch 1 ctx 1024 q_len 1 split True        11.5    4.7     96  12.5   5.9  167   74.8   3/  2   13.9   32768  wait 27, barrier 22, selected 15, imc_miss 14
+batch 1 ctx 4096 q_len 1 split True        14.8   14.1    288  12.5   5.9  167   74.8   3/  2   18.4   57344  wait 26, selected 19, long_scoreboard 16, imc_miss 11
+batch 1 ctx 32768 q_len 1 split True       53.4   33.2    629  12.5   6.1  167   74.8   3/  2   23.4  286720  long_scoreboard 33, selected 25, wait 23, short_scoreboard 8
+batch 32 ctx 1024 q_len 1 split True       93.1   20.2    364  12.5  11.1  167   74.8   3/  2   27.0 1075738  wait 28, barrier 28, selected 16, short_scoreboard 7
+batch 32 ctx 4096 q_len 1 split True      133.8   52.3   1007  12.5  11.5  167   74.8   3/  2   33.6 1868554  wait 28, long_scoreboard 19, selected 15, barrier 10
+batch 32 ctx 32768 q_len 1 split True     660.7   80.8   1632  12.5  12.1  167   74.8   3/  2   34.5 9216329  long_scoreboard 38, wait 20, selected 17, short_scoreboard 8
+batch 128 ctx 1024 q_len 1 split False    109.6   61.9   1234  12.5  11.2  167   74.8   3/  2   32.3 1246286  long_scoreboard 35, wait 22, selected 17, short_scoreboard 7
+batch 128 ctx 4096 q_len 1 split False    355.1   74.8   1516  12.5  11.9  167   74.8   3/  2   35.3 4392049  long_scoreboard 38, wait 20, selected 19, short_scoreboard 7
+batch 128 ctx 32768 q_len 1 split False   2723.8   77.5   1579  12.5  12.1  167   74.8   3/  2   33.6 33751923  long_scoreboard 44, wait 18, selected 18, short_scoreboard 7
+batch 1 ctx 4096 q_len 5 split True        20.8   20.5    206  12.5  10.4  167   74.8   3/  2   23.7  213413  long_scoreboard 21, wait 20, selected 14, drain 10
+batch 32 ctx 4096 q_len 5 split False     216.2   63.4   1276  12.5  11.5  167   74.8   3/  2   40.1 3369189  long_scoreboard 25, wait 24, selected 22, short_scoreboard 10

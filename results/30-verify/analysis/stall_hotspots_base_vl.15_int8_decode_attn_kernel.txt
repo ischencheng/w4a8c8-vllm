@@ -1,0 +1,196 @@
+===== Stall hotspots for base_vl.15_int8_decode_attn_kernel =====
+Kernel: int8_decode_attn_kernel
+Total distinct (file, line) entries: 89
+
+Rank      Total File                            Line  Breakdown (stall: count)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+   0        138 base.cu                          208  long_scoreboard: 132, wait: 5, not_selected: 1
+   1        116 base.cu                          439  drain: 114, wait: 1, branch_resolving: 1
+   2        113 sm_30_intrinsics.hpp             449  wait: 50, branch_resolving: 27, not_selected: 12, no_instructions: 10, selected: 8, math_pipe_throttle: 3, dispatch_stall: 3
+   3         81 base.cu                          461  mio_throttle: 28, wait: 15, lg_throttle: 15, short_scoreboard: 11, selected: 11, not_selected: 1
+   4         79 base.cu                          247  long_scoreboard: 75, wait: 4
+   5         53 base.cu                          146  short_scoreboard: 17, mio_throttle: 16, wait: 11, selected: 8, not_selected: 1
+   6         40 base.cu                          227  long_scoreboard: 12, mio_throttle: 7, selected: 7, wait: 6, dispatch_stall: 4, lg_throttle: 2, short_scoreboard: 1, math_pipe_throttle: 1
+   7         37 base.cu                          259  wait: 13, selected: 10, branch_resolving: 8, short_scoreboard: 2, mio_throttle: 2, math_pipe_throttle: 1, not_selected: 1
+   8         34 base.cu                          291  barrier: 25, selected: 4, wait: 2, math_pipe_throttle: 2, not_selected: 1
+   9         25 base.cu                          311  wait: 9, mio_throttle: 8, short_scoreboard: 4, selected: 4
+  10         23 base.cu                          228  long_scoreboard: 13, wait: 4, lg_throttle: 3, selected: 2, dispatch_stall: 1
+  11         23 base.cu                          258  wait: 9, selected: 6, branch_resolving: 3, math_pipe_throttle: 2, short_scoreboard: 1, not_selected: 1, no_instructions: 1
+  12         19 base.cu                          390  wait: 11, selected: 5, mio_throttle: 2, not_selected: 1
+  13         18 base.cu                          391  wait: 9, selected: 5, short_scoreboard: 2, not_selected: 1, mio_throttle: 1
+  14         18 base.cu                          312  wait: 6, mio_throttle: 6, selected: 6
+  15         14 base.cu                           40  short_scoreboard: 7, selected: 5, not_selected: 1, math_pipe_throttle: 1
+  16         14 base.cu                          388  wait: 8, selected: 4, mio_throttle: 2
+  17         13 base.cu                          322  selected: 7, wait: 3, mio_throttle: 2, math_pipe_throttle: 1
+  18         10 base.cu                          250  long_scoreboard: 7, wait: 1, math_pipe_throttle: 1, selected: 1
+  19         10 base.cu                          248  lg_throttle: 5, wait: 4, selected: 1
+  20          9 base.cu                          345  wait: 3, branch_resolving: 3, selected: 2, short_scoreboard: 1
+  21          9 base.cu                          349  short_scoreboard: 4, selected: 4, not_selected: 1
+  22          9 base.cu                          241  wait: 7, math_pipe_throttle: 2
+  23          9 base.cu                          321  selected: 6, mio_throttle: 2, wait: 1
+  24          9 base.cu                          389  wait: 4, selected: 4, dispatch_stall: 1
+  25          8 base.cu                          278  wait: 4, selected: 2, math_pipe_throttle: 2
+  26          8 base.cu                          410  barrier: 5, wait: 2, selected: 1
+  27          8 base.cu                          423  wait: 4, selected: 3, mio_throttle: 1
+  28          8 base.cu                          153  mio_throttle: 6, not_selected: 1, dispatch_stall: 1
+  29          7 base.cu                           35  short_scoreboard: 4, wait: 2, selected: 1
+
+
+===== Per-stall-type top lines =====
+
+--- long_scoreboard ---
+       132  base.cu:208
+        75  base.cu:247
+        13  base.cu:228
+        12  base.cu:227
+         7  base.cu:250
+         2  base.cu:294
+         2  base.cu:300
+         2  base.cu:454
+
+--- short_scoreboard ---
+        17  base.cu:146
+        11  base.cu:461
+         7  base.cu:40
+         4  base.cu:35
+         4  base.cu:311
+         4  base.cu:349
+         4  base.cu:376
+         3  base.cu:253
+         3  base.cu:355
+         2  base.cu:259
+
+--- wait ---
+        50  sm_30_intrinsics.hpp:449
+        15  base.cu:461
+        13  base.cu:259
+        11  base.cu:146
+        11  base.cu:390
+         9  base.cu:258
+         9  base.cu:311
+         9  base.cu:391
+         8  base.cu:388
+         7  base.cu:241
+
+--- math_pipe_throttle ---
+         3  sm_30_intrinsics.hpp:449
+         2  base.cu:258
+         2  base.cu:241
+         2  base.cu:278
+         2  base.cu:291
+         1  base.cu:227
+         1  base.cu:250
+         1  base.cu:40
+         1  base.cu:259
+         1  base.cu:322
+
+--- mio_throttle ---
+        28  base.cu:461
+        16  base.cu:146
+         8  base.cu:311
+         7  base.cu:227
+         6  base.cu:312
+         6  base.cu:153
+         3  base.cu:350
+         2  base.cu:259
+         2  base.cu:39
+         2  base.cu:321
+
+--- lg_throttle ---
+        15  base.cu:461
+         5  base.cu:248
+         4  base.cu:230
+         3  base.cu:228
+         2  base.cu:227
+         1  base.cu:207
+
+--- not_selected ---
+        12  sm_30_intrinsics.hpp:449
+         1  base.cu:208
+         1  base.cu:40
+         1  base.cu:259
+         1  base.cu:258
+         1  base.cu:349
+         1  base.cu:391
+         1  base.cu:461
+         1  base.cu:146
+         1  base.cu:291
+
+--- dispatch_stall ---
+         4  base.cu:227
+         3  sm_30_intrinsics.hpp:449
+         1  base.cu:228
+         1  base.cu:192
+         1  base.cu:389
+         1  base.cu:153
+
+--- drain ---
+       114  base.cu:439
+
+--- no_instructions ---
+        10  sm_30_intrinsics.hpp:449
+         5  base.cu:170
+         1  base.cu:258
+         1  base.cu:192
+         1  base.cu:295
+
+--- selected ---
+        11  base.cu:461
+        10  base.cu:259
+         8  base.cu:146
+         8  sm_30_intrinsics.hpp:449
+         7  base.cu:227
+         7  base.cu:322
+         6  base.cu:258
+         6  base.cu:312
+         6  base.cu:321
+         5  base.cu:40
+
+--- branch_resolving ---
+        27  sm_30_intrinsics.hpp:449
+         8  base.cu:259
+         3  base.cu:258
+         3  base.cu:345
+         2  base.cu:205
+         2  base.cu:400
+         1  base.cu:254
+         1  base.cu:439
+         1  base.cu:295
+
+--- barrier ---
+        25  base.cu:291
+         5  base.cu:410
+         1  base.cu:430
+
+
+===== Executed instructions per line (inst_executed, 2314368 warp-level) =====
+        126976    5.5%  sm_30_intrinsics.hpp:449
+        103680    4.5%  base.cu:227
+         90624    3.9%  base.cu:228
+         77312    3.3%  base.cu:259
+         75776    3.3%  base.cu:258
+         73728    3.2%  base.cu:336
+         73728    3.2%  base.cu:389
+         73728    3.2%  base.cu:391
+         73728    3.2%  base.cu:390
+         73728    3.2%  base.cu:388
+         70848    3.1%  base.cu:461
+         61440    2.7%  base.cu:335
+         55296    2.4%  base.cu:311
+         49920    2.2%  base.cu:422
+         49152    2.1%  base.cu:322
+         49152    2.1%  base.cu:321
+         49152    2.1%  base.cu:423
+         38400    1.7%  base.cu:344
+         37632    1.6%  base.cu:291
+         36864    1.6%  base.cu:349
+         36864    1.6%  base.cu:350
+         32832    1.4%  base.cu:146
+         30720    1.3%  base.cu:49
+         30720    1.3%  base.cu:278
+         29184    1.3%  base.cu:345
+         26688    1.2%  base.cu:248
+         25344    1.1%  base.cu:247
+         24576    1.1%  base.cu:40
+         24576    1.1%  base.cu:312
+         24576    1.1%  base.cu:35

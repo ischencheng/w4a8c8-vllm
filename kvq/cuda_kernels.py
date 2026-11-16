@@ -19,6 +19,7 @@ import torch
 # q_len at or below this: INT8 kernel; above: dequantize + FlashAttention. KVQ_SHORT_Q=1000000 puts
 # every row on the INT8 kernel (teacher-forced NLL of the decode numerics; slow for long prompts).
 SHORT_Q = int(os.environ.get("KVQ_SHORT_Q", 8))
+HEAD_DIMS = (64, 80, 96, 128, 256)  # head sizes the kernels are instantiated for (int8_kv.cu: with_head_dim)
 
 _EXT = None
 

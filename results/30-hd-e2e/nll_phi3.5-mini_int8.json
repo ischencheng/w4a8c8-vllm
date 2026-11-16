@@ -1,0 +1,17 @@
+{
+ "label": "phi3.5-mini_int8",
+ "env": [
+  "KVQ_SCALES=/cache/scales/phi3.5-mini/math_per_channel_max_smooth.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel_smooth"
+ ],
+ "nll": {
+  "gsm8k": 0.1673932171822508
+ },
+ "tokens": {
+  "gsm8k": 53785
+ },
+ "ppl": {
+  "gsm8k": 1.182219042763931
+ }
+}
