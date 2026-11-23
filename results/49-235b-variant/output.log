@@ -1,0 +1,37 @@
++ SUITE=variant
++ M=Qwen/Qwen3-235B-A22B
++ '[' variant = download ']'
++ '[' variant = bf16 ']'
++ SRC=/wq/ckpt/moe235_qda1_w4pc
++ QA8=/cache/ckpt/moe235_qda1_w4pc_a8attn
++ '[' variant = variant ']'
++ '[' -f /wq/ckpt/moe235_qda1_w4pc/DONE ']'
++ python3 -c 'import json; c=json.load(open('\''/wq/ckpt/moe235_qda1_w4pc/config.json'\''))['\''quantization_config'\'']; print(c['\''format'\''], list(c['\''config_groups'\'']), len(c['\''ignore'\'']))'
+pack-quantized ['group_0'] 96
++ python3 scripts/make_moe_a8attn.py --src /wq/ckpt/moe235_qda1_w4pc --dst /cache/ckpt/moe235_qda1_w4pc_a8attn
++ tail -3 /tmp/out/make_a8attn.log
+[a8attn] {"src": "/wq/ckpt/moe235_qda1_w4pc", "linked_files": 33, "attn_target": "re:.*self_attn\\.(q|k|v|o|qkv)_proj$", "attn_input_activations": {"dynamic": true, "group_size": null, "num_bits": 8, "strategy": "token", "symmetric": true, "type": "int"}}
++ ls /cache/ckpt/moe235_qda1_w4pc_a8attn
++ head -5
+DONE
+build.json
+config.json
+generation_config.json
+merges.txt
++ cat /cache/ckpt/moe235_qda1_w4pc_a8attn/variant.json
++ head -20
+{
+ "src": "/wq/ckpt/moe235_qda1_w4pc",
+ "linked_files": 33,
+ "attn_target": "re:.*self_attn\\.(q|k|v|o|qkv)_proj$",
+ "attn_input_activations": {
+  "dynamic": true,
+  "group_size": null,
+  "num_bits": 8,
+  "strategy": "token",
+  "symmetric": true,
+  "type": "int"
+ }
+}+ '[' variant = w4 ']'
+
+[modal_app] exit=0 wall=1s
