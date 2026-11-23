@@ -16,6 +16,9 @@
 #             pages gathered on P against the same pages read back from D's cache, and consumer vs colocated flips
 #   bash scripts/ext_compat033.sh sdmixed  (A100-80GB)  int8 target + BF16 draft (0.33: the draft inherits the target's
 #             CUSTOM backend unless speculative_config names one, and CUSTOM only takes int8_static)
+#   bash scripts/ext_compat033.sh sdmixed1 (A100-80GB)  the same on the V1 model runner (VLLM_USE_V2_MODEL_RUNNER=0):
+#             43-v033-sdmixed showed the V2 runner's draft_model speculator (standalone_ar/speculator.py) applies
+#             speculative_config.kv_cache_dtype but not attention_backend; the V1 proposer applies both
 set -x
 SUITE=$1
 source scripts/kvq_env.sh                 # S, CFG, OURS, INT8: the default (pair scales, q groups)
@@ -123,4 +126,15 @@ if [ "$SUITE" = pdcheck ]; then
     CUDA_VISIBLE_DEVICES=0 python3 scripts/pd_nccl.py --role colocated --label $kv --n 500 $E --llm "$L"
     python3 scripts/pd_nccl.py --role check --label $kv
   done
+fi
+
+if [ "$SUITE" = sdmixed1 ]; then
+  T=Qwen/Qwen2.5-1.5B-Instruct
+  SD="--env KVQ_SCALES=/cache/scales/qwen2.5-1.5b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 \
+--env KVQ_KERNEL=cuda --env VLLM_USE_V2_MODEL_RUNNER=0"
+  DRAFT='"method":"draft_model","model":"Qwen/Qwen2.5-0.5B-Instruct","num_speculative_tokens":4'
+  python3 scripts/run_eval.py --model $T --label sd1_none_int8 --task gsm8k --n 500 $SD --llm "{$INT8}"
+  python3 scripts/run_eval.py --model $T --label sd1_int8_bf16 --task gsm8k --n 500 $SD \
+    --llm "{$INT8,\"speculative_config\":{$DRAFT,\"kv_cache_dtype\":\"auto\",\"attention_backend\":\"FLASH_ATTN\"}}"
+  summ sd1_none_int8 sd1_int8_bf16
 fi

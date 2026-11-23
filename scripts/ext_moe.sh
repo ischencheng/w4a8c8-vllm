@@ -18,6 +18,14 @@
 #                                   (put back right after), to see whether that assert is all that blocks channelwise
 #   bash scripts/ext_moe.sh speed   bench_e2e.py (prefill time and TPOT at 1024-token prompts, batch 1 / 16 / 64 / 256):
 #                                   BF16, Marlin W4A16, Humming W4A16, Humming W4A8 (MoE + dense), Triton / CUTLASS W8A8
+#   bash scripts/ext_moe.sh acc4    (after 43-v033-moe3 showed the attention projections stayed W4A16 on Humming)
+#                                   whole-model channelwise W4A8: make_moe_a8attn.py declares the attention projections
+#                                   W4A8 (WNA8Int on Humming), the experts get INT8 inputs from the Humming env; C8 scales
+#                                   calibrated on BF16 and on that served model; gsm8k with per-question results for
+#                                   BF16, g128 W4A16, g128 W4A8 (MoE only), channel W4A8 (MoE only), channel W4A8 (whole),
+#                                   BF16 + C8, channel W4A8 (whole) + C8; paired flips (flips_wa.py)
+#   bash scripts/ext_moe.sh speed4  the speed table again, two interleaved rounds, plus channel Humming W4A16, the
+#                                   whole-model channel W4A8 and it + C8 (run after acc4: needs its scales)
 set -x
 SUITE=$1
 C=/wq/ckpt
@@ -78,4 +86,70 @@ if [ "$SUITE" = speed ]; then
   bench w4a16_humming $C/moe_w4a16 "$HUM_ALL"
   bench w4a16_humming_int8_all $C/moe_w4a16 "$HUM_ALL" "$HUM_INT8"
   bench w8a8 $C/moe_w8a8 '{}'
+fi
+
+# --- whole-model W4A8 and C8 (acc4 / speed4)
+A8=/cache/ckpt/moe_w4ch_a8attn
+SC=/cache/scales
+C8LLM='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+HUM_ALL_C8='{"moe_backend":"humming","linear_backend":"humming",'"$C8LLM"'}'
+c8env() { echo "KVQ_SCALES=$SC/$1/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda"; }
+drop_assert() {  # channelwise weights on the compressed-tensors WNA16 MoE method's Humming path (test only)
+  F=$(python3 -c "import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.\
+compressed_tensors_moe_wna16 as m; print(m.__file__)")
+  cp $F /tmp/wna16_orig.py
+  sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_moe.sh, test only/' $F
+  grep -c "dropped by ext_moe.sh" $F
+}
+restore_assert() { cp /tmp/wna16_orig.py $F; grep -c "dropped by ext_moe.sh" $F; }
+make_a8() {
+  [ -f $A8/DONE ] || python3 scripts/make_moe_a8attn.py --src $C/moe_w4ch --dst $A8 > $OUT/make_a8attn.log 2>&1
+  tail -1 $OUT/make_a8attn.log 2>/dev/null
+}
+if [ "$SUITE" = acc4 ]; then
+  export KVQ_THINKING=0     # calibration prompts through the chat template, non-thinking as for Qwen3-8B
+  drop_assert; make_a8
+  python3 scripts/calibrate.py --model $BF16 --tag qwen3-30b-a3b --calib math --n 512 > $OUT/calib_bf16.log 2>&1 \
+    || echo "CALIB FAILED: bf16"
+  env "$HUM_INT8" python3 scripts/calibrate.py --model $A8 --tag qwen3-30b-a3b-w4ch-a8 --calib math --n 512 \
+    --llm "$HUM_ALL" > $OUT/calib_a8.log 2>&1 || echo "CALIB FAILED: a8"
+  grep -hE "^\[calib|wrote|tokens" $OUT/calib_bf16.log $OUT/calib_a8.log | tail -8
+  for f in math_per_channel_rope_pair math_per_channel_max; do
+    python3 scripts/compare_scales.py $SC/qwen3-30b-a3b/$f.safetensors $SC/qwen3-30b-a3b-w4ch-a8/$f.safetensors $f
+  done
+  mkdir -p $OUT/scales && cp -r $SC/qwen3-30b-a3b $SC/qwen3-30b-a3b-w4ch-a8 $OUT/scales/
+  run bf16 $BF16 '{}'
+  run w4a16 $C/moe_w4a16 '{}'
+  run w4a16_humming_int8 $C/moe_w4a16 "$HUM_ALL" "$HUM_INT8"
+  run w4ch_humming_int8 $C/moe_w4ch "$HUM_ALL" "$HUM_INT8"
+  run w4ch_a8 $A8 "$HUM_ALL" "$HUM_INT8"
+  run bf16_c8 $BF16 "{$C8LLM}" $(c8env qwen3-30b-a3b)
+  run w4ch_a8_c8 $A8 "$HUM_ALL_C8" "$HUM_INT8" $(c8env qwen3-30b-a3b-w4ch-a8)
+  restore_assert
+  for p in "bf16 w4a16" "bf16 w4a16_humming_int8" "w4a16 w4a16_humming_int8" "w4ch_humming_int8 w4ch_a8" "bf16 w4ch_a8" \
+           "bf16 bf16_c8" "w4ch_a8 w4ch_a8_c8" "bf16 w4ch_a8_c8"; do
+    set -- $p
+    echo "[flips] $1 -> $2: $(python3 scripts/flips_wa.py $OUT/$1 $OUT/$2)"
+  done
+fi
+if [ "$SUITE" = speed4 ]; then
+  drop_assert; make_a8
+  bench() {  # label checkpoint llm-json [ENV=value ...]
+    local label=$1 ckpt=$2 llm=$3; shift 3
+    local envs=()
+    for kv in "$@"; do envs+=(--env "$kv"); done
+    python3 scripts/bench_e2e.py --model $ckpt --label $label --points "1024:1,16,64,256" --out-len 128 --llm "$llm" \
+      "${envs[@]}" > $OUT/bench_$label.log 2>&1 || echo "BENCH FAILED: $label"
+    grep -E "^\{|Traceback|Error" $OUT/bench_$label.log | grep -v "Processed prompts" | cut -c1-300 | tail -8
+  }
+  for r in 1 2; do
+    bench bf16_r$r $BF16 '{}'
+    bench w4a16_marlin_r$r $C/moe_w4a16 '{}'
+    bench w4a16_humming_r$r $C/moe_w4a16 "$HUM_ALL"
+    bench w4a16_humming_int8_r$r $C/moe_w4a16 "$HUM_ALL" "$HUM_INT8"
+    bench w4ch_humming_r$r $C/moe_w4ch "$HUM_ALL"
+    bench w4ch_a8_r$r $A8 "$HUM_ALL" "$HUM_INT8"
+    bench w4ch_a8_c8_r$r $A8 "$HUM_ALL_C8" "$HUM_INT8" $(c8env qwen3-30b-a3b-w4ch-a8)
+  done
+  restore_assert
 fi

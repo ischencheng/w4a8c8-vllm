@@ -1,0 +1,477 @@
++ SUITE=sdmixed
++ source scripts/kvq_env.sh
+++ TAG=qwen2.5-7b
+++ '[' pair = smooth ']'
+++ S=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors
+++ CFG=B_channel_qgroup32
+++ '[' pair = row ']'
+++ INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+++ OURS='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel_qgroup32'
++ R=/cache/refs/qwen2.5-7b
++ REFS='/cache/refs/qwen2.5-7b/eval_fa2_gsm8k.jsonl /cache/refs/qwen2.5-7b/eval_fa2_aime24.jsonl'
++ '[' sdmixed = one ']'
++ '[' sdmixed = two ']'
++ '[' sdmixed = sdmixed ']'
++ T=Qwen/Qwen2.5-1.5B-Instruct
++ SD='--env KVQ_SCALES=/cache/scales/qwen2.5-1.5b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ DRAFT='"method":"draft_model","model":"Qwen/Qwen2.5-0.5B-Instruct","num_speculative_tokens":4'
++ python3 scripts/run_eval.py --model Qwen/Qwen2.5-1.5B-Instruct --label sd_none_int8 --task gsm8k --n 500 --env KVQ_SCALES=/cache/scales/qwen2.5-1.5b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+W1123 12:59:53.769000 8 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1123 12:59:53.769000 8 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1123 12:59:53.770000 8 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(MainProcess pid=8) INFO 11-23 13:00:03 [startup.py:96] non-default args: {'kv_cache_dtype': 'int8_static', 'max_model_len': 4096, 'gpu_memory_utilization': 0.85, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.CUSTOM: None>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, trtllm_ragged_backend='trtllm-gen', indexer_kv_dtype='auto', indexer_sparse_logits=False, indexer_tp_shard_min_rows=65536, minimax_m3_indexer_cp=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'model': 'Qwen/Qwen2.5-1.5B-Instruct'}
+(MainProcess pid=8) INFO 11-23 13:00:17 [model.py:744] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=8) INFO 11-23 13:00:17 [model.py:2170] Using max model len 4096
+(MainProcess pid=8) INFO 11-23 13:00:17 [cache.py:484] Using int8_static data type to store kv cache. It reduces the GPU memory footprint and boosts the performance. Meanwhile, it may cause accuracy drop without a proper scaling factor
+(MainProcess pid=8) INFO 11-23 13:00:17 [scheduler.py:310] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=8) INFO 11-23 13:00:17 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]
+Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 1104.02it/s]
+(EngineCore pid=79) INFO 11-23 13:00:20 [core.py:139] Initializing a V1 LLM engine (v0.33.0) with config: model='Qwen/Qwen2.5-1.5B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-1.5B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=int8_static, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=Qwen/Qwen2.5-1.5B-Instruct, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=79) INFO 11-23 13:00:24 [parallel_state.py:1929] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_827517bb2c664446a523913dd4ea1bc5 backend=nccl
+(EngineCore pid=79) INFO 11-23 13:00:24 [parallel_state.py:2385] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=79) INFO 11-23 13:00:24 [gpu_worker.py:513] Using V2 Model Runner
+(EngineCore pid=79) INFO 11-23 13:00:25 [model_runner.py:399] Loading model from scratch...
+(EngineCore pid=79) INFO 11-23 13:00:25 [cuda.py:448] Using AttentionBackendEnum.CUSTOM backend.
+(EngineCore pid=79) INFO 11-23 13:02:41 [base_loader.py:82] Initializing model took 136.108236 seconds
+(EngineCore pid=79) INFO 11-23 13:02:41 [weight_utils.py:1144] Filesystem type for checkpoints: 9P. Checkpoint size: 2.88 GiB. Available RAM: 899.54 GiB.
+(EngineCore pid=79) INFO 11-23 13:02:41 [weight_utils.py:1167] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.22s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.22s/it]
+
+(EngineCore pid=79) INFO 11-23 13:02:43 [default_loader.py:506] Loading weights took 1.30 seconds
+(EngineCore pid=79) INFO 11-23 13:02:44 [model_runner.py:428] Model loading took 2.98 GiB memory and 139.593560 seconds
+(EngineCore pid=79) INFO 11-23 13:02:44 [topk_topp_sampler.py:149] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=79) WARNING 11-23 13:02:44 [torch_utils.py:269] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(EngineCore pid=79) INFO 11-23 13:02:44 [utils.py:381] Using LBNHC KV cache layout.
+(EngineCore pid=79) INFO 11-23 13:02:46 [monitor.py:40] [backbone] Starting torch.compile
+(EngineCore pid=79) INFO 11-23 13:02:53 [backends.py:1125] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/ec9a7bc22d/rank_0_0/backbone for vLLM's torch.compile
+(EngineCore pid=79) INFO 11-23 13:02:53 [backends.py:1187] [backbone] Dynamo bytecode transform time: 6.80 s
+(EngineCore pid=79) INFO 11-23 13:02:58 [backends.py:417] [backbone] Compiling a graph for compile range (1, 8192) takes 5.59 s
+(EngineCore pid=79) INFO 11-23 13:03:02 [backends.py:948] collected artifacts: 29 entries, 3 artifacts, 3975017 bytes total
+(EngineCore pid=79) INFO 11-23 13:03:02 [decorators.py:752] [backbone] saved AOT compiled function to /root/.cache/vllm/torch_compile_cache/torch_aot_compile/7950e425bb3ce6ba3510c84959bb3d6cd7ef64d8e6f32938efe2bc03ab33dc7d/rank_0_0/model
+(EngineCore pid=79) INFO 11-23 13:03:02 [monitor.py:62] [backbone] torch.compile took 15.72 s in total
+(EngineCore pid=79) INFO 11-23 13:03:02 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.01 s
+(EngineCore pid=79) INFO 11-23 13:03:05 [backend.py:115] kvq: static INT8 scales for 28 layers from /cache/scales/qwen2.5-1.5b/math_per_channel_max.safetensors (tp 0/1, cfg B_channel_qgroup32, kernel cuda)
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:01, 31.67it/s]
+Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:01, 34.16it/s]
+Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:01, 34.90it/s]
+Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:00<00:00, 35.21it/s]
+Capturing CUDA graphs (PIECEWISE):  39%|███▉      | 20/51 [00:00<00:00, 35.34it/s]
+Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:00<00:00, 35.74it/s]
+Capturing CUDA graphs (PIECEWISE):  55%|█████▍    | 28/51 [00:00<00:00, 36.08it/s]
+Capturing CUDA graphs (PIECEWISE):  63%|██████▎   | 32/51 [00:00<00:00, 36.61it/s]
+Capturing CUDA graphs (PIECEWISE):  71%|███████   | 36/51 [00:01<00:00, 37.09it/s]
+Capturing CUDA graphs (PIECEWISE):  78%|███████▊  | 40/51 [00:01<00:00, 36.40it/s]
+Capturing CUDA graphs (PIECEWISE):  86%|████████▋ | 44/51 [00:01<00:00, 34.80it/s]
+Capturing CUDA graphs (PIECEWISE):  94%|█████████▍| 48/51 [00:01<00:00, 35.31it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:01<00:00, 35.12it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 44.24it/s]
+(EngineCore pid=79) INFO 11-23 13:03:07 [model_runner.py:1163] Graph capturing finished in 2 secs, took 0.31 GiB
+(EngineCore pid=79) INFO 11-23 13:03:08 [gpu_worker.py:772] Available KV cache memory: 63.29 GiB
+(EngineCore pid=79) INFO 11-23 13:03:08 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8454 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8546. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=79) INFO 11-23 13:03:08 [kv_cache_utils.py:1147] GPU KV cache size: 4,739,936 tokens, Maximum concurrency for 4,096 tokens per request: 1157.21x
+(EngineCore pid=79) INFO 11-23 13:03:08 [backend.py:115] kvq: static INT8 scales for 28 layers from /cache/scales/qwen2.5-1.5b/math_per_channel_max.safetensors (tp 0/1, cfg B_channel_qgroup32, kernel cuda)
+(EngineCore pid=79) INFO 11-23 13:03:08 [kernel_warmup.py:179] JIT kernel warmup starting.
+(EngineCore pid=79) INFO 11-23 13:03:08 [kernel_warmup.py:192] JIT kernel warmup finished in 0.00s.
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:01, 35.38it/s]
+Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:01, 37.71it/s]
+Capturing CUDA graphs (PIECEWISE):  25%|██▌       | 13/51 [00:00<00:00, 39.49it/s]
+Capturing CUDA graphs (PIECEWISE):  33%|███▎      | 17/51 [00:00<00:00, 39.62it/s]
+Capturing CUDA graphs (PIECEWISE):  43%|████▎     | 22/51 [00:00<00:00, 40.21it/s]
+Capturing CUDA graphs (PIECEWISE):  53%|█████▎    | 27/51 [00:00<00:00, 40.73it/s]
+Capturing CUDA graphs (PIECEWISE):  63%|██████▎   | 32/51 [00:00<00:00, 40.75it/s]
+Capturing CUDA graphs (PIECEWISE):  73%|███████▎  | 37/51 [00:00<00:00, 40.97it/s]
+Capturing CUDA graphs (PIECEWISE):  82%|████████▏ | 42/51 [00:01<00:00, 41.35it/s]
+Capturing CUDA graphs (PIECEWISE):  92%|█████████▏| 47/51 [00:01<00:00, 41.01it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:01<00:00, 40.50it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL):  17%|█▋        | 6/35 [00:00<00:00, 50.05it/s]
+Capturing CUDA graphs (FULL):  34%|███▍      | 12/35 [00:00<00:00, 51.21it/s]
+Capturing CUDA graphs (FULL):  51%|█████▏    | 18/35 [00:00<00:00, 52.46it/s]
+Capturing CUDA graphs (FULL):  69%|██████▊   | 24/35 [00:00<00:00, 53.50it/s]
+Capturing CUDA graphs (FULL):  86%|████████▌ | 30/35 [00:00<00:00, 53.45it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:00<00:00, 53.38it/s]
+(EngineCore pid=79) INFO 11-23 13:03:12 [model_runner.py:1163] Graph capturing finished in 3 secs, took 0.20 GiB
+(EngineCore pid=79) INFO 11-23 13:03:12 [gpu_worker.py:1003] CUDA graph pool memory: 0.2 GiB (actual), 0.36 GiB (estimated), difference: 0.16 GiB (83.2%).
+(EngineCore pid=79) INFO 11-23 13:03:12 [gpu_worker.py:1066] Free memory on device (78.75/79.28 GiB) on startup. Desired GPU memory utilization is (0.85, 67.39 GiB). Actual usage is 3.2 GiB for consumed memory (weights + non-torch), 0.9 GiB for peak activation, and 0.2 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=67582847386` (62.94 GiB) to fit into requested memory, or `--kv-cache-memory=79790526464` (74.31 GiB) to fully utilize gpu memory. Current kv cache memory in use is 63.29 GiB.
+(EngineCore pid=79) INFO 11-23 13:03:13 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=79) INFO 11-23 13:03:13 [core.py:405] init engine (profile, create kv cache, warmup model) took 28.90 s (compilation: 15.72 s)
+(EngineCore pid=79) WARNING 11-23 13:03:13 [serial_utils.py:78] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+(EngineCore pid=79) INFO 11-23 13:03:13 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=8) WARNING 11-23 13:03:13 [serial_utils.py:78] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+(MainProcess pid=8) INFO 11-23 13:03:14 [hf.py:736] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+
+Rendering conversations:   0%|          | 0/500 [00:00<?, ?it/s]
+Rendering conversations:  31%|███       | 155/500 [00:00<00:00, 1541.95it/s]
+Rendering conversations:  63%|██████▎   | 315/500 [00:00<00:00, 1571.52it/s]
+Rendering conversations:  96%|█████████▌| 478/500 [00:00<00:00, 1594.48it/s]
+Rendering conversations: 100%|██████████| 500/500 [00:00<00:00, 1588.63it/s]
+
+Processed prompts:   0%|          | 0/500 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]
+Processed prompts:   0%|          | 1/500 [00:00<07:09,  1.16it/s, est. speed input: 88.31 toks/s, output: 130.14 toks/s]
+Processed prompts:   0%|          | 2/500 [00:01<03:38,  2.28it/s, est. speed input: 146.26 toks/s, output: 240.77 toks/s]
+Processed prompts:   1%|          | 3/500 [00:01<02:31,  3.28it/s, est. speed input: 217.31 toks/s, output: 339.87 toks/s]
+Processed prompts:   1%|          | 4/500 [00:01<01:51,  4.44it/s, est. speed input: 277.82 toks/s, output: 439.88 toks/s]
+Processed prompts:   2%|▏         | 9/500 [00:01<00:36, 13.43it/s, est. speed input: 601.54 toks/s, output: 1015.32 toks/s]
+Processed prompts:   3%|▎         | 16/500 [00:01<00:20, 24.18it/s, est. speed input: 991.49 toks/s, output: 1757.56 toks/s]
+Processed prompts:   5%|▍         | 23/500 [00:01<00:13, 34.37it/s, est. speed input: 1341.06 toks/s, output: 2486.94 toks/s]
+Processed prompts:   6%|▌         | 31/500 [00:01<00:10, 45.07it/s, est. speed input: 1677.79 toks/s, output: 3278.97 toks/s]
+Processed prompts:   8%|▊         | 40/500 [00:01<00:08, 51.83it/s, est. speed input: 2057.47 toks/s, output: 4056.55 toks/s]
+Processed prompts:  10%|█         | 52/500 [00:01<00:06, 67.09it/s, est. speed input: 2514.86 toks/s, output: 5187.58 toks/s]
+Processed prompts:  13%|█▎        | 63/500 [00:02<00:05, 76.02it/s, est. speed input: 2914.12 toks/s, output: 6126.44 toks/s]
+Processed prompts:  14%|█▍        | 72/500 [00:02<00:05, 78.24it/s, est. speed input: 3146.63 toks/s, output: 6812.97 toks/s]
+Processed prompts:  17%|█▋        | 83/500 [00:02<00:04, 85.61it/s, est. speed input: 3547.75 toks/s, output: 7694.27 toks/s]
+Processed prompts:  18%|█▊        | 92/500 [00:02<00:04, 84.40it/s, est. speed input: 3755.18 toks/s, output: 8300.79 toks/s]
+Processed prompts:  21%|██        | 104/500 [00:02<00:04, 89.56it/s, est. speed input: 4070.07 toks/s, output: 9180.83 toks/s]
+Processed prompts:  23%|██▎       | 115/500 [00:02<00:04, 93.28it/s, est. speed input: 4318.55 toks/s, output: 9968.18 toks/s]
+Processed prompts:  25%|██▌       | 126/500 [00:02<00:03, 93.75it/s, est. speed input: 4543.48 toks/s, output: 10690.97 toks/s]
+Processed prompts:  27%|██▋       | 137/500 [00:02<00:03, 94.69it/s, est. speed input: 4743.90 toks/s, output: 11409.31 toks/s]
+Processed prompts:  30%|██▉       | 148/500 [00:02<00:03, 94.27it/s, est. speed input: 4912.93 toks/s, output: 12089.37 toks/s]
+Processed prompts:  32%|███▏      | 158/500 [00:03<00:03, 91.88it/s, est. speed input: 5060.29 toks/s, output: 12660.17 toks/s]
+Processed prompts:  34%|███▍      | 171/500 [00:03<00:03, 102.05it/s, est. speed input: 5354.02 toks/s, output: 13584.16 toks/s]
+Processed prompts:  36%|███▋      | 182/500 [00:03<00:03, 101.04it/s, est. speed input: 5542.22 toks/s, output: 14176.87 toks/s]
+Processed prompts:  39%|███▊      | 193/500 [00:03<00:03, 92.34it/s, est. speed input: 5698.39 toks/s, output: 14615.73 toks/s] 
+Processed prompts:  41%|████      | 203/500 [00:03<00:03, 92.75it/s, est. speed input: 5812.18 toks/s, output: 15150.38 toks/s]
+Processed prompts:  43%|████▎     | 213/500 [00:03<00:03, 90.92it/s, est. speed input: 5947.96 toks/s, output: 15567.87 toks/s]
+Processed prompts:  45%|████▍     | 224/500 [00:03<00:02, 92.67it/s, est. speed input: 6088.78 toks/s, output: 16102.19 toks/s]
+Processed prompts:  47%|████▋     | 234/500 [00:03<00:02, 94.02it/s, est. speed input: 6220.88 toks/s, output: 16551.76 toks/s]
+Processed prompts:  49%|████▉     | 244/500 [00:04<00:03, 81.86it/s, est. speed input: 6243.12 toks/s, output: 16742.18 toks/s]
+Processed prompts:  51%|█████     | 255/500 [00:04<00:02, 87.68it/s, est. speed input: 6385.06 toks/s, output: 17082.34 toks/s]
+Processed prompts:  53%|█████▎    | 267/500 [00:04<00:02, 95.60it/s, est. speed input: 6548.81 toks/s, output: 17530.59 toks/s]
+Processed prompts:  55%|█████▌    | 277/500 [00:04<00:02, 92.49it/s, est. speed input: 6621.72 toks/s, output: 17766.74 toks/s]
+Processed prompts:  57%|█████▋    | 287/500 [00:04<00:02, 85.80it/s, est. speed input: 6643.55 toks/s, output: 17820.60 toks/s]
+Processed prompts:  59%|█████▉    | 296/500 [00:04<00:02, 80.02it/s, est. speed input: 6670.22 toks/s, output: 17924.12 toks/s]
+Processed prompts:  63%|██████▎   | 315/500 [00:04<00:01, 106.96it/s, est. speed input: 6918.80 toks/s, output: 18505.71 toks/s]
+Processed prompts:  65%|██████▌   | 327/500 [00:04<00:01, 105.96it/s, est. speed input: 6986.62 toks/s, output: 18687.45 toks/s]
+Processed prompts:  69%|██████▉   | 344/500 [00:04<00:01, 122.48it/s, est. speed input: 7199.35 toks/s, output: 19313.08 toks/s]
+Processed prompts:  71%|███████▏  | 357/500 [00:05<00:01, 106.38it/s, est. speed input: 7225.76 toks/s, output: 19325.37 toks/s]
+Processed prompts:  75%|███████▍  | 373/500 [00:05<00:01, 118.62it/s, est. speed input: 7396.83 toks/s, output: 19872.76 toks/s]
+Processed prompts:  79%|███████▊  | 393/500 [00:05<00:00, 138.45it/s, est. speed input: 7672.14 toks/s, output: 20698.35 toks/s]
+Processed prompts:  82%|████████▏ | 408/500 [00:05<00:00, 136.86it/s, est. speed input: 7792.38 toks/s, output: 21147.82 toks/s]
+Processed prompts:  86%|████████▌ | 431/500 [00:05<00:00, 161.86it/s, est. speed input: 8128.98 toks/s, output: 22109.56 toks/s]
+Processed prompts:  90%|████████▉ | 448/500 [00:05<00:00, 153.89it/s, est. speed input: 8279.56 toks/s, output: 22555.81 toks/s]
+Processed prompts:  93%|█████████▎| 464/500 [00:05<00:00, 137.65it/s, est. speed input: 8396.62 toks/s, output: 22969.53 toks/s]
+Processed prompts:  96%|█████████▌| 479/500 [00:06<00:00, 110.66it/s, est. speed input: 8382.26 toks/s, output: 23079.64 toks/s]
+Processed prompts:  98%|█████████▊| 492/500 [00:06<00:00, 80.71it/s, est. speed input: 8252.54 toks/s, output: 22961.91 toks/s] 
+Processed prompts: 100%|██████████| 500/500 [00:07<00:00, 80.71it/s, est. speed input: 6667.32 toks/s, output: 18798.57 toks/s]
+Processed prompts: 100%|██████████| 500/500 [00:07<00:00, 62.88it/s, est. speed input: 6667.32 toks/s, output: 18798.57 toks/s]
+(MainProcess pid=8) INFO 11-23 13:03:22 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=79) INFO 11-23 13:03:22 [core.py:1525] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=79) INFO 11-23 13:03:22 [core.py:1712] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=79) INFO 11-23 13:03:22 [core.py:1743] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=79) INFO 11-23 13:03:22 [core.py:1573] [shutdown] EngineCore: exiting busy loop
+{
+ "label": "sd_none_int8",
+ "task": "gsm8k",
+ "model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "n_prompts": 500,
+ "n_samples": 500,
+ "accuracy": 0.738,
+ "wall_s": 213.20379662513733,
+ "dp": 1,
+ "gen_tokens": 149485,
+ "truncated": 2,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen2.5-1.5b/math_per_channel_max.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ }
+}
++ python3 scripts/run_eval.py --model Qwen/Qwen2.5-1.5B-Instruct --label sd_int8_bf16 --task gsm8k --n 500 --env KVQ_SCALES=/cache/scales/qwen2.5-1.5b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"speculative_config":{"method":"draft_model","model":"Qwen/Qwen2.5-0.5B-Instruct","num_speculative_tokens":4,"kv_cache_dtype":"auto","attention_backend":"FLASH_ATTN"}}'
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+W1123 13:03:31.441000 278 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1123 13:03:31.442000 278 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1123 13:03:31.443000 278 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(MainProcess pid=278) INFO 11-23 13:03:38 [startup.py:96] non-default args: {'kv_cache_dtype': 'int8_static', 'max_model_len': 4096, 'gpu_memory_utilization': 0.85, 'speculative_config': {'method': 'draft_model', 'model': 'Qwen/Qwen2.5-0.5B-Instruct', 'num_speculative_tokens': 4, 'kv_cache_dtype': 'auto', 'attention_backend': 'FLASH_ATTN'}, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.CUSTOM: None>, minimax_m3_msa_decode_backend='triton', backend_per_kind={}, flash_attn_version=None, flash_attn_max_num_splits_for_cuda_graph=32, tokenspeed_mla_min_split_kv=1, tq_max_kv_splits_for_cuda_graph=32, use_trtllm_attention=None, disable_flashinfer_q_quantization=False, mla_prefill_backend=None, use_prefill_query_quantization=False, trtllm_ragged_backend='trtllm-gen', indexer_kv_dtype='auto', indexer_sparse_logits=False, indexer_tp_shard_min_rows=65536, minimax_m3_indexer_cp=False, hisparse_config=None, use_non_causal=False, sparse_mla_force_mqa=False, sparse_mla_prefill_workspace_factor=None, flex_attn_block_m=None, flex_attn_block_n=None, flex_attn_q_block_size=None, flex_attn_kv_block_size=None), 'model': 'Qwen/Qwen2.5-1.5B-Instruct'}
+(MainProcess pid=278) INFO 11-23 13:03:38 [model.py:744] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=278) INFO 11-23 13:03:38 [model.py:2170] Using max model len 4096
+(MainProcess pid=278) INFO 11-23 13:03:38 [cache.py:484] Using int8_static data type to store kv cache. It reduces the GPU memory footprint and boosts the performance. Meanwhile, it may cause accuracy drop without a proper scaling factor
+(MainProcess pid=278) INFO 11-23 13:03:39 [model.py:744] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=278) INFO 11-23 13:03:39 [model.py:2170] Using max model len 32768
+(MainProcess pid=278) INFO 11-23 13:03:39 [speculative.py:1799] Overriding draft model max model len from 32768 to 4096
+(MainProcess pid=278) INFO 11-23 13:03:39 [scheduler.py:310] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=278) INFO 11-23 13:03:39 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]
+Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 1056.44it/s]
+(EngineCore pid=321) INFO 11-23 13:03:42 [core.py:139] Initializing a V1 LLM engine (v0.33.0) with config: model='Qwen/Qwen2.5-1.5B-Instruct', speculative_config=SpeculativeConfig(method='draft_model', model='Qwen/Qwen2.5-0.5B-Instruct', num_spec_tokens=4), tokenizer='Qwen/Qwen2.5-1.5B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=int8_static, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=Qwen/Qwen2.5-1.5B-Instruct, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 5, 8, 10, 16, 20, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 280, 288, 304, 320, 336, 352, 360, 368, 384, 400, 416, 432, 440, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=321) INFO 11-23 13:03:45 [parallel_state.py:1929] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_6817087cd380473ba221e8606a3d98ac backend=nccl
+(EngineCore pid=321) INFO 11-23 13:03:45 [parallel_state.py:2385] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=321) INFO 11-23 13:03:45 [gpu_worker.py:513] Using V2 Model Runner
+(EngineCore pid=321) INFO 11-23 13:03:47 [model_runner.py:399] Loading model from scratch...
+(EngineCore pid=321) INFO 11-23 13:03:47 [cuda.py:448] Using AttentionBackendEnum.CUSTOM backend.
+(EngineCore pid=321) INFO 11-23 13:03:48 [base_loader.py:82] Initializing model took 0.711567 seconds
+(EngineCore pid=321) INFO 11-23 13:03:48 [weight_utils.py:1144] Filesystem type for checkpoints: 9P. Checkpoint size: 2.88 GiB. Available RAM: 898.60 GiB.
+(EngineCore pid=321) INFO 11-23 13:03:48 [weight_utils.py:1167] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.96it/s]
+
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.96it/s]
+
+(EngineCore pid=321) INFO 11-23 13:03:48 [default_loader.py:506] Loading weights took 0.59 seconds
+(EngineCore pid=321) INFO 11-23 13:03:49 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584] EngineCore failed to start.
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584] Traceback (most recent call last):
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core.py", line 1555, in run_engine_core
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     return func(*args, **kwargs)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core.py", line 1232, in __init__
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     super().__init__(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core.py", line 150, in __init__
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     self.model_executor = executor_class(vllm_config)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     return func(*args, **kwargs)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/executor/abstract.py", line 120, in __init__
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     self._init_executor()
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/executor/uniproc_executor.py", line 74, in _init_executor
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     self.driver_worker.load_model()
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu_worker.py", line 601, in load_model
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     self.model_runner.load_model(load_dummy_weights=load_dummy_weights)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/model_runner.py", line 421, in load_model
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     self.speculator.load_model(self.model)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/spec_decode/speculator.py", line 233, in load_model
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     self.model = self.load_draft_model(target_model, target_attn_layer_names)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/spec_decode/standalone_ar/speculator.py", line 127, in load_draft_model
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     return get_model(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]            ^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/model_loader/__init__.py", line 141, in get_model
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     return loader.load_model(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]            ^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     return func(*args, **kwargs)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/model_loader/base_loader.py", line 76, in load_model
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     model = self.create_model(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]             ^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/model_loader/base_loader.py", line 53, in create_model
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     model = initialize_model(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]             ^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     return func(*args, **kwargs)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     model = model_class(vllm_config=vllm_config, prefix=prefix)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/qwen2.py", line 475, in __init__
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     self.model = Qwen2Model(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]                  ^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/compilation/decorators.py", line 403, in __init__
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     old_init(self, *args, **kwargs)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/qwen2.py", line 380, in __init__
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     self.start_layer, self.end_layer, self.layers = make_layers(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]                                                     ^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/utils.py", line 913, in make_layers
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     + get_offloader().wrap_modules(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/offloader/base.py", line 120, in wrap_modules
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     return list(modules_generator)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/utils.py", line 914, in <genexpr>
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     layer_fn(prefix=f"{prefix}.{idx}") for idx in range(start_layer, end_layer)
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/qwen2.py", line 382, in <lambda>
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     lambda prefix: decoder_layer_type(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]                    ^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/qwen2.py", line 265, in __init__
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     self.self_attn = Qwen2Attention(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]                      ^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/qwen2.py", line 196, in __init__
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     self.attn = attn_cls(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]                 ^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/attention/attention.py", line 350, in __init__
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     self.attn_backend = get_attn_backend(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]                         ^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/attention/selector.py", line 196, in get_attn_backend
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     return _cached_get_attn_backend(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/attention/selector.py", line 218, in _cached_get_attn_backend
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     attention_cls = current_platform.get_attn_backend_cls(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]   File "/usr/local/lib/python3.12/dist-packages/vllm/platforms/cuda.py", line 443, in get_attn_backend_cls
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584]     raise ValueError(
+(EngineCore pid=321) ERROR 11-23 13:03:50 [core.py:1584] ValueError: Selected backend AttentionBackendEnum.CUSTOM is not valid for this configuration. Reason: ['kv_cache_dtype not supported']
+Process EngineCore:
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core.py", line 1588, in run_engine_core
+    raise e
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core.py", line 1555, in run_engine_core
+    engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core.py", line 1232, in __init__
+    super().__init__(
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core.py", line 150, in __init__
+    self.model_executor = executor_class(vllm_config)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/executor/abstract.py", line 120, in __init__
+    self._init_executor()
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/executor/uniproc_executor.py", line 74, in _init_executor
+    self.driver_worker.load_model()
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu_worker.py", line 601, in load_model
+    self.model_runner.load_model(load_dummy_weights=load_dummy_weights)
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/model_runner.py", line 421, in load_model
+    self.speculator.load_model(self.model)
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/spec_decode/speculator.py", line 233, in load_model
+    self.model = self.load_draft_model(target_model, target_attn_layer_names)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/spec_decode/standalone_ar/speculator.py", line 127, in load_draft_model
+    return get_model(
+           ^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/model_loader/__init__.py", line 141, in get_model
+    return loader.load_model(
+           ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/model_loader/base_loader.py", line 76, in load_model
+    model = self.create_model(
+            ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/model_loader/base_loader.py", line 53, in create_model
+    model = initialize_model(
+            ^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+    model = model_class(vllm_config=vllm_config, prefix=prefix)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/qwen2.py", line 475, in __init__
+    self.model = Qwen2Model(
+                 ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/compilation/decorators.py", line 403, in __init__
+    old_init(self, *args, **kwargs)
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/qwen2.py", line 380, in __init__
+    self.start_layer, self.end_layer, self.layers = make_layers(
+                                                    ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/utils.py", line 913, in make_layers
+    + get_offloader().wrap_modules(
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/offloader/base.py", line 120, in wrap_modules
+    return list(modules_generator)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/utils.py", line 914, in <genexpr>
+    layer_fn(prefix=f"{prefix}.{idx}") for idx in range(start_layer, end_layer)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/qwen2.py", line 382, in <lambda>
+    lambda prefix: decoder_layer_type(
+                   ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/qwen2.py", line 265, in __init__
+    self.self_attn = Qwen2Attention(
+                     ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/qwen2.py", line 196, in __init__
+    self.attn = attn_cls(
+                ^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/attention/attention.py", line 350, in __init__
+    self.attn_backend = get_attn_backend(
+                        ^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/attention/selector.py", line 196, in get_attn_backend
+    return _cached_get_attn_backend(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/attention/selector.py", line 218, in _cached_get_attn_backend
+    attention_cls = current_platform.get_attn_backend_cls(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/platforms/cuda.py", line 443, in get_attn_backend_cls
+    raise ValueError(
+ValueError: Selected backend AttentionBackendEnum.CUSTOM is not valid for this configuration. Reason: ['kv_cache_dtype not supported']
+(MainProcess pid=278) INFO 11-23 13:03:50 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+Traceback (most recent call last):
+  File "/root/repo/scripts/run_eval.py", line 125, in <module>
+    main()
+  File "/root/repo/scripts/run_eval.py", line 79, in main
+    done, spec = generate(0, 1, args, rows, kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/repo/scripts/run_eval.py", line 26, in generate
+    llm = LLM(args.model, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/entrypoints/llm.py", line 341, in __init__
+    self.llm_engine = LLMEngine.from_engine_args(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/llm_engine.py", line 191, in from_engine_args
+    return cls(
+           ^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/llm_engine.py", line 116, in __init__
+    self.engine_core = EngineCoreClient.make_client(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core_client.py", line 129, in make_client
+    return SyncMPClient(
+           ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core_client.py", line 966, in __init__
+    super().__init__(
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core_client.py", line 699, in __init__
+    with launch_core_engines(
+  File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/utils.py", line 1393, in launch_core_engines
+    wait_for_engine_startup(
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/utils.py", line 1473, in wait_for_engine_startup
+    raise RuntimeError(
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
++ summ sd_none_int8 sd_int8_bf16
++ python3 scripts/eval_summary.py /tmp/out/eval_sd_none_int8_gsm8k.jsonl /tmp/out/eval_sd_int8_bf16_gsm8k.jsonl
+Traceback (most recent call last):
+  File "/root/repo/scripts/eval_summary.py", line 76, in <module>
+    print(json.dumps(summarize(sys.argv[1], sys.argv[2]), indent=1))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/repo/scripts/eval_summary.py", line 27, in summarize
+    a, b = load(a_path), load(b_path)
+                         ^^^^^^^^^^^^
+  File "/root/repo/scripts/eval_summary.py", line 16, in load
+    return [json.loads(line) for line in open(path)]
+                                         ^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/out/eval_sd_int8_bf16_gsm8k.jsonl'
+++ grep -E '"(acc_a|acc_b|gained|lost|identical_outputs)"' /tmp/out/summary_sd_int8_bf16_vs_sd_none_int8.json
+++ tr -d ' \n'
++ echo '[summary] sd_int8_bf16 vs sd_none_int8: '
+[summary] sd_int8_bf16 vs sd_none_int8: 
++ '[' sdmixed = pdcheck ']'
+
+[modal_app] exit=0 wall=246s
