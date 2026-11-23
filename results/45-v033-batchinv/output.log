@@ -1,0 +1,42 @@
++ SUITE=batchinv
++ source scripts/kvq_env.sh
+++ TAG=qwen2.5-7b
+++ '[' pair = smooth ']'
+++ S=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors
+++ CFG=B_channel_qgroup32
+++ '[' pair = row ']'
+++ INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+++ OURS='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel_qgroup32'
++ R=/cache/refs/qwen2.5-7b
++ REFS='/cache/refs/qwen2.5-7b/eval_fa2_gsm8k.jsonl /cache/refs/qwen2.5-7b/eval_fa2_aime24.jsonl'
++ '[' batchinv = one ']'
++ '[' batchinv = two ']'
++ '[' batchinv = sdmixed ']'
++ '[' batchinv = pdcheck ']'
++ '[' batchinv = sdmixed1 ']'
++ '[' batchinv = pdw4 ']'
++ '[' batchinv = pdw4b ']'
++ '[' batchinv = batchinv ']'
++ Q=/wq/ckpt/qda2_w4pc_down8_w4a8
++ python3 scripts/batch_invariance.py --model /wq/ckpt/qda2_w4pc_down8_w4a8 --label w4a8 --llm '{"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}}}'
++ python3 scripts/batch_invariance.py --model Qwen/Qwen3-8B --label bf16
++ grep -h '^\[bi\]\|Traceback\|Error' /tmp/out/bi_w4a8.log /tmp/out/bi_bf16.log
++ cut -c1-300
+[bi] w4a8 layer0.qkv_proj CompressedTensorsWNA8Int: M1=0.521 M2=0.517 M8=0.517 M16=0.516 M33=0.514 M64=0.515 M128=1.000 M256=0.513 M1024=0.919 M4096=1.000
+[bi] w4a8 layer0.o_proj CompressedTensorsWNA8Int: M1=0.480 M2=0.481 M8=0.480 M16=0.481 M33=0.482 M64=0.481 M128=0.504 M256=0.481 M1024=0.914 M4096=1.000
+[bi] w4a8 layer0.gate_up_proj CompressedTensorsWNA8Int: M1=0.512 M2=0.513 M8=0.515 M16=0.515 M33=0.516 M64=0.516 M128=0.781 M256=0.920 M1024=0.991 M4096=1.000
+[bi] w4a8 layer0.down_proj CompressedTensorsW8A8Int8: M1=1.000 M2=1.000 M8=1.000 M16=1.000 M33=1.000 M64=1.000 M128=1.000 M256=1.000 M1024=1.000 M4096=1.000
+[bi] w4a8 layer18.qkv_proj CompressedTensorsWNA8Int: M1=0.511 M2=0.505 M8=0.508 M16=0.510 M33=0.513 M64=0.514 M128=1.000 M256=0.514 M1024=0.919 M4096=1.000
+[bi] w4a8 layer18.o_proj CompressedTensorsWNA8Int: M1=0.473 M2=0.472 M8=0.477 M16=0.481 M33=0.480 M64=0.480 M128=0.503 M256=0.480 M1024=0.914 M4096=1.000
+[bi] w4a8 layer18.gate_up_proj CompressedTensorsWNA8Int: M1=0.513 M2=0.512 M8=0.514 M16=0.515 M33=0.515 M64=0.514 M128=0.780 M256=0.919 M1024=0.991 M4096=1.000
+[bi] w4a8 layer18.down_proj CompressedTensorsW8A8Int8: M1=1.000 M2=1.000 M8=1.000 M16=1.000 M33=1.000 M64=1.000 M128=1.000 M256=1.000 M1024=1.000 M4096=1.000
+[bi] bf16 layer0.qkv_proj NoneType: M1=1.000 M2=0.999 M8=0.999 M16=0.999 M33=0.999 M64=0.999 M128=0.732 M256=1.000 M1024=1.000 M4096=1.000
+[bi] bf16 layer0.o_proj NoneType: M1=0.999 M2=0.999 M8=0.998 M16=0.998 M33=0.998 M64=0.999 M128=0.609 M256=1.000 M1024=1.000 M4096=1.000
+[bi] bf16 layer0.gate_up_proj NoneType: M1=0.734 M2=1.000 M8=1.000 M16=1.000 M33=1.000 M64=1.000 M128=1.000 M256=1.000 M1024=1.000 M4096=1.000
+[bi] bf16 layer0.down_proj NoneType: M1=0.995 M2=0.996 M8=0.995 M16=0.995 M33=0.993 M64=0.993 M128=0.608 M256=0.643 M1024=0.591 M4096=1.000
+[bi] bf16 layer18.qkv_proj NoneType: M1=1.000 M2=0.998 M8=0.998 M16=0.999 M33=0.999 M64=0.999 M128=0.732 M256=1.000 M1024=1.000 M4096=1.000
+[bi] bf16 layer18.o_proj NoneType: M1=0.999 M2=0.999 M8=0.999 M16=0.999 M33=0.999 M64=0.999 M128=0.609 M256=1.000 M1024=1.000 M4096=1.000
+[bi] bf16 layer18.gate_up_proj NoneType: M1=0.727 M2=1.000 M8=1.000 M16=1.000 M33=1.000 M64=1.000 M128=1.000 M256=1.000 M1024=1.000 M4096=1.000
+[bi] bf16 layer18.down_proj NoneType: M1=0.995 M2=0.996 M8=0.996 M16=0.996 M33=0.993 M64=0.993 M128=0.608 M256=0.644 M1024=0.590 M4096=1.000
+
+[modal_app] exit=0 wall=136s

@@ -1,0 +1,720 @@
+{
+ "label": "bf16",
+ "model": "Qwen/Qwen3-8B",
+ "llm": {},
+ "env": [],
+ "layers": {
+  "layer0.qkv_proj": {
+   "scheme": "NoneType",
+   "quant_method": "UnquantizedLinearMethod",
+   "k": 4096,
+   "by_m": {
+    "1": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_64x6_t"
+     ]
+    },
+    "2": {
+     "identical": 0.999105,
+     "max_rel_diff": 0.001953125,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "8": {
+     "identical": 0.998637,
+     "max_rel_diff": 0.0012626262614503503,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "16": {
+     "identical": 0.998545,
+     "max_rel_diff": 0.0012626262614503503,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "33": {
+     "identical": 0.998619,
+     "max_rel_diff": 0.0012626262614503503,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "64": {
+     "identical": 0.998609,
+     "max_rel_diff": 0.0012626262614503503,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "128": {
+     "identical": 0.731931,
+     "max_rel_diff": 0.005050505045801401,
+     "kernels": [
+      "Memset (Device)",
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "256": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "1024": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    }
+   }
+  },
+  "layer0.o_proj": {
+   "scheme": "NoneType",
+   "quant_method": "UnquantizedLinearMethod",
+   "k": 4096,
+   "by_m": {
+    "1": {
+     "identical": 0.998779,
+     "max_rel_diff": 0.000294811325147748,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "2": {
+     "identical": 0.998779,
+     "max_rel_diff": 0.00021853146608918905,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "8": {
+     "identical": 0.998383,
+     "max_rel_diff": 0.001168224262073636,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "16": {
+     "identical": 0.998459,
+     "max_rel_diff": 0.0011312217684462667,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "33": {
+     "identical": 0.998491,
+     "max_rel_diff": 0.0011312217684462667,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "64": {
+     "identical": 0.998554,
+     "max_rel_diff": 0.0006476683774963021,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "128": {
+     "identical": 0.609106,
+     "max_rel_diff": 0.005181347019970417,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, fl"
+     ]
+    },
+    "256": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "1024": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    }
+   }
+  },
+  "layer0.gate_up_proj": {
+   "scheme": "NoneType",
+   "quant_method": "UnquantizedLinearMethod",
+   "k": 4096,
+   "by_m": {
+    "1": {
+     "identical": 0.734456,
+     "max_rel_diff": 0.003597122384235263,
+     "kernels": [
+      "Memset (Device)",
+      "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "2": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "8": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "16": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "33": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x64_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "64": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x64_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "128": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "256": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "1024": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    }
+   }
+  },
+  "layer0.down_proj": {
+   "scheme": "NoneType",
+   "quant_method": "UnquantizedLinearMethod",
+   "k": 12288,
+   "by_m": {
+    "1": {
+     "identical": 0.994629,
+     "max_rel_diff": 0.0027322403620928526,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "2": {
+     "identical": 0.995605,
+     "max_rel_diff": 0.002439024392515421,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "8": {
+     "identical": 0.995453,
+     "max_rel_diff": 0.0022522523067891598,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "16": {
+     "identical": 0.995422,
+     "max_rel_diff": 0.0022522523067891598,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "33": {
+     "identical": 0.992609,
+     "max_rel_diff": 0.0022421525791287422,
+     "kernels": [
+      "ampere_s16816gemm_bf16_128x64_ldg8_stages_64x4_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __n"
+     ]
+    },
+    "64": {
+     "identical": 0.992813,
+     "max_rel_diff": 0.0022421525791287422,
+     "kernels": [
+      "ampere_s16816gemm_bf16_128x64_ldg8_stages_64x4_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __n"
+     ]
+    },
+    "128": {
+     "identical": 0.60813,
+     "max_rel_diff": 0.003937007859349251,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, fl"
+     ]
+    },
+    "256": {
+     "identical": 0.64309,
+     "max_rel_diff": 0.003937007859349251,
+     "kernels": [
+      "Memset (Device)",
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "1024": {
+     "identical": 0.590786,
+     "max_rel_diff": 0.00671140942722559,
+     "kernels": [
+      "Memset (Device)",
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    }
+   }
+  },
+  "layer18.qkv_proj": {
+   "scheme": "NoneType",
+   "quant_method": "UnquantizedLinearMethod",
+   "k": 4096,
+   "by_m": {
+    "1": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_64x6_t"
+     ]
+    },
+    "2": {
+     "identical": 0.998291,
+     "max_rel_diff": 0.0028409091755747795,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "8": {
+     "identical": 0.998495,
+     "max_rel_diff": 0.002415458904579282,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "16": {
+     "identical": 0.998606,
+     "max_rel_diff": 0.002415458904579282,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "33": {
+     "identical": 0.99856,
+     "max_rel_diff": 0.002415458904579282,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "64": {
+     "identical": 0.99855,
+     "max_rel_diff": 0.0022321429569274187,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "128": {
+     "identical": 0.731678,
+     "max_rel_diff": 0.004464285913854837,
+     "kernels": [
+      "Memset (Device)",
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "256": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "1024": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    }
+   }
+  },
+  "layer18.o_proj": {
+   "scheme": "NoneType",
+   "quant_method": "UnquantizedLinearMethod",
+   "k": 4096,
+   "by_m": {
+    "1": {
+     "identical": 0.998779,
+     "max_rel_diff": 0.00029620854184031487,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "2": {
+     "identical": 0.999023,
+     "max_rel_diff": 0.002369668334722519,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "8": {
+     "identical": 0.998566,
+     "max_rel_diff": 0.0012499999720603228,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "16": {
+     "identical": 0.998688,
+     "max_rel_diff": 0.0012499999720603228,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "33": {
+     "identical": 0.998639,
+     "max_rel_diff": 0.0024999999441206455,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "64": {
+     "identical": 0.9986,
+     "max_rel_diff": 0.0022935778833925724,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "128": {
+     "identical": 0.609221,
+     "max_rel_diff": 0.004587155766785145,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, fl"
+     ]
+    },
+    "256": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "1024": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    }
+   }
+  },
+  "layer18.gate_up_proj": {
+   "scheme": "NoneType",
+   "quant_method": "UnquantizedLinearMethod",
+   "k": 4096,
+   "by_m": {
+    "1": {
+     "identical": 0.726929,
+     "max_rel_diff": 0.004065040498971939,
+     "kernels": [
+      "Memset (Device)",
+      "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "2": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "8": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "16": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "33": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x64_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "64": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x64_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "128": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "256": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "1024": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    }
+   }
+  },
+  "layer18.down_proj": {
+   "scheme": "NoneType",
+   "quant_method": "UnquantizedLinearMethod",
+   "k": 12288,
+   "by_m": {
+    "1": {
+     "identical": 0.995117,
+     "max_rel_diff": 0.0014124293811619282,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "2": {
+     "identical": 0.99585,
+     "max_rel_diff": 0.0008503401186317205,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "8": {
+     "identical": 0.995758,
+     "max_rel_diff": 0.001700680237263441,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "16": {
+     "identical": 0.995682,
+     "max_rel_diff": 0.00147058826405555,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "33": {
+     "identical": 0.992964,
+     "max_rel_diff": 0.00147058826405555,
+     "kernels": [
+      "ampere_s16816gemm_bf16_128x64_ldg8_stages_64x4_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __n"
+     ]
+    },
+    "64": {
+     "identical": 0.99292,
+     "max_rel_diff": 0.0013513513840734959,
+     "kernels": [
+      "ampere_s16816gemm_bf16_128x64_ldg8_stages_64x4_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __n"
+     ]
+    },
+    "128": {
+     "identical": 0.608194,
+     "max_rel_diff": 0.004000000189989805,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, fl"
+     ]
+    },
+    "256": {
+     "identical": 0.644028,
+     "max_rel_diff": 0.004000000189989805,
+     "kernels": [
+      "Memset (Device)",
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "1024": {
+     "identical": 0.590128,
+     "max_rel_diff": 0.004000000189989805,
+     "kernels": [
+      "Memset (Device)",
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda"
+     ]
+    }
+   }
+  }
+ }
+}
