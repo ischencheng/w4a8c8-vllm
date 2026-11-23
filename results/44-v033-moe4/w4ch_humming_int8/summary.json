@@ -1,0 +1,17 @@
+{
+ "label": "w4ch_humming_int8",
+ "model": "/wq/ckpt/moe_w4ch",
+ "llm_kwargs": {
+  "moe_backend": "humming",
+  "linear_backend": "humming"
+ },
+ "load_s": 129.7,
+ "gsm8k": {
+  "sample_len": 1319,
+  "exact_match,strict-match": 0.8771796815769523,
+  "exact_match,flexible-extract": 0.8779378316906747,
+  "exact_match_stderr,strict-match": 0.009041108602874664,
+  "exact_match_stderr,flexible-extract": 0.009017054965766502
+ },
+ "gsm8k_s": 135.2
+}

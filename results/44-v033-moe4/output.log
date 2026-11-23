@@ -1,0 +1,265 @@
++ SUITE=acc4
++ C=/wq/ckpt
++ HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ MAR_INT8=VLLM_MARLIN_INPUT_DTYPE=int8
++ '[' acc4 = paths ']'
++ BF16=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ HUM_ALL='{"moe_backend":"humming","linear_backend":"humming"}'
++ '[' acc4 = full ']'
++ '[' acc4 = speed ']'
++ A8=/cache/ckpt/moe_w4ch_a8attn
++ SC=/cache/scales
++ C8LLM='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ HUM_ALL_C8='{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ '[' acc4 = acc4 ']'
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ drop_assert
+++ python3 -c 'import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_wna16 as m; print(m.__file__)'
+W1123 16:34:55.163000 8 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1123 16:34:55.164000 8 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1123 16:34:55.165000 8 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
++ F=/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ cp /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py /tmp/wna16_orig.py
++ sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_moe.sh, test only/' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_moe.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+1
++ make_a8
++ '[' -f /cache/ckpt/moe_w4ch_a8attn/DONE ']'
++ python3 scripts/make_moe_a8attn.py --src /wq/ckpt/moe_w4ch --dst /cache/ckpt/moe_w4ch_a8attn
++ tail -1 /tmp/out/make_a8attn.log
+[a8attn] {"src": "/wq/ckpt/moe_w4ch", "linked_files": 6, "attn_target": "re:.*self_attn\\.(q|k|v|o|qkv)_proj$", "attn_input_activations": {"dynamic": true, "group_size": null, "num_bits": 8, "strategy": "token", "symmetric": true, "type": "int"}}
++ python3 scripts/calibrate.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --tag qwen3-30b-a3b --calib math --n 512
++ env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' python3 scripts/calibrate.py --model /cache/ckpt/moe_w4ch_a8attn --tag qwen3-30b-a3b-w4ch-a8 --calib math --n 512 --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ grep -hE '^\[calib|wrote|tokens' /tmp/out/calib_bf16.log /tmp/out/calib_a8.log
++ tail -8
+(MainProcess pid=63) INFO 11-23 16:36:02 [scheduler.py:310] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=63) INFO 11-23 16:37:18 [kv_cache_utils.py:1147] GPU KV cache size: 101,296 tokens, Maximum concurrency for 4,096 tokens per request: 24.73x
+ "tokens": 189319,
+   "tokens": 189319
+(MainProcess pid=263) INFO 11-23 16:39:44 [scheduler.py:310] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=263) INFO 11-23 16:40:42 [kv_cache_utils.py:1147] GPU KV cache size: 558,448 tokens, Maximum concurrency for 4,096 tokens per request: 136.34x
+ "tokens": 195241,
+   "tokens": 195241
++ for f in math_per_channel_rope_pair math_per_channel_max
++ python3 scripts/compare_scales.py /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors /cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_rope_pair.safetensors math_per_channel_rope_pair
+{
+ "a": "/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors",
+ "b": "/cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_rope_pair.safetensors",
+ "layers": 48,
+ "max_rel_diff": {
+  "k_scale": 0.5264862179756165,
+  "v_scale": 0.5103447437286377
+ }
+}
++ for f in math_per_channel_rope_pair math_per_channel_max
++ python3 scripts/compare_scales.py /cache/scales/qwen3-30b-a3b/math_per_channel_max.safetensors /cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_max.safetensors math_per_channel_max
+{
+ "a": "/cache/scales/qwen3-30b-a3b/math_per_channel_max.safetensors",
+ "b": "/cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_max.safetensors",
+ "layers": 48,
+ "max_rel_diff": {
+  "k_scale": 1.0458015203475952,
+  "v_scale": 0.5103447437286377
+ }
+}
++ mkdir -p /tmp/out/scales
++ cp -r /cache/scales/qwen3-30b-a3b /cache/scales/qwen3-30b-a3b-w4ch-a8 /tmp/out/scales/
++ run bf16 /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 '{}'
++ local label=bf16 ckpt=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 'llm={}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/probe_moe.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16 --llm '{}'
++ grep '^\[probe\]' /tmp/out/probe_bf16.log
+[probe] {"label": "bf16", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "UnquantizedFusedMoEMethod", "moe_kernel": "FusedMoEKernel", "experts": "TritonExperts", "quant_config": {"quant_dtype": "None", "weight_quant_dtype": "None", "per_act_token_quant": "False", "per_out_ch_quant": "False", "block_shape": "None"}, "tensors": {"w13_weight": ["torch.bfloat16", [128, 1536, 2048]]}}, "python_calls_generate_8_tokens": {}, "text": " The answer is 391.", "prompt_logprob_sum": -88.03622272683242, "top_kernels": ["fused_moe_kernel", "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bflo", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, fal", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long cons", "void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::F", "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vll", "void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*,"]}
++ env python3 scripts/eval_wa.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16 --tasks gsm8k --llm '{}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_bf16.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=685) INFO 11-23 16:44:58 [unquantized.py:365] Using TRITON Unquantized MoE backend out of potential backends: ['FlashInfer TRTLLM', 'FlashInfer CUTLASS', 'TRITON', 'BATCHED_TRITON'].
+(EngineCore pid=685) INFO 11-23 16:45:16 [unquantized.py:530] Using TritonExperts MoE backend
+[eval] bf16 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.8931008339651251), 'exact_match,flexible-extract': np.float64(0.8415466262319939), 'exact_match_stderr,strict-match': 0.00851098256552049, 'exact_match_stderr,flexible-extract': 0.010058474790238971} (187.5s)
+[eval] SUMMARY {"label": "bf16", "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39", "llm_kwargs": {}, "load_s": 132.5, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.8931008339651251, "exact_match,flexible-extract": 0.8415466262319939, 
++ run w4a16 /wq/ckpt/moe_w4a16 '{}'
++ local label=w4a16 ckpt=/wq/ckpt/moe_w4a16 'llm={}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/probe_moe.py --model /wq/ckpt/moe_w4a16 --label w4a16 --llm '{}'
++ grep '^\[probe\]' /tmp/out/probe_w4a16.log
+[probe] {"label": "w4a16", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "CompressedTensorsWNA16MoEMethod", "qm.wna16_backend": "WNA16MoEBackend.MARLIN", "qm.input_dtype": "None", "qm.is_marlin": "True", "qm.group_size": "128", "moe_kernel": "FusedMoEKernel", "experts": "MarlinExperts", "experts.input_dtype": "None", "quant_config": {"quant_dtype": "None", "weight_quant_dtype": "int4", "per_act_token_quant": "False", "per_out_ch_quant": "False", "block_shape": "[0, 128]"}, "tensors": {"w13_weight_packed": ["torch.int32", [128, 128, 3072]], "w13_weight_scale": ["torch.bfloat16", [128, 16, 1536]], "w13_weight_shape": ["torch.bfloat16", [128, 2]]}}, "python_calls_generate_8_tokens": {}, "text": " The answer is 391.", "prompt_logprob_sum": -92.09313249555271, "top_kernels": ["void marlin_moe_wna16::Marlin<1125899906909960l, 1125899907892224l, 112589990690", "void marlin::Marlin<1125899906909960l, 1125899907892224l, 1125899906909960l, 112", "void marlin::Marlin<1125899906909960l, 1125899907892224l, 1125899906909960l, 112", "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, fal", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "void marlin::Marlin<1125899906909960l, 1125899907892224l, 1125899906909960l, 112", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "void vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, i", "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long cons", "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bflo"]}
++ env python3 scripts/eval_wa.py --model /wq/ckpt/moe_w4a16 --label w4a16 --tasks gsm8k --llm '{}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_w4a16.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=1062) INFO 11-23 16:52:15 [int_wna16.py:356] Using 'MARLIN' WNA16 MoE backend.
+(EngineCore pid=1062) INFO 11-23 16:52:28 [int_wna16.py:472] Using MarlinExperts
+[eval] w4a16 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.869598180439727), 'exact_match,flexible-extract': np.float64(0.869598180439727), 'exact_match_stderr,strict-match': 0.009275630324554088, 'exact_match_stderr,flexible-extract': 0.00927563032455409} (164.7s)
+[eval] SUMMARY {"label": "w4a16", "model": "/wq/ckpt/moe_w4a16", "llm_kwargs": {}, "load_s": 138.6, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.869598180439727, "exact_match,flexible-extract": 0.869598180439727, "exact_match_stderr,strict-match": 0.009275630324554088, "exact_match_st
++ run w4a16_humming_int8 /wq/ckpt/moe_w4a16 '{"moe_backend":"humming","linear_backend":"humming"}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=w4a16_humming_int8 ckpt=/wq/ckpt/moe_w4a16 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/probe_moe.py --model /wq/ckpt/moe_w4a16 --label w4a16_humming_int8 --llm '{"moe_backend":"humming","linear_backend":"humming"}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ grep '^\[probe\]' /tmp/out/probe_w4a16_humming_int8.log
+[probe] {"label": "w4a16_humming_int8", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "CompressedTensorsWNA16MoEMethod", "qm.wna16_backend": "WNA16MoEBackend.HUMMING", "qm.input_dtype": "torch.bfloat16", "qm.is_marlin": "False", "qm.group_size": "128", "moe_kernel": "FusedMoEKernel", "experts": "HummingIndexedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}, "w2": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}}, "layer.input_schemas": {"w13": "HummingInputSchema(quant_method='humming', a_dtype=int8, input_scale_group_size=0, input_scale_dtype=None, input_quant_mode=None)", "w2": "HummingInputSchema(quant_method='humming', a_dtype=int8, input_scale_group_size=0, input_scale_dtype=None, input_quant_mode=None)"}, "quant_config": {"quant_dtype": "int8", "weight_quant_dtype": "uint4", "per_act_token_quant": "True", "per_out_ch_quant": "False", "block_shape": "None"}, "tensors": {"w13_weight": ["torch.int32", [128, 1536, 256]], "w13_weight_scale": ["torch.bfloat16", [128, 16, 1536]]}}, "python_calls_generate_8_tokens": {"may_process_input": 768}, "text": " The answer is 391.", "prompt_logprob_sum": -101.94778185042378, "top_kernels": ["void humming<MmaOpClass, Shape<0u, 2048u, 768u>, Shape<16u, 128u, 64u>, Shape<16", "void humming<MmaOpClass, Shape<0u, 1536u, 2048u>, Shape<16u, 64u, 128u>, Shape<1", "void humming<MmaOpClass, Shape<0u, 5120u, 2048u>, Shape<8u, 64u, 256u>, Shape<8u", "void humming<MmaOpClass, Shape<0u, 2048u, 4096u>, Shape<8u, 64u, 256u>, Shape<8u", "void humming<MmaOpClass, Shape<0u, 1536u, 2048u>, Shape<16u, 128u, 64u>, Shape<1", "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, fal", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0", "void vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, i"]}
++ env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' python3 scripts/eval_wa.py --model /wq/ckpt/moe_w4a16 --label w4a16_humming_int8 --tasks gsm8k --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_w4a16_humming_int8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=1503) INFO 11-23 16:59:36 [__init__.py:945] Using HummingLinearKernel for mixed-precision linear
+(EngineCore pid=1503) INFO 11-23 16:59:36 [compressed_tensors_wNa16.py:153] Using HummingLinearKernel for CompressedTensorsWNA16
+(EngineCore pid=1503) INFO 11-23 16:59:37 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(EngineCore pid=1503) INFO 11-23 16:59:49 [int_wna16.py:472] Using HummingIndexedExperts
+[eval] w4a16_humming_int8 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.8620166793025019), 'exact_match,flexible-extract': np.float64(0.865049279757392), 'exact_match_stderr,strict-match': 0.009499777327746853, 'exact_match_stderr,flexible-extract': 0.00941131528257116} (155.3
+[eval] SUMMARY {"label": "w4a16_humming_int8", "model": "/wq/ckpt/moe_w4a16", "llm_kwargs": {"moe_backend": "humming", "linear_backend": "humming"}, "load_s": 130.7, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.8620166793025019, "exact_match,flexible-extract": 0.865049279757392, "exac
++ run w4ch_humming_int8 /wq/ckpt/moe_w4ch '{"moe_backend":"humming","linear_backend":"humming"}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=w4ch_humming_int8 ckpt=/wq/ckpt/moe_w4ch 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/probe_moe.py --model /wq/ckpt/moe_w4ch --label w4ch_humming_int8 --llm '{"moe_backend":"humming","linear_backend":"humming"}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ grep '^\[probe\]' /tmp/out/probe_w4ch_humming_int8.log
+[probe] {"label": "w4ch_humming_int8", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "CompressedTensorsWNA16MoEMethod", "qm.wna16_backend": "WNA16MoEBackend.HUMMING", "qm.input_dtype": "torch.bfloat16", "qm.is_marlin": "False", "qm.group_size": "-1", "moe_kernel": "FusedMoEKernel", "experts": "HummingIndexedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}, "w2": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}}, "layer.input_schemas": {"w13": "HummingInputSchema(quant_method='humming', a_dtype=int8, input_scale_group_size=0, input_scale_dtype=None, input_quant_mode=None)", "w2": "HummingInputSchema(quant_method='humming', a_dtype=int8, input_scale_group_size=0, input_scale_dtype=None, input_quant_mode=None)"}, "quant_config": {"quant_dtype": "int8", "weight_quant_dtype": "uint4", "per_act_token_quant": "True", "per_out_ch_quant": "False", "block_shape": "None"}, "tensors": {"w13_weight": ["torch.int32", [128, 1536, 256]], "w13_weight_scale": ["torch.bfloat16", [128, 1, 1536]]}}, "python_calls_generate_8_tokens": {"may_process_input": 768}, "text": " The answer is 391.", "prompt_logprob_sum": -97.76570358864774, "top_kernels": ["void humming<MmaOpClass, Shape<0u, 1536u, 2048u>, Shape<16u, 128u, 128u>, Shape<", "void humming<MmaOpClass, Shape<0u, 5120u, 2048u>, Shape<8u, 64u, 256u>, Shape<8u", "void humming<MmaOpClass, Shape<0u, 2048u, 4096u>, Shape<8u, 64u, 256u>, Shape<8u", "void humming<MmaOpClass, Shape<0u, 1536u, 2048u>, Shape<16u, 256u, 128u>, Shape<", "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, fal", "void humming<MmaOpClass, Shape<0u, 2048u, 768u>, Shape<16u, 256u, 64u>, Shape<16", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "void humming<MmaOpClass, Shape<0u, 2048u, 768u>, Shape<16u, 256u, 128u>, Shape<1", "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"]}
++ env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' python3 scripts/eval_wa.py --model /wq/ckpt/moe_w4ch --label w4ch_humming_int8 --tasks gsm8k --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_w4ch_humming_int8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=2000) INFO 11-23 17:06:19 [__init__.py:945] Using HummingLinearKernel for mixed-precision linear
+(EngineCore pid=2000) INFO 11-23 17:06:19 [compressed_tensors_wNa16.py:153] Using HummingLinearKernel for CompressedTensorsWNA16
+(EngineCore pid=2000) INFO 11-23 17:06:20 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(EngineCore pid=2000) INFO 11-23 17:06:34 [int_wna16.py:472] Using HummingIndexedExperts
+[eval] w4ch_humming_int8 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.8771796815769523), 'exact_match,flexible-extract': np.float64(0.8779378316906747), 'exact_match_stderr,strict-match': 0.009041108602874664, 'exact_match_stderr,flexible-extract': 0.009017054965766502} (135.
+[eval] SUMMARY {"label": "w4ch_humming_int8", "model": "/wq/ckpt/moe_w4ch", "llm_kwargs": {"moe_backend": "humming", "linear_backend": "humming"}, "load_s": 129.7, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.8771796815769523, "exact_match,flexible-extract": 0.8779378316906747, "exact
++ run w4ch_a8 /cache/ckpt/moe_w4ch_a8attn '{"moe_backend":"humming","linear_backend":"humming"}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=w4ch_a8 ckpt=/cache/ckpt/moe_w4ch_a8attn 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/probe_moe.py --model /cache/ckpt/moe_w4ch_a8attn --label w4ch_a8 --llm '{"moe_backend":"humming","linear_backend":"humming"}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ grep '^\[probe\]' /tmp/out/probe_w4ch_a8.log
+[probe] {"label": "w4ch_a8", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "CompressedTensorsWNA16MoEMethod", "qm.wna16_backend": "WNA16MoEBackend.HUMMING", "qm.input_dtype": "torch.bfloat16", "qm.is_marlin": "False", "qm.group_size": "-1", "moe_kernel": "FusedMoEKernel", "experts": "HummingIndexedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}, "w2": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}}, "layer.input_schemas": {"w13": "HummingInputSchema(quant_method='humming', a_dtype=int8, input_scale_group_size=0, input_scale_dtype=None, input_quant_mode=None)", "w2": "HummingInputSchema(quant_method='humming', a_dtype=int8, input_scale_group_size=0, input_scale_dtype=None, input_quant_mode=None)"}, "quant_config": {"quant_dtype": "int8", "weight_quant_dtype": "uint4", "per_act_token_quant": "True", "per_out_ch_quant": "False", "block_shape": "None"}, "tensors": {"w13_weight": ["torch.int32", [128, 1536, 256]], "w13_weight_scale": ["torch.bfloat16", [128, 1, 1536]]}}, "python_calls_generate_8_tokens": {"may_process_input": 768}, "text": " The answer is 391.", "prompt_logprob_sum": -97.81148420412501, "top_kernels": ["void humming<MmaOpClass, Shape<0u, 1536u, 2048u>, Shape<16u, 128u, 128u>, Shape<", "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0", "void humming<MmaOpClass, Shape<0u, 2048u, 4096u>, Shape<16u, 64u, 256u>, Shape<1", "void humming<MmaOpClass, Shape<0u, 5120u, 2048u>, Shape<16u, 64u, 256u>, Shape<1", "void humming<MmaOpClass, Shape<0u, 1536u, 2048u>, Shape<16u, 256u, 128u>, Shape<", "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, fal", "void humming<MmaOpClass, Shape<0u, 2048u, 768u>, Shape<16u, 256u, 64u>, Shape<16", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "void humming<MmaOpClass, Shape<0u, 2048u, 768u>, Shape<16u, 256u, 128u>, Shape<1"]}
++ env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' python3 scripts/eval_wa.py --model /cache/ckpt/moe_w4ch_a8attn --label w4ch_a8 --tasks gsm8k --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_w4ch_a8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=2477) INFO 11-23 17:12:26 [__init__.py:945] Using HummingLinearKernel for mixed-precision linear
+(EngineCore pid=2477) INFO 11-23 17:12:26 [compressed_tensors_wNa8.py:165] Using HummingLinearKernel for CompressedTensorsWNA8Int
+(EngineCore pid=2477) INFO 11-23 17:12:27 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(EngineCore pid=2477) INFO 11-23 17:12:40 [int_wna16.py:472] Using HummingIndexedExperts
+[eval] w4ch_a8 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.8749052312357847), 'exact_match,flexible-extract': np.float64(0.8597422289613343), 'exact_match_stderr,strict-match': 0.009112601439849651, 'exact_match_stderr,flexible-extract': 0.009565108281428656} (134.0s)
+[eval] SUMMARY {"label": "w4ch_a8", "model": "/cache/ckpt/moe_w4ch_a8attn", "llm_kwargs": {"moe_backend": "humming", "linear_backend": "humming"}, "load_s": 143.7, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.8749052312357847, "exact_match,flexible-extract": 0.8597422289613343, "exact
+++ c8env qwen3-30b-a3b
+++ echo 'KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda'
++ run bf16_c8 /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ local label=bf16_c8 ckpt=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 'llm={"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ for kv in "$@"
++ envs+=(--env "$kv")
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/probe_moe.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16_c8 --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ grep '^\[probe\]' /tmp/out/probe_bf16_c8.log
+[probe] {"label": "bf16_c8", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "UnquantizedFusedMoEMethod", "moe_kernel": "FusedMoEKernel", "experts": "TritonExperts", "quant_config": {"quant_dtype": "None", "weight_quant_dtype": "None", "per_act_token_quant": "False", "per_out_ch_quant": "False", "block_shape": "None"}, "tensors": {"w13_weight": ["torch.bfloat16", [128, 1536, 2048]]}}, "python_calls_generate_8_tokens": {}, "text": " The answer is 391.", "prompt_logprob_sum": -91.35891233631992, "top_kernels": ["fused_moe_kernel", "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bflo", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn", "void (anonymous namespace)::int8_decode_attn_kernel<128, true, true, true>(__nv_", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "void (anonymous namespace)::int8_prefill_kernel<128, 8, 2, true, true>(__nv_bflo", "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long cons", "void (anonymous namespace)::quant_cache_kernel<128, true, true>(__nv_bfloat16 co", "void (anonymous namespace)::split_reduce_kernel<128>(__nv_bfloat16*, float const"]}
++ env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda python3 scripts/eval_wa.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16_c8 --tasks gsm8k --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_bf16_c8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=2922) INFO 11-23 17:22:08 [unquantized.py:365] Using TRITON Unquantized MoE backend out of potential backends: ['FlashInfer TRTLLM', 'FlashInfer CUTLASS', 'TRITON', 'BATCHED_TRITON'].
+(EngineCore pid=2922) INFO 11-23 17:22:26 [unquantized.py:530] Using TritonExperts MoE backend
+[eval] bf16_c8 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.88855193328279), 'exact_match,flexible-extract': np.float64(0.8733889310083397), 'exact_match_stderr,strict-match': 0.008668021353794434, 'exact_match_stderr,flexible-extract': 0.009159715283081094} (119.4s)
+[eval] SUMMARY {"label": "bf16_c8", "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39", "llm_kwargs": {"kv_cache_dtype": "int8_static", "attention_config": {"backend": "CUSTOM"}}, "load_s": 113.6, "gsm8k": {"sample_len": 1319, "exact_match,strict-mat
+++ c8env qwen3-30b-a3b-w4ch-a8
+++ echo 'KVQ_SCALES=/cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda'
++ run w4ch_a8_c8 /cache/ckpt/moe_w4ch_a8attn '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' KVQ_SCALES=/cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ local label=w4ch_a8_c8 ckpt=/cache/ckpt/moe_w4ch_a8attn 'llm={"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ for kv in "$@"
++ envs+=(--env "$kv")
++ for kv in "$@"
++ envs+=(--env "$kv")
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/probe_moe.py --model /cache/ckpt/moe_w4ch_a8attn --label w4ch_a8_c8 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ grep '^\[probe\]' /tmp/out/probe_w4ch_a8_c8.log
+[probe] {"label": "w4ch_a8_c8", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "CompressedTensorsWNA16MoEMethod", "qm.wna16_backend": "WNA16MoEBackend.HUMMING", "qm.input_dtype": "torch.bfloat16", "qm.is_marlin": "False", "qm.group_size": "-1", "moe_kernel": "FusedMoEKernel", "experts": "HummingIndexedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}, "w2": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}}, "layer.input_schemas": {"w13": "HummingInputSchema(quant_method='humming', a_dtype=int8, input_scale_group_size=0, input_scale_dtype=None, input_quant_mode=None)", "w2": "HummingInputSchema(quant_method='humming', a_dtype=int8, input_scale_group_size=0, input_scale_dtype=None, input_quant_mode=None)"}, "quant_config": {"quant_dtype": "int8", "weight_quant_dtype": "uint4", "per_act_token_quant": "True", "per_out_ch_quant": "False", "block_shape": "None"}, "tensors": {"w13_weight": ["torch.int32", [128, 1536, 256]], "w13_weight_scale": ["torch.bfloat16", [128, 1, 1536]]}}, "python_calls_generate_8_tokens": {"may_process_input": 768}, "text": " The answer is 391.", "prompt_logprob_sum": -101.89469433719933, "top_kernels": ["void humming<MmaOpClass, Shape<0u, 1536u, 2048u>, Shape<16u, 128u, 128u>, Shape<", "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0", "void humming<MmaOpClass, Shape<0u, 2048u, 4096u>, Shape<16u, 64u, 256u>, Shape<1", "void (anonymous namespace)::int8_decode_attn_kernel<128, true, true, true>(__nv_", "void humming<MmaOpClass, Shape<0u, 5120u, 2048u>, Shape<16u, 64u, 256u>, Shape<1", "void humming<MmaOpClass, Shape<0u, 1536u, 2048u>, Shape<16u, 256u, 128u>, Shape<", "void humming<MmaOpClass, Shape<0u, 2048u, 768u>, Shape<16u, 256u, 64u>, Shape<16", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "void humming<MmaOpClass, Shape<0u, 2048u, 768u>, Shape<16u, 256u, 128u>, Shape<1"]}
++ env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' KVQ_SCALES=/cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda python3 scripts/eval_wa.py --model /cache/ckpt/moe_w4ch_a8attn --label w4ch_a8_c8 --tasks gsm8k --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_w4ch_a8_c8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=3384) INFO 11-23 17:27:58 [__init__.py:945] Using HummingLinearKernel for mixed-precision linear
+(EngineCore pid=3384) INFO 11-23 17:27:58 [compressed_tensors_wNa8.py:165] Using HummingLinearKernel for CompressedTensorsWNA8Int
+(EngineCore pid=3384) INFO 11-23 17:27:59 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(EngineCore pid=3384) INFO 11-23 17:28:13 [int_wna16.py:472] Using HummingIndexedExperts
+[eval] w4ch_a8_c8 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.868081880212282), 'exact_match,flexible-extract': np.float64(0.8635329795299469), 'exact_match_stderr,strict-match': 0.009321265253857514, 'exact_match_stderr,flexible-extract': 0.009455741998815537} (86.7s)
+[eval] SUMMARY {"label": "w4ch_a8_c8", "model": "/cache/ckpt/moe_w4ch_a8attn", "llm_kwargs": {"moe_backend": "humming", "linear_backend": "humming", "kv_cache_dtype": "int8_static", "attention_config": {"backend": "CUSTOM"}}, "load_s": 133.4, "gsm8k": {"sample_len": 1319, "exact_match,strict-match":
++ restore_assert
++ cp /tmp/wna16_orig.py /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_moe.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+0
++ for p in "bf16 w4a16" "bf16 w4a16_humming_int8" "w4a16 w4a16_humming_int8" "w4ch_humming_int8 w4ch_a8" "bf16 w4ch_a8" "bf16 bf16_c8" "w4ch_a8 w4ch_a8_c8" "bf16 w4ch_a8_c8"
++ set -- bf16 w4a16
+++ python3 scripts/flips_wa.py /tmp/out/bf16 /tmp/out/w4a16
++ echo '[flips] bf16 -> w4a16: {"n": 1319, "acc_a": 0.8931008339651251, "acc_b": 0.869598180439727, "b_gains": 40, "b_losses": 71, "sign_test_p": 0.004195534185394854}'
+[flips] bf16 -> w4a16: {"n": 1319, "acc_a": 0.8931008339651251, "acc_b": 0.869598180439727, "b_gains": 40, "b_losses": 71, "sign_test_p": 0.004195534185394854}
++ for p in "bf16 w4a16" "bf16 w4a16_humming_int8" "w4a16 w4a16_humming_int8" "w4ch_humming_int8 w4ch_a8" "bf16 w4ch_a8" "bf16 bf16_c8" "w4ch_a8 w4ch_a8_c8" "bf16 w4ch_a8_c8"
++ set -- bf16 w4a16_humming_int8
+++ python3 scripts/flips_wa.py /tmp/out/bf16 /tmp/out/w4a16_humming_int8
++ echo '[flips] bf16 -> w4a16_humming_int8: {"n": 1319, "acc_a": 0.8931008339651251, "acc_b": 0.8620166793025019, "b_gains": 32, "b_losses": 73, "sign_test_p": 7.808423662658282e-05}'
+[flips] bf16 -> w4a16_humming_int8: {"n": 1319, "acc_a": 0.8931008339651251, "acc_b": 0.8620166793025019, "b_gains": 32, "b_losses": 73, "sign_test_p": 7.808423662658282e-05}
++ for p in "bf16 w4a16" "bf16 w4a16_humming_int8" "w4a16 w4a16_humming_int8" "w4ch_humming_int8 w4ch_a8" "bf16 w4ch_a8" "bf16 bf16_c8" "w4ch_a8 w4ch_a8_c8" "bf16 w4ch_a8_c8"
++ set -- w4a16 w4a16_humming_int8
+++ python3 scripts/flips_wa.py /tmp/out/w4a16 /tmp/out/w4a16_humming_int8
++ echo '[flips] w4a16 -> w4a16_humming_int8: {"n": 1319, "acc_a": 0.869598180439727, "acc_b": 0.8620166793025019, "b_gains": 27, "b_losses": 37, "sign_test_p": 0.2604354765766535}'
+[flips] w4a16 -> w4a16_humming_int8: {"n": 1319, "acc_a": 0.869598180439727, "acc_b": 0.8620166793025019, "b_gains": 27, "b_losses": 37, "sign_test_p": 0.2604354765766535}
++ for p in "bf16 w4a16" "bf16 w4a16_humming_int8" "w4a16 w4a16_humming_int8" "w4ch_humming_int8 w4ch_a8" "bf16 w4ch_a8" "bf16 bf16_c8" "w4ch_a8 w4ch_a8_c8" "bf16 w4ch_a8_c8"
++ set -- w4ch_humming_int8 w4ch_a8
+++ python3 scripts/flips_wa.py /tmp/out/w4ch_humming_int8 /tmp/out/w4ch_a8
++ echo '[flips] w4ch_humming_int8 -> w4ch_a8: {"n": 1319, "acc_a": 0.8771796815769523, "acc_b": 0.8749052312357847, "b_gains": 41, "b_losses": 44, "sign_test_p": 0.8284232741649004}'
+[flips] w4ch_humming_int8 -> w4ch_a8: {"n": 1319, "acc_a": 0.8771796815769523, "acc_b": 0.8749052312357847, "b_gains": 41, "b_losses": 44, "sign_test_p": 0.8284232741649004}
++ for p in "bf16 w4a16" "bf16 w4a16_humming_int8" "w4a16 w4a16_humming_int8" "w4ch_humming_int8 w4ch_a8" "bf16 w4ch_a8" "bf16 bf16_c8" "w4ch_a8 w4ch_a8_c8" "bf16 w4ch_a8_c8"
++ set -- bf16 w4ch_a8
+++ python3 scripts/flips_wa.py /tmp/out/bf16 /tmp/out/w4ch_a8
++ echo '[flips] bf16 -> w4ch_a8: {"n": 1319, "acc_a": 0.8931008339651251, "acc_b": 0.8749052312357847, "b_gains": 47, "b_losses": 71, "sign_test_p": 0.033788175471825874}'
+[flips] bf16 -> w4ch_a8: {"n": 1319, "acc_a": 0.8931008339651251, "acc_b": 0.8749052312357847, "b_gains": 47, "b_losses": 71, "sign_test_p": 0.033788175471825874}
++ for p in "bf16 w4a16" "bf16 w4a16_humming_int8" "w4a16 w4a16_humming_int8" "w4ch_humming_int8 w4ch_a8" "bf16 w4ch_a8" "bf16 bf16_c8" "w4ch_a8 w4ch_a8_c8" "bf16 w4ch_a8_c8"
++ set -- bf16 bf16_c8
+++ python3 scripts/flips_wa.py /tmp/out/bf16 /tmp/out/bf16_c8
++ echo '[flips] bf16 -> bf16_c8: {"n": 1319, "acc_a": 0.8931008339651251, "acc_b": 0.88855193328279, "b_gains": 25, "b_losses": 31, "sign_test_p": 0.5044037600228256}'
+[flips] bf16 -> bf16_c8: {"n": 1319, "acc_a": 0.8931008339651251, "acc_b": 0.88855193328279, "b_gains": 25, "b_losses": 31, "sign_test_p": 0.5044037600228256}
++ for p in "bf16 w4a16" "bf16 w4a16_humming_int8" "w4a16 w4a16_humming_int8" "w4ch_humming_int8 w4ch_a8" "bf16 w4ch_a8" "bf16 bf16_c8" "w4ch_a8 w4ch_a8_c8" "bf16 w4ch_a8_c8"
++ set -- w4ch_a8 w4ch_a8_c8
+++ python3 scripts/flips_wa.py /tmp/out/w4ch_a8 /tmp/out/w4ch_a8_c8
++ echo '[flips] w4ch_a8 -> w4ch_a8_c8: {"n": 1319, "acc_a": 0.8749052312357847, "acc_b": 0.868081880212282, "b_gains": 38, "b_losses": 47, "sign_test_p": 0.38566942011927957}'
+[flips] w4ch_a8 -> w4ch_a8_c8: {"n": 1319, "acc_a": 0.8749052312357847, "acc_b": 0.868081880212282, "b_gains": 38, "b_losses": 47, "sign_test_p": 0.38566942011927957}
++ for p in "bf16 w4a16" "bf16 w4a16_humming_int8" "w4a16 w4a16_humming_int8" "w4ch_humming_int8 w4ch_a8" "bf16 w4ch_a8" "bf16 bf16_c8" "w4ch_a8 w4ch_a8_c8" "bf16 w4ch_a8_c8"
++ set -- bf16 w4ch_a8_c8
+++ python3 scripts/flips_wa.py /tmp/out/bf16 /tmp/out/w4ch_a8_c8
++ echo '[flips] bf16 -> w4ch_a8_c8: {"n": 1319, "acc_a": 0.8931008339651251, "acc_b": 0.868081880212282, "b_gains": 36, "b_losses": 69, "sign_test_p": 0.00165902688989955}'
+[flips] bf16 -> w4ch_a8_c8: {"n": 1319, "acc_a": 0.8931008339651251, "acc_b": 0.868081880212282, "b_gains": 36, "b_losses": 69, "sign_test_p": 0.00165902688989955}
++ '[' acc4 = speed4 ']'
+
+[modal_app] exit=0 wall=3414s
