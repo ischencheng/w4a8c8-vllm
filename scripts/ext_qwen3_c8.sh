@@ -40,7 +40,8 @@ if [ "$SUITE" = refs ]; then
 fi
 
 if [ "$SUITE" = capture ]; then
-  python3 scripts/capture_kv.py --model $M --tag $T
+  # decode dumps (q, used pages, output) of 5 of the 36 layers once a decode step reaches 1536 keys, as for Qwen2.5
+  KVQ_DUMP_AT_SEQLEN=1536 KVQ_DUMP_LAYERS=0,9,18,27,35 python3 scripts/capture_kv.py --model $M --tag $T
   python3 scripts/analyze_kv.py --tag $T
 fi
 
