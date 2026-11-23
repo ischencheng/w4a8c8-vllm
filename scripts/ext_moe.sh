@@ -200,7 +200,8 @@ if [ "$SUITE" = accqda ]; then
   run qda_w4a16 $SRC '{}'
   run qda_a8_r1 $QA8 "$HUM_ALL" "$HUM_INT8"
   run qda_a8c8_r1 $QA8 "$HUM_ALL_C8" "$HUM_INT8" $(c8env $TAG)
-  run gptq_a8c8_r2 $A8 "$HUM_ALL_C8" "$HUM_INT8" $(c8env qwen3-30b-a3b-w4ch-a8)
+  # the GPTQ repeat only with the round-1 checkpoint (46-v033-accqda); a later checkpoint is compared with those runs
+  [ "$SRC" = /wq/ckpt/moe_qda1_w4pc ] && run gptq_a8c8_r2 $A8 "$HUM_ALL_C8" "$HUM_INT8" $(c8env qwen3-30b-a3b-w4ch-a8)
   run qda_a8_r2 $QA8 "$HUM_ALL" "$HUM_INT8"
   run qda_a8c8_r2 $QA8 "$HUM_ALL_C8" "$HUM_INT8" $(c8env $TAG)
   restore_assert
