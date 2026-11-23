@@ -1,0 +1,790 @@
+{
+ "label": "w4a8",
+ "model": "/wq/ckpt/qda2_w4pc_down8_w4a8",
+ "llm": {
+  "kernel_config": {
+   "linear_backend_per_quant": {
+    "mixed_precision": "humming"
+   }
+  }
+ },
+ "env": [],
+ "layers": {
+  "layer0.qkv_proj": {
+   "scheme": "CompressedTensorsWNA8Int",
+   "quant_method": "CompressedTensorsLinearMethod",
+   "k": 4096,
+   "by_m": {
+    "1": {
+     "identical": 0.520833,
+     "max_rel_diff": 0.0054054055362939835,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "2": {
+     "identical": 0.516683,
+     "max_rel_diff": 0.0054054055362939835,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "8": {
+     "identical": 0.516805,
+     "max_rel_diff": 0.007462686393409967,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "16": {
+     "identical": 0.516449,
+     "max_rel_diff": 0.007299270015209913,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "33": {
+     "identical": 0.514219,
+     "max_rel_diff": 0.007299270015209913,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<48u, 64u, 256u>, Shape<4",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "64": {
+     "identical": 0.514636,
+     "max_rel_diff": 0.007194244768470526,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<64u, 64u, 256u>, Shape<6",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "128": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<128u, 64u, 256u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "256": {
+     "identical": 0.512968,
+     "max_rel_diff": 0.006097560748457909,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<128u, 128u, 128u>, Shape",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "1024": {
+     "identical": 0.919055,
+     "max_rel_diff": 0.005586592014878988,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<64u, 256u, 128u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<64u, 256u, 128u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    }
+   }
+  },
+  "layer0.o_proj": {
+   "scheme": "CompressedTensorsWNA8Int",
+   "quant_method": "CompressedTensorsLinearMethod",
+   "k": 4096,
+   "by_m": {
+    "1": {
+     "identical": 0.479736,
+     "max_rel_diff": 0.005747126415371895,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "2": {
+     "identical": 0.481201,
+     "max_rel_diff": 0.005494505632668734,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "8": {
+     "identical": 0.479706,
+     "max_rel_diff": 0.004672897048294544,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "16": {
+     "identical": 0.48085,
+     "max_rel_diff": 0.009345794096589088,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "33": {
+     "identical": 0.48163,
+     "max_rel_diff": 0.008849557489156723,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<48u, 64u, 256u>, Shape<4",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "64": {
+     "identical": 0.48119,
+     "max_rel_diff": 0.008695651777088642,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 64u, 256u>, Shape<6",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "128": {
+     "identical": 0.504383,
+     "max_rel_diff": 0.008196720853447914,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<128u, 64u, 256u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "256": {
+     "identical": 0.480733,
+     "max_rel_diff": 0.008196720853447914,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<128u, 128u, 128u>, Shape",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "1024": {
+     "identical": 0.913758,
+     "max_rel_diff": 0.00800000037997961,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 256u, 128u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 256u, 128u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    }
+   }
+  },
+  "layer0.gate_up_proj": {
+   "scheme": "CompressedTensorsWNA8Int",
+   "quant_method": "CompressedTensorsLinearMethod",
+   "k": 4096,
+   "by_m": {
+    "1": {
+     "identical": 0.512248,
+     "max_rel_diff": 0.00401606410741806,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<16u, 256u, 64u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "2": {
+     "identical": 0.512939,
+     "max_rel_diff": 0.00803212821483612,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<16u, 256u, 64u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "8": {
+     "identical": 0.515055,
+     "max_rel_diff": 0.007092198356986046,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<16u, 256u, 64u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "16": {
+     "identical": 0.515269,
+     "max_rel_diff": 0.005780346691608429,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<16u, 256u, 64u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "33": {
+     "identical": 0.515796,
+     "max_rel_diff": 0.005586592014878988,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<48u, 256u, 64u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "64": {
+     "identical": 0.515635,
+     "max_rel_diff": 0.004310344811528921,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<64u, 256u, 64u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "128": {
+     "identical": 0.78102,
+     "max_rel_diff": 0.004310344811528921,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<64u, 256u, 128u>, Shape",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "256": {
+     "identical": 0.919604,
+     "max_rel_diff": 0.004310344811528921,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<64u, 256u, 128u>, Shape",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "1024": {
+     "identical": 0.990982,
+     "max_rel_diff": 0.004201680887490511,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<64u, 256u, 128u>, Shape",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<64u, 256u, 128u>, Shape",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    }
+   }
+  },
+  "layer0.down_proj": {
+   "scheme": "CompressedTensorsW8A8Int8",
+   "quant_method": "CompressedTensorsLinearMethod",
+   "k": 12288,
+   "by_m": {
+    "1": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "2": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "8": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "16": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "33": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "64": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "128": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "256": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "1024": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    }
+   }
+  },
+  "layer18.qkv_proj": {
+   "scheme": "CompressedTensorsWNA8Int",
+   "quant_method": "CompressedTensorsLinearMethod",
+   "k": 4096,
+   "by_m": {
+    "1": {
+     "identical": 0.510579,
+     "max_rel_diff": 0.006849315017461777,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "2": {
+     "identical": 0.505046,
+     "max_rel_diff": 0.0066225165501236916,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "8": {
+     "identical": 0.508138,
+     "max_rel_diff": 0.005494505632668734,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "16": {
+     "identical": 0.509928,
+     "max_rel_diff": 0.005494505632668734,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "33": {
+     "identical": 0.512513,
+     "max_rel_diff": 0.005102040711790323,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<48u, 64u, 256u>, Shape<4",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "64": {
+     "identical": 0.513667,
+     "max_rel_diff": 0.003937007859349251,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<64u, 64u, 256u>, Shape<6",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "128": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<128u, 64u, 256u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "256": {
+     "identical": 0.513767,
+     "max_rel_diff": 0.003937007859349251,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<128u, 128u, 128u>, Shape",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "1024": {
+     "identical": 0.919341,
+     "max_rel_diff": 0.00657894741743803,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<64u, 256u, 128u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 6144u, 4096u>, Shape<64u, 256u, 128u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    }
+   }
+  },
+  "layer18.o_proj": {
+   "scheme": "CompressedTensorsWNA8Int",
+   "quant_method": "CompressedTensorsLinearMethod",
+   "k": 4096,
+   "by_m": {
+    "1": {
+     "identical": 0.473389,
+     "max_rel_diff": 0.005154639016836882,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "2": {
+     "identical": 0.472168,
+     "max_rel_diff": 0.005154639016836882,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "8": {
+     "identical": 0.477112,
+     "max_rel_diff": 0.009478673338890076,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "16": {
+     "identical": 0.480911,
+     "max_rel_diff": 0.00699300691485405,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<16u, 64u, 256u>, Shape<1",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "33": {
+     "identical": 0.479655,
+     "max_rel_diff": 0.0069444444961845875,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<48u, 64u, 256u>, Shape<4",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "64": {
+     "identical": 0.479538,
+     "max_rel_diff": 0.0069444444961845875,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 64u, 256u>, Shape<6",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "128": {
+     "identical": 0.503222,
+     "max_rel_diff": 0.0069444444961845875,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<128u, 64u, 256u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "256": {
+     "identical": 0.480406,
+     "max_rel_diff": 0.0069444444961845875,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<128u, 128u, 128u>, Shape",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "1024": {
+     "identical": 0.914007,
+     "max_rel_diff": 0.006802720949053764,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 256u, 128u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 256u, 128u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    }
+   }
+  },
+  "layer18.gate_up_proj": {
+   "scheme": "CompressedTensorsWNA8Int",
+   "quant_method": "CompressedTensorsLinearMethod",
+   "k": 4096,
+   "by_m": {
+    "1": {
+     "identical": 0.513021,
+     "max_rel_diff": 0.007874015718698502,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<16u, 256u, 64u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "2": {
+     "identical": 0.511841,
+     "max_rel_diff": 0.007874015718698502,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<16u, 256u, 64u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "8": {
+     "identical": 0.513901,
+     "max_rel_diff": 0.007692307699471712,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<16u, 256u, 64u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "16": {
+     "identical": 0.515294,
+     "max_rel_diff": 0.007518797181546688,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<16u, 256u, 64u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "33": {
+     "identical": 0.514693,
+     "max_rel_diff": 0.005649717524647713,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<48u, 256u, 64u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "64": {
+     "identical": 0.513915,
+     "max_rel_diff": 0.005649717524647713,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<64u, 256u, 64u>, Shape<",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "128": {
+     "identical": 0.780051,
+     "max_rel_diff": 0.005649717524647713,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<64u, 256u, 128u>, Shape",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "256": {
+     "identical": 0.919144,
+     "max_rel_diff": 0.004566209856420755,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<64u, 256u, 128u>, Shape",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "1024": {
+     "identical": 0.990969,
+     "max_rel_diff": 0.004566209856420755,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<64u, 256u, 128u>, Shape",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void humming<MmaOpClass, Shape<0u, 24576u, 4096u>, Shape<64u, 256u, 128u>, Shape",
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"
+     ]
+    }
+   }
+  },
+  "layer18.down_proj": {
+   "scheme": "CompressedTensorsW8A8Int8",
+   "quant_method": "CompressedTensorsLinearMethod",
+   "k": 12288,
+   "by_m": {
+    "1": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "2": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "8": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "16": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "33": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "64": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "128": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "256": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "1024": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    },
+    "4096": {
+     "identical": 1.0,
+     "max_rel_diff": 0.0,
+     "kernels": [
+      "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda",
+      "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith",
+      "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 "
+     ]
+    }
+   }
+  }
+ }
+}
