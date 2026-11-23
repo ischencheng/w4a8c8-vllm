@@ -7,6 +7,7 @@ Qwen2.5-7B shapes (28 q heads, 4 kv heads, D 128, block 16), batch {1, 32, 128} 
   KVQ_AB_ROUNDS=5                       rounds; inside a round every version runs once, order rotated
   KVQ_AB_SHAPES="1x1024,128x32768"      subset of batch x ctx (default: all 9)
   KVQ_AB_QLENS="1,5"
+  KVQ_AB_G32=1                          also time "cur" with one q scale per 32 channels (q_group=32), as "cur_g32"
 
 Every version is checked against the first one on the same inputs (max |diff| of the output) before
 timing. KVQ_AB_GRAPH=1 (default) times CUDA-graph replays of 20 calls, i.e. GPU time without host launches. Prints one JSON line per (shape, q_len) with the median and min over rounds (us) and FA2 bf16.
@@ -33,7 +34,8 @@ for item in filter(None, os.environ.get("KVQ_AB", "").split(",")):
     path, *defs = spec.split(":")   # "kvq/cuda/int8_kv.cu:-DKVQ_SWIZZLE=0" builds a variant of a source
     versions[name] = load(name=f"kvq_ab_{name}", sources=[os.path.join(ROOT, path)],
                           extra_cuda_cflags=["-O3", "-lineinfo", *defs], verbose=False)
-order = [n for n in versions if n != "cur"] + ["cur"]
+G32 = os.environ.get("KVQ_AB_G32") == "1"
+order = [n for n in versions if n != "cur"] + ["cur"] + (["cur_g32"] if G32 else [])
 ROUNDS = int(os.environ.get("KVQ_AB_ROUNDS", 5))
 shapes = [(b, c) for b in (1, 32, 128) for c in (1024, 4096, 32768)]
 if os.environ.get("KVQ_AB_SHAPES"):
@@ -76,6 +78,11 @@ for batch, ctx in shapes:
         calls = {name: (lambda e=e, o=outs[name]: e.int8_decode_attention(
             q, kq, vq, o, cu, sl, bt, st["k_scale"], st["v_scale"], SCALE, so, sm, ss, q_len, ck.SHORT_Q))
             for name, e in versions.items()}
+        if G32:
+            outs["cur_g32"] = torch.empty_like(q)
+            calls["cur_g32"] = lambda o=outs["cur_g32"]: versions["cur"].int8_decode_attention(
+                q, kq, vq, o, cu, sl, bt, st["k_scale"], st["v_scale"], SCALE, so, sm, ss, q_len, ck.SHORT_Q,
+                q_group=32)
         for name in order:
             calls[name]()
         torch.cuda.synchronize()

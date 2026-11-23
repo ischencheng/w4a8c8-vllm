@@ -18,7 +18,8 @@ What changes compared with vLLM's Triton backend, whose metadata it reuses (the 
       vLLM's FlashAttention;
   (d) short queries run INT8 arithmetic: q is quantized dynamically, K/V scales are static.
       "Short" is up to cuda_kernels.SHORT_Q query tokens on the CUDA path (decode and
-      spec-decode verification), one token on the torch path.
+      spec-decode verification), one token on the torch path (KVQ_TORCH_SHORT_Q raises it: 1000000 puts
+      every row on the INT8 arithmetic, as KVQ_SHORT_Q does for the CUDA path).
 """
 import os
 from typing import ClassVar
@@ -144,8 +145,9 @@ class Int8StaticImpl(TritonAttentionImpl):
         self.static = None
         if self.kernel == "cuda":
             c = self.cfg
-            assert c.impl == "B" and c.q_gran == "token_head" and c.p_quant == "tile" and c.p_norm == "quant", (
-                f"the CUDA kernel implements B with per-(token, head) q and per-tile P, not {c}")
+            assert (c.impl == "B" and c.q_gran in ("token_head", "group32") and c.p_quant == "tile"
+                    and c.p_norm == "quant"), f"the CUDA kernels implement B with per-row or per-32-channel q and per-tile P, not {c}"
+            self.q_group = cuda_kernels.q_group_of(c)
             cuda_kernels.ext()  # JIT-compile at model build time, long before any CUDA graph capture
             if cuda_kernels.use_sm90(torch.cuda.current_device()):
                 cuda_kernels.ext_sm90()
@@ -164,7 +166,8 @@ class Int8StaticImpl(TritonAttentionImpl):
         if "k_mu" not in static:
             static["k_mu"] = torch.zeros_like(static["k_scale"].expand(-1, self.head_size)).contiguous()
         self.static = static
-        self._torch_attn = paged_static_attention(self.cfg, static, cache_is_int8=True)
+        self._torch_attn = paged_static_attention(self.cfg, static, cache_is_int8=True,
+                                                  short_q=int(os.environ.get("KVQ_TORCH_SHORT_Q", 1)))
 
     def _caches(self, kv_cache):
         # Logical [num_blocks, H, block, 2*D] -> two [num_blocks, block, H, D] views (K | V halves).
@@ -201,7 +204,7 @@ class Int8StaticImpl(TritonAttentionImpl):
                 segm = (md.softmax_segm_output, md.softmax_segm_max, md.softmax_segm_expsum)
             cuda_kernels.paged_attention(query[:n], key_cache, value_cache, output[:n], md.query_start_loc,
                                          md.seq_lens, md.block_table, md.max_query_len, self.scale, self.static,
-                                         getattr(md, "kvq_long", None), segm)
+                                         getattr(md, "kvq_long", None), segm, self.q_group)
             return output
         output[:n] = self._torch_attn(query[:n], key_cache, value_cache, md.query_start_loc,
                                       md.seq_lens[:num_reqs], md.block_table[:num_reqs], self.scale)

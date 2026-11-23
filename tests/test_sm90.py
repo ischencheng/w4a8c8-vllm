@@ -3,10 +3,10 @@ the sm_80 kernel, on the cases the CUDA tests use plus page sizes above 16, long
 device-side split choice. Runs only on an sm_90 GPU."""
 import pytest
 import torch
-from conftest import CASES, make_static, random_paged_case, record, segm_buffers, to_int8
+from conftest import CASES, make_static, outlier_channels, random_paged_case, record, segm_buffers, to_int8
 
 from kvq import cuda_kernels as ck
-from kvq.int8_ref import Cfg, paged_static_attention
+from kvq.int8_ref import Cfg, paged_static_attention, with_
 from kvq.ref_attn import compare
 
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available() or torch.cuda.get_device_capability() != (9, 0),
@@ -14,19 +14,19 @@ pytestmark = pytest.mark.skipif(not torch.cuda.is_available() or torch.cuda.get_
 CFG32 = Cfg(smooth_k=True, p_tile=32)
 
 
-def run_sm90(cfg, q, kq, vq, cu, sl, bt, st, d, segm=None, min_ch=8, max_query_len=1):
+def run_sm90(cfg, q, kq, vq, cu, sl, bt, st, d, segm=None, min_ch=8, max_query_len=1, q_group=0):
     out = torch.full_like(q, float("nan"))
     so, sm, ss = segm if segm is not None else (None, None, None)
     ck.ext_sm90().int8_decode_attention(q, kq, vq, out, cu, sl, bt, st["k_scale"], st["v_scale"], d ** -0.5,
-                                        so, sm, ss, max_query_len, ck.SHORT_Q, cfg, min_ch)
+                                        so, sm, ss, max_query_len, ck.SHORT_Q, cfg, min_ch, q_group=q_group)
     return out
 
 
-def run_sm80(q, kq, vq, cu, sl, bt, st, d, segm=None, max_query_len=1):
+def run_sm80(q, kq, vq, cu, sl, bt, st, d, segm=None, max_query_len=1, q_group=0):
     out = torch.empty_like(q)
     so, sm, ss = segm if segm is not None else (None, None, None)
     ck.ext().int8_decode_attention(q, kq, vq, out, cu, sl, bt, st["k_scale"], st["v_scale"], d ** -0.5, so, sm, ss,
-                                   max_query_len, ck.SHORT_Q)
+                                   max_query_len, ck.SHORT_Q, q_group=q_group)
     return out
 
 
@@ -50,6 +50,41 @@ def test_sm90_matches_ref(cfg, shape, case, variant):
     assert not out.isnan().any()
     assert err["rel_l2"] < 5e-3
     assert err["rel_l2"] < 1.5 * err_old["rel_l2"] + 1e-4
+
+
+@pytest.mark.parametrize("cfg", [0, 1, 3, 4, 100, 1100])   # the mma.sync variants (q groups have no wgmma path)
+@pytest.mark.parametrize("shape", [(28, 4, 128), (12, 2, 128), (32, 8, 128), (14, 2, 64), (16, 4, 64)])
+@pytest.mark.parametrize("case", ["decode", "short"])
+@pytest.mark.parametrize("variant", ["single", "segments"])
+def test_sm90_q_group(cfg, shape, case, variant):
+    """q_group=32 on outlier K: against the group32 reference, the sm_80 kernel's q_group path, and clearly
+    away from the per-row reference."""
+    hq, hkv, d = shape
+    q_lens, seq_lens = CASES[case]
+    q, k, v, cu, sl, bt = random_paged_case(hq, hkv, q_lens, seq_lens, head_dim=d, scale=3.0)
+    k = outlier_channels(k)
+    st = make_static(k, v)
+    kq, vq = to_int8(k, v, st)
+    args = (q, kq, vq, cu, sl, bt, d ** -0.5)
+    ref_g = paged_static_attention(with_(CFG32, q_gran="group32"), st, cache_is_int8=True, short_q=ck.SHORT_Q)(*args)
+    ref_r = paged_static_attention(CFG32, st, cache_is_int8=True, short_q=ck.SHORT_Q)(*args)
+    segm = segm_buffers(q.shape[0], hq, D=d) if variant == "segments" else None
+    out = run_sm90(cfg, q, kq, vq, cu, sl, bt, st, d, segm, min_ch=2, max_query_len=max(q_lens), q_group=32)
+    old = run_sm80(q, kq, vq, cu, sl, bt, st, d, segm, max_query_len=max(q_lens), q_group=32)
+    res = {"vs_group_ref": compare(ref_g, out)["rel_l2"], "vs_row_ref": compare(ref_r, out)["rel_l2"],
+           "sm80_vs_group_ref": compare(ref_g, old)["rel_l2"]}
+    record("sm90_q_group", cfg=cfg, heads=shape, case=case, variant=variant, **res)
+    assert not out.isnan().any()
+    assert res["vs_group_ref"] < 2e-3 and res["vs_group_ref"] < 1.5 * res["sm80_vs_group_ref"] + 1e-4
+    assert res["vs_row_ref"] > 4 * res["vs_group_ref"]
+
+
+def test_sm90_q_group_refuses_wgmma():
+    q, k, v, cu, sl, bt = random_paged_case(28, 4, *CASES["decode"], scale=3.0)
+    st = make_static(k, v)
+    kq, vq = to_int8(k, v, st)
+    with pytest.raises(RuntimeError, match="mma.sync"):
+        run_sm90(2, q, kq, vq, cu, sl, bt, st, 128, q_group=32)
 
 
 @pytest.mark.parametrize("cfg", [0, 1, 2, 3, 4])

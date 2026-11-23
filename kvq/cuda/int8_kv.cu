@@ -9,8 +9,10 @@
 //                      that FlashAttention reads
 //
 // Numerics are those of kvq/int8_ref.py:attend_int8 (implementation B):
-//   q' = q * s_k[kvh, :] ; q_i8 = rint(q' / s_q) with one s_q per (token, q head)
-//   s  = (q_i8 . k_i8) * s_q * softmax_scale            (int32 accumulate)
+//   q' = q * s_k[kvh, :] ; q_i8 = rint(q' / s_q) with one s_q per (token, q head), or with QG one per
+//        (token, q head, 32-channel group) (q_gran "group32"; a group is one k-step of the QK mma)
+//   s  = (q_i8 . k_i8) * s_q * softmax_scale            (int32 accumulate; with QG each group's int32
+//        partial sum is scaled on its own and the groups are summed in fp32)
 //   P  = exp2(s - m) quantized per (row, 32-token chunk): p_i8 = rint(P / (rowmax / 127))
 //   o  = sum_chunks (p_i8 . v_i8) * rowmax / 127, divided by the sum of the quantized P, times s_v[d]
 //
@@ -59,10 +61,30 @@ __device__ __forceinline__ void mma_s8(int (&c)[4], const uint32_t (&a)[4], uint
       : "r"(a[0]), "r"(a[1]), "r"(a[2]), "r"(a[3]), "r"(b0), "r"(b1));
 }
 
+// D = A * B + C with C in other registers (QG: the first k-step adds the QG_MAGIC offset, no init moves)
+__device__ __forceinline__ void mma_s8_c(int (&d)[4], const uint32_t (&a)[4], uint32_t b0, uint32_t b1,
+                                         const int (&c)[4]) {
+  asm volatile(
+      "mma.sync.aligned.m16n8k32.row.col.s32.s8.s8.s32 {%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, "
+      "{%10,%11,%12,%13};\n"
+      : "=r"(d[0]), "=r"(d[1]), "=r"(d[2]), "=r"(d[3])
+      : "r"(a[0]), "r"(a[1]), "r"(a[2]), "r"(a[3]), "r"(b0), "r"(b1), "r"(c[0]), "r"(c[1]), "r"(c[2]), "r"(c[3]));
+}
+
 __device__ __forceinline__ int8_t sat_i8(float x) {
   int v = __float2int_rn(x);  // round half to even, like torch.round
   return static_cast<int8_t>(max(-127, min(127, v)));
 }
+
+// QG scores without conversion instructions: an int32 accumulator that starts at QG_MAGIC (the C operand of the
+// first k-step's mma) holds QG_MAGIC + x, whose bits are the float F = M + x, M = 1.5 * 2^23, exactly while
+// |x| < 2^22 (every partial QK sum: at most 256 x 127 x 127 = 4,129,024). With F_s after k-step s the score
+// sum_s r_s (F_s - F_{s-1}) (F_{-1} = M, r_s the group scales) is regrouped (Abel summation) as
+//   sum_{s < K-1} F_s (r_s - r_{s+1}) + F_{K-1} r_{K-1} - r_0 M:
+// one FFMA per group with per-row coefficients. The terms are ~M * r, so fp32 rounds each to about r, a few
+// units of the integer sum against an int8 rounding noise of ~100 units per group.
+constexpr int QG_MAGIC = 0x4B400000;
+constexpr float QG_MAGIC_F = 12582912.f;
 
 // Where token tau (0..31 inside a chunk) sits among the k slots of the PV A fragment.
 // The QK accumulator gives thread (g, t) tokens 8j + 2t + e (n-tile j, element e); we let those
@@ -167,11 +189,12 @@ struct Geom {
   static constexpr int ACC_ROW = DP + 1;            // combine buffer row stride in floats
   static constexpr int KSTEPS = DP / 32;            // QK mma k-steps (32 channels each)
   static constexpr int NTILES = DP / 8;             // PV mma n-tiles (8 channels each)
-  static constexpr int CPT = DP / 8;                // q channels per thread in the prologue (8 threads a row)
+  static constexpr int CPT = DP / 8;                // q channels per thread in the prologue (4 per k-step)
   static constexpr int OCPT = D / 8;                // output channels per thread in the epilogue
   static constexpr int LPR = D / 16;                // 16-byte cp.async pieces per token row
   static constexpr int RPS = 32 % LPR == 0 ? 32 / LPR : 0;  // token rows per cp.async step (LPR | 32)
-  static constexpr size_t SMEM = 16 * QROW + (16 + 2 * NWARPS * 16) * 4 + NWARPS * 4 * STAGE_BYTES;
+  static constexpr int QSC = 16 * KSTEPS;           // q scales: one per row and k-step (group)
+  static constexpr size_t SMEM = 16 * QROW + (QSC + 2 * NWARPS * 16) * 4 + NWARPS * 4 * STAGE_BYTES;
   static_assert(NWARPS * 4 * STAGE_BYTES >= NWARPS * 16 * ACC_ROW * 4, "s_acc must fit in the K/V ring");
 };
 
@@ -201,7 +224,7 @@ __device__ __forceinline__ uint32_t pack4(int a, int b, int c, int d) {
   return (a & 0xff) | ((b & 0xff) << 8) | ((c & 0xff) << 16) | (static_cast<uint32_t>(d & 0xff) << 24);
 }
 
-template <int D, bool PC_K, bool PC_V>
+template <int D, bool PC_K, bool PC_V, bool QG>
 __global__ void __launch_bounds__(NWARPS * 32)
     int8_decode_attn_kernel(const __nv_bfloat16* __restrict__ q, const int8_t* __restrict__ kc,
                             const int8_t* __restrict__ vc, __nv_bfloat16* __restrict__ out,
@@ -214,14 +237,14 @@ __global__ void __launch_bounds__(NWARPS * 32)
                             int lbs, int G, int64_t seg_st, int64_t seg_sh, int num_splits, int qmax) {
   using Gm = Geom<D>;
   constexpr int KROW = Gm::KROW, QROW = Gm::QROW, STAGE_BYTES = Gm::STAGE_BYTES, ACC_ROW = Gm::ACC_ROW;
-  constexpr int KSTEPS = Gm::KSTEPS, NTILES = Gm::NTILES, CPT = Gm::CPT, OCPT = Gm::OCPT, LPR = Gm::LPR;
-  constexpr int RPS = Gm::RPS;
+  constexpr int KSTEPS = Gm::KSTEPS, NTILES = Gm::NTILES, OCPT = Gm::OCPT, LPR = Gm::LPR;
+  constexpr int RPS = Gm::RPS, QSC = Gm::QSC;
   extern __shared__ __align__(16) char smem_raw[];
   int8_t* s_q = reinterpret_cast<int8_t*>(smem_raw);                 // 16 x QROW
-  float* s_qscale = reinterpret_cast<float*>(smem_raw + 16 * QROW);  // 16
-  float* s_m = s_qscale + 16;                                        // NWARPS x 16
+  float* s_qscale = reinterpret_cast<float*>(smem_raw + 16 * QROW);  // KSTEPS x 16 (row scale: the first 16)
+  float* s_m = s_qscale + QSC;                                       // NWARPS x 16
   float* s_l = s_m + NWARPS * 16;                                    // NWARPS x 16
-  char* ring = smem_raw + 16 * QROW + (16 + 2 * NWARPS * 16) * 4;    // per warp: 2 stages x (K, V)
+  char* ring = smem_raw + 16 * QROW + (QSC + 2 * NWARPS * 16) * 4;   // per warp: 2 stages x (K, V)
   float* s_acc = reinterpret_cast<float*>(ring);                     // NWARPS x 16 x ACC_ROW, after the loop
 
   const int seq = blockIdx.x, kvh = blockIdx.y, split = blockIdx.z % num_splits, mt = blockIdx.z / num_splits;
@@ -284,40 +307,38 @@ __global__ void __launch_bounds__(NWARPS * 32)
   if (c < c_end) issue(c, 0, pc0, pc1);  // the first chunk is already in flight during the q prologue
   load_pages(c + NWARPS, pn0, pn1);
 
-  // ---- prologue: fold s_k into q, quantize per row (8 threads per row, CPT channels each) ----
+  // ---- prologue: fold s_k into q, quantize per row or per (row, group); 8 threads per row. Thread `part`
+  // holds channels 32 s + 4 part + 0..3 of every k-step s, so each group's 32 channels sit on the 8
+  // threads of the row (one shuffle tree per group) and each thread writes 4 bytes per k-step. ----
   {
-    const int row = threadIdx.x >> 3, part = threadIdx.x & 7, d0 = part * CPT;
+    const int row = threadIdx.x >> 3, part = threadIdx.x & 7;
     const int R = mt * 16 + row, rt = R / G, rh = R % G;
-    float x[CPT], amax = 0.f;
+    float x[KSTEPS][4], gmax[KSTEPS], amax = 0.f;
 #pragma unroll
-    for (int e = 0; e < CPT; ++e) {
-      x[e] = 0.f;
-      if (rt < qlen && d0 + e < D) {
-        x[e] = __bfloat162float(q[(tok + rt) * q_st + (kvh * G + rh) * q_sh + d0 + e]);
-        if (PC_K) x[e] *= ks[kvh * D + d0 + e];
+    for (int s = 0; s < KSTEPS; ++s) {
+      gmax[s] = 0.f;
+#pragma unroll
+      for (int e = 0; e < 4; ++e) {
+        const int d = 32 * s + 4 * part + e;
+        x[s][e] = 0.f;
+        if (rt < qlen && d < D) {
+          x[s][e] = __bfloat162float(q[(tok + rt) * q_st + (kvh * G + rh) * q_sh + d]);
+          if (PC_K) x[s][e] *= ks[kvh * D + d];
+        }
+        gmax[s] = fmaxf(gmax[s], fabsf(x[s][e]));
       }
-      amax = fmaxf(amax, fabsf(x[e]));
+#pragma unroll
+      for (int o = 1; o < 8; o <<= 1) gmax[s] = fmaxf(gmax[s], __shfl_xor_sync(0xffffffff, gmax[s], o));
+      amax = fmaxf(amax, gmax[s]);
     }
 #pragma unroll
-    for (int o = 1; o < 8; o <<= 1) amax = fmaxf(amax, __shfl_xor_sync(0xffffffff, amax, o));
-    const float s = fmaxf(amax / 127.f, 1e-8f);
-    uint32_t w[CPT / 4];
-#pragma unroll
-    for (int k = 0; k < CPT / 4; ++k)
-      w[k] = pack4(sat_i8(__fdiv_rn(x[4 * k], s)), sat_i8(__fdiv_rn(x[4 * k + 1], s)),
-                   sat_i8(__fdiv_rn(x[4 * k + 2], s)), sat_i8(__fdiv_rn(x[4 * k + 3], s)));
-    if constexpr (CPT % 16 == 0) {
-#pragma unroll
-      for (int u = 0; u < CPT / 16; ++u)
-        *reinterpret_cast<uint4*>(&s_q[row * QROW + d0 + 16 * u]) =
-            make_uint4(w[4 * u], w[4 * u + 1], w[4 * u + 2], w[4 * u + 3]);
-    } else if constexpr (CPT == 8) {
-      *reinterpret_cast<uint2*>(&s_q[row * QROW + d0]) = make_uint2(w[0], w[1]);
-    } else {  // CPT 12 (DP 96): 4-byte aligned only
-#pragma unroll
-      for (int u = 0; u < CPT / 4; ++u) *reinterpret_cast<uint32_t*>(&s_q[row * QROW + d0 + 4 * u]) = w[u];
+    for (int s = 0; s < KSTEPS; ++s) {
+      const float sc = fmaxf((QG ? gmax[s] : amax) / 127.f, 1e-8f);
+      *reinterpret_cast<uint32_t*>(&s_q[row * QROW + 32 * s + 4 * part]) =
+          pack4(sat_i8(__fdiv_rn(x[s][0], sc)), sat_i8(__fdiv_rn(x[s][1], sc)), sat_i8(__fdiv_rn(x[s][2], sc)),
+                sat_i8(__fdiv_rn(x[s][3], sc)));
+      if (part == 0 && (QG || s == 0)) s_qscale[s * 16 + row] = sc * (PC_K ? 1.f : ks[kvh]) * sm_scale_log2;
     }
-    if (part == 0) s_qscale[row] = s * (PC_K ? 1.f : ks[kvh]) * sm_scale_log2;
   }
   __syncthreads();
   uint32_t a[KSTEPS][4];  // q A fragments for the k-steps (32 channels each)
@@ -329,6 +350,17 @@ __global__ void __launch_bounds__(NWARPS * 32)
     a[s][3] = *reinterpret_cast<const uint32_t*>(&s_q[(g + 8) * QROW + 32 * s + 16 + 4 * t]);
   }
   const float rs0 = s_qscale[g], rs1 = s_qscale[g + 8];
+  // QG: Abel coefficients r_s - r_{s+1} (the last one r_{K-1}) and -r_0 M of this thread's two rows
+  float gc0[QG ? KSTEPS : 1], gc1[QG ? KSTEPS : 1], gb0 = 0.f, gb1 = 0.f;
+  if constexpr (QG) {
+#pragma unroll
+    for (int s = 0; s < KSTEPS; ++s) {
+      gc0[s] = s_qscale[s * 16 + g] - (s + 1 < KSTEPS ? s_qscale[(s + 1) * 16 + g] : 0.f);
+      gc1[s] = s_qscale[s * 16 + g + 8] - (s + 1 < KSTEPS ? s_qscale[(s + 1) * 16 + g + 8] : 0.f);
+    }
+    gb0 = -s_qscale[g] * QG_MAGIC_F;
+    gb1 = -s_qscale[g + 8] * QG_MAGIC_F;
+  }
   // Causal key limit of this thread's two rows (rows past the last token keep L; they are not written).
   auto row_lim = [&](int r) {
     const int rt = (mt * 16 + r) / G;
@@ -356,16 +388,37 @@ __global__ void __launch_bounds__(NWARPS * 32)
     const int8_t* sk = wring + (2 * st) * STAGE_BYTES;
     const int8_t* sv = sk + STAGE_BYTES;
 
-    // QK: 4 n-tiles of 8 (permuted) tokens x KSTEPS k-steps of 32 channels.
-    int sacc[4][4];
+    // QK: 4 n-tiles of 8 (permuted) tokens x KSTEPS k-steps of 32 channels. sc = the scaled scores
+    // (log2 units): the int32 sum times the row scale, or with QG the Abel sum over the groups (QG_MAGIC).
+    float sc[4][4];
 #pragma unroll
     for (int j = 0; j < 4; ++j) {
-      sacc[j][0] = sacc[j][1] = sacc[j][2] = sacc[j][3] = 0;
       const int8_t* kr = &sk[krow[j] * KROW + 4 * t];
+      if constexpr (QG) {
+        constexpr int magic[4] = {QG_MAGIC, QG_MAGIC, QG_MAGIC, QG_MAGIC};
+        int acc[4];
 #pragma unroll
-      for (int s = 0; s < KSTEPS; ++s)
-        mma_s8(sacc[j], a[s], *reinterpret_cast<const uint32_t*>(kr + 32 * s),
-               *reinterpret_cast<const uint32_t*>(kr + 32 * s + 16));
+        for (int s = 0; s < KSTEPS; ++s) {
+          const uint32_t b0 = *reinterpret_cast<const uint32_t*>(kr + 32 * s);
+          const uint32_t b1 = *reinterpret_cast<const uint32_t*>(kr + 32 * s + 16);
+          if (s == 0) mma_s8_c(acc, a[0], b0, b1, magic);
+          else mma_s8(acc, a[s], b0, b1);
+#pragma unroll
+          for (int e = 0; e < 4; ++e)
+            sc[j][e] = fmaf(__int_as_float(acc[e]), e < 2 ? gc0[s] : gc1[s],
+                            s == 0 ? (e < 2 ? gb0 : gb1) : sc[j][e]);
+        }
+      } else {
+        int acc[4] = {0, 0, 0, 0};
+#pragma unroll
+        for (int s = 0; s < KSTEPS; ++s)
+          mma_s8(acc, a[s], *reinterpret_cast<const uint32_t*>(kr + 32 * s),
+                 *reinterpret_cast<const uint32_t*>(kr + 32 * s + 16));
+        sc[j][0] = acc[0] * rs0;
+        sc[j][1] = acc[1] * rs0;
+        sc[j][2] = acc[2] * rs1;
+        sc[j][3] = acc[3] * rs1;
+      }
     }
     // Accumulator (j, e) is the score of token (j >= 2 ? 16 : 0) + 4t + 2(j & 1) + e.
     float s0[8], s1[8], mx0 = -INFINITY, mx1 = -INFINITY;
@@ -374,8 +427,8 @@ __global__ void __launch_bounds__(NWARPS * 32)
 #pragma unroll
       for (int e = 0; e < 2; ++e) {
         const int n = c * CHUNK + (j >= 2 ? 16 : 0) + 4 * t + 2 * (j & 1) + e;
-        s0[2 * j + e] = n < lim0 ? sacc[j][e] * rs0 : -INFINITY;
-        s1[2 * j + e] = n < lim1 ? sacc[j][2 + e] * rs1 : -INFINITY;
+        s0[2 * j + e] = n < lim0 ? sc[j][e] : -INFINITY;
+        s1[2 * j + e] = n < lim1 ? sc[j][2 + e] : -INFINITY;
         mx0 = fmaxf(mx0, s0[2 * j + e]);
         mx1 = fmaxf(mx1, s1[2 * j + e]);
       }
@@ -675,8 +728,9 @@ void int8_decode_attention(torch::Tensor q, torch::Tensor kc, torch::Tensor vc, 
                            torch::Tensor cu_q, torch::Tensor seq_lens, torch::Tensor block_table, torch::Tensor ks,
                            torch::Tensor vs, double softmax_scale, c10::optional<torch::Tensor> segm_out,
                            c10::optional<torch::Tensor> segm_max, c10::optional<torch::Tensor> segm_sum,
-                           int64_t max_query_len, int64_t qmax) {
+                           int64_t max_query_len, int64_t qmax, int64_t q_group) {
   const int num_seqs = cu_q.size(0) - 1, Hq = q.size(1), Hkv = kc.size(2), G = Hq / Hkv;
+  TORCH_CHECK(q_group == 0 || q_group == 32, "q_group: 0 (one q scale per row) or 32");
   TORCH_CHECK(q.size(2) == kc.size(3) && kc.stride(3) == 1 && q.stride(2) == 1, "unsupported shape/layout");
   const int bs = kc.size(1);
   TORCH_CHECK(bs >= 16 && (bs & (bs - 1)) == 0, "block_size must be a power of two >= 16");
@@ -720,10 +774,13 @@ void int8_decode_attention(torch::Tensor q, torch::Tensor kc, torch::Tensor vc, 
   with_head_dim(q.size(2), [&](auto dt) {
     constexpr int D = decltype(dt)::value;
     constexpr size_t smem = Geom<D>::SMEM;
-    if (pk && pv) launch(int8_decode_attn_kernel<D, true, true>, smem);
-    else if (pk) launch(int8_decode_attn_kernel<D, true, false>, smem);
-    else if (pv) launch(int8_decode_attn_kernel<D, false, true>, smem);
-    else launch(int8_decode_attn_kernel<D, false, false>, smem);
+    if (q_group) {
+      TORCH_CHECK(pk && pv, "q groups are instantiated for per-channel K and V scales only");
+      launch(int8_decode_attn_kernel<D, true, true, true>, smem);
+    } else if (pk && pv) launch(int8_decode_attn_kernel<D, true, true, false>, smem);
+    else if (pk) launch(int8_decode_attn_kernel<D, true, false, false>, smem);
+    else if (pv) launch(int8_decode_attn_kernel<D, false, true, false>, smem);
+    else launch(int8_decode_attn_kernel<D, false, false, false>, smem);
     if (split && S > 1) {
       split_reduce_kernel<D><<<dim3(num_seqs, Hq, std::min(max_query_len, qmax)), D, 0, stream>>>(
           reinterpret_cast<__nv_bfloat16*>(out.data_ptr()), so, sx, ss, cu_q.data_ptr<int>(), seq_lens.data_ptr<int>(),
@@ -761,6 +818,8 @@ void dequant_pages(torch::Tensor kc, torch::Tensor vc, torch::Tensor ko, torch::
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("quant_cache", &quant_cache, "fused quantize + reshape_and_cache (int8)");
   m.def("quant_q", &quant_q, "fold k scale into q and quantize");
-  m.def("int8_decode_attention", &int8_decode_attention, "INT8 tensor-core paged attention for short queries");
+  namespace py = pybind11;
+  m.def("int8_decode_attention", &int8_decode_attention, "INT8 tensor-core paged attention for short queries",
+        py::arg("q"), py::arg("kc"), py::arg("vc"), py::arg("out"), py::arg("cu_q"), py::arg("seq_lens"), py::arg("block_table"), py::arg("ks"), py::arg("vs"), py::arg("softmax_scale"), py::arg("segm_out"), py::arg("segm_max"), py::arg("segm_sum"), py::arg("max_query_len"), py::arg("qmax"), py::arg("q_group") = 0);
   m.def("dequant_pages", &dequant_pages, "dequantize pages of the INT8 cache into a bf16 paged cache");
 }

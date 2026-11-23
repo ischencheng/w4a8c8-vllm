@@ -107,6 +107,15 @@ def make_static(k_cache, v_cache, per_channel=True, smooth=True, block_table=Non
             "k_mu": mu.contiguous()}
 
 
+def outlier_channels(k_cache, factor=20.0):
+    """K with one NeoX RoPE channel pair (5, 5 + D/2) of every head scaled up, like the large-bias channels of
+    Qwen's K: folded into q, their per-channel scales dominate a per-row q scale but not the other groups'."""
+    d = k_cache.shape[-1]
+    k = k_cache.clone()
+    k[..., [5, 5 + d // 2]] *= factor
+    return k
+
+
 def to_int8(k_cache, v_cache, st):
     return quant.quantize(k_cache.float() - st["k_mu"], st["k_scale"]), quant.quantize(v_cache, st["v_scale"])
 

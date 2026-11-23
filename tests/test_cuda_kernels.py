@@ -1,11 +1,11 @@
 """Stage 7 (CUDA): the CUDA kernels and the long-query path against the PyTorch references."""
 import pytest
 import torch
-from conftest import CASES, DUMPS, make_static, random_paged_case, record, segm_buffers, to_int8
+from conftest import CASES, DUMPS, make_static, outlier_channels, random_paged_case, record, segm_buffers, to_int8
 
 from kvq import cuda_kernels as ck
 from kvq import quant
-from kvq.int8_ref import Cfg, paged_static_attention
+from kvq.int8_ref import Cfg, paged_static_attention, with_
 from kvq.ref_attn import compare
 
 SCALE = 128 ** -0.5
@@ -84,6 +84,41 @@ def test_short_queries_match_ref(shape, case, variant):
     assert err["rel_l2"] < 5e-3
 
 
+@pytest.mark.parametrize("shape", [(28, 4, 128), (12, 2, 128), (16, 1, 128), (14, 2, 64), (8, 8, 256), (16, 16, 80),
+                                   (12, 4, 96)])
+@pytest.mark.parametrize("case", ["decode", "short"])
+@pytest.mark.parametrize("variant", ["single", "segments"])
+def test_q_group_matches_ref(shape, case, variant):
+    """q_group=32 (one q scale per 32 channels) against the group32 reference, on K with outlier channels:
+    the kernel must match the group reference much closer than the per-row one (D 80: a 16-channel last group)."""
+    hq, hkv, d = shape
+    q_lens, seq_lens = CASES[case]
+    q, k, v, cu, sl, bt = random_paged_case(hq, hkv, q_lens, seq_lens, head_dim=d, scale=3.0)
+    k = outlier_channels(k)
+    st = make_static(k, v)
+    kq, vq = to_int8(k, v, st)
+    args = (q, kq, vq, cu, sl, bt, d ** -0.5)
+    ref_g = paged_static_attention(with_(CFG32, q_gran="group32"), st, cache_is_int8=True, short_q=ck.SHORT_Q)(*args)
+    ref_r = reference(st)(*args)
+    out = ck.decode_attention(q, kq, vq, torch.empty_like(q), cu, sl, bt, d ** -0.5, st,
+                              segm=segm_buffers(q.shape[0], hq, D=d) if variant == "segments" else None,
+                              max_query_len=max(q_lens), q_group=32)
+    row = ck.decode_attention(q, kq, vq, torch.empty_like(q), cu, sl, bt, d ** -0.5, st, max_query_len=max(q_lens))
+    res = {"vs_group_ref": compare(ref_g, out)["rel_l2"], "vs_row_ref": compare(ref_r, out)["rel_l2"],
+           "row_kernel_vs_row_ref": compare(ref_r, row)["rel_l2"], "row_ref_vs_group_ref": compare(ref_g, ref_r)["rel_l2"]}
+    record("cuda_q_group", heads=shape, case=case, variant=variant, **res)
+    assert res["vs_group_ref"] < 2e-3 and res["row_kernel_vs_row_ref"] < 5e-3
+    assert res["vs_row_ref"] > 4 * res["vs_group_ref"]
+
+
+def test_q_group_needs_per_channel_scales():
+    q, k, v, cu, sl, bt = random_paged_case(28, 4, *CASES["decode"], scale=3.0)
+    st = make_static(k, v, per_channel=False)
+    kq, vq = to_int8(k, v, st)
+    with pytest.raises(RuntimeError, match="per-channel"):
+        ck.decode_attention(q, kq, vq, torch.empty_like(q), cu, sl, bt, SCALE, st, q_group=32)
+
+
 def test_short_kernel_leaves_long_requests_alone():
     q, k, v, cu, sl, bt = random_paged_case(28, 4, *CASES["mixed"], scale=3.0)
     st = make_static(k, v)
@@ -133,6 +168,28 @@ def test_mixed_batch_matches_ref(shape, case, per_channel, long_path, monkeypatc
     record("cuda_mixed", heads=shape, case=case, per_channel=per_channel, long_path=plan.path, **res)
     # long rows vs bf16 attention on dequantized K/V; the prefill kernel's int8 q' adds its rounding
     assert res["long"] < (1e-2 if plan.path == "fa2" else 5e-2) and res.get("short", 0) < 5e-3
+
+
+@pytest.mark.parametrize("case", ["mixed", "serving"])
+def test_mixed_batch_q_group(case, monkeypatch):
+    """The backend's whole-batch call with q_group=32 on both kernels (prefill: int8 QK; decode), outlier K:
+    every row against implementation B with group32 q (prefill rows with unquantized P, as that kernel)."""
+    monkeypatch.setattr(ck, "LONG_PATH", "int8")
+    q_lens, seq_lens = CASES[case]
+    q, k, v, cu, sl, bt = random_paged_case(28, 4, q_lens, seq_lens, scale=3.0)
+    k = outlier_channels(k)
+    st = make_static(k, v)
+    kq, vq = to_int8(k, v, st)
+    args = (q, kq, vq, cu, sl, bt, SCALE)
+    short = short_rows(cu)
+    ref_s = paged_static_attention(with_(CFG32, q_gran="group32"), st, cache_is_int8=True, short_q=10 ** 6)(*args)
+    ref_l = paged_static_attention(with_(CFG32, q_gran="group32", p_quant="none"), st, cache_is_int8=True,
+                                   short_q=10 ** 6)(*args)
+    plan = ck.plan_long(cu.cpu(), sl.cpu(), kq.shape[1], head_dim=128)
+    out = ck.paged_attention(q, kq, vq, torch.empty_like(q), cu, sl, bt, max(q_lens), SCALE, st, plan, q_group=32)
+    res = {"short": compare(ref_s[short], out[short])["rel_l2"], "long": compare(ref_l[~short], out[~short])["rel_l2"]}
+    record("cuda_mixed_q_group", case=case, **res)
+    assert res["short"] < 2e-3 and res["long"] < 3e-3
 
 
 @pytest.mark.parametrize("long_path", ["int8", "fa2"])

@@ -10,6 +10,9 @@ Attention on the INT8 cache is split by query length:
     The earlier path stays the default on sm_90+ (and is KVQ_LONG=fa2 elsewhere): the long requests'
     pages are dequantized into a temporary bf16 paged cache that vLLM's FlashAttention reads.
 The two kernels write disjoint rows of the output, so a mixed batch needs no reordering.
+
+q_group: 0 quantizes q' = q * s_k with one scale per (token, q head); 32 with one per 32-channel group
+(kvq.int8_ref q_gran "group32"), in the decode, Hopper and int8-QK prefill kernels alike.
 """
 import os
 from dataclasses import dataclass
@@ -121,8 +124,16 @@ def quant_q(q, k_scale, group=None):
     return tuple(ext().quant_q(q, k_scale, group or q.shape[-1]))
 
 
+def q_group_of(cfg):
+    """The kernels' q_group argument for a kvq.int8_ref.Cfg."""
+    if cfg.q_gran == "token_head":
+        return 0
+    assert cfg.q_gran == "group32", f"the CUDA kernels quantize q per row or per 32 channels, not {cfg.q_gran}"
+    return 32
+
+
 def decode_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, softmax_scale, static,
-                     segm=None, max_query_len=1):
+                     segm=None, max_query_len=1, q_group=0):
     """INT8 attention for the requests with at most SHORT_Q query tokens (others are skipped).
     max_query_len bounds the short queries' length (it sets the number of m tiles)."""
     so, sm, ss = segm if segm is not None else (None, None, None)
@@ -130,10 +141,12 @@ def decode_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_tab
             and q.shape[-1] in SM90_HEAD_DIMS):
         ext_sm90().int8_decode_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table,
                                          static["k_scale"], static["v_scale"], softmax_scale, so, sm, ss,
-                                         max_query_len, SHORT_Q, SM90_CFG, SM90_MIN_CH)
+                                         max_query_len, SHORT_Q, SM90_CFG, SM90_MIN_CH, q_group=q_group)
         return out
+    # q_group only when set: earlier kernel files (KVQ_CUDA_SRC, A/B runs) do not take it
+    kw = {"q_group": q_group} if q_group else {}
     ext().int8_decode_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, static["k_scale"],
-                                static["v_scale"], softmax_scale, so, sm, ss, max_query_len, SHORT_Q)
+                                static["v_scale"], softmax_scale, so, sm, ss, max_query_len, SHORT_Q, **kw)
     return out
 
 
@@ -221,14 +234,17 @@ def per_channel_scales(static, head_dim):
 
 
 def prefill_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, plan, softmax_scale, static,
-                      qk=None, nw=None, mt=None, alt=-1):
-    """The long requests of the batch on the prefill kernel (rows of short requests are not touched)."""
+                      qk=None, nw=None, mt=None, alt=-1, q_group=0):
+    """The long requests of the batch on the prefill kernel (rows of short requests are not touched).
+    The fp16-QK variant keeps q in fp16, so q_group only applies to int8 QK."""
     qk, nw, mt = qk or PREFILL_QK, nw or PREFILL_NW, mt or PREFILL_MT
     G = q.shape[1] // k_cache.shape[2]
     work = plan.work(G, 16 * nw * mt, q.device)
     ks, vs = per_channel_scales(static, q.shape[-1])
-    prefill_ext(alt).int8_prefill_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, work, ks, vs,
-                                         softmax_scale, SHORT_Q, qk == "i8", nw, mt)
+    # q_group only when set: earlier kernel files (KVQ_PREFILL_ALT_SRC, A/B runs) do not take it
+    kw = {"q_group": q_group} if q_group and qk == "i8" else {}
+    prefill_ext(alt).int8_prefill_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, work, ks,
+                                            vs, softmax_scale, SHORT_Q, qk == "i8", nw, mt, **kw)
     return out
 
 
@@ -299,7 +315,7 @@ def check_inputs(q, k_cache, cu_seqlens_q, seq_lens, block_table, plan):
 
 
 def paged_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, max_query_len, softmax_scale,
-                    static, plan=None, segm=None):
+                    static, plan=None, segm=None, q_group=0):
     """Both paths for one batch, as the backend runs them (plan from plan_long, None if all short)."""
     if os.environ.get("KVQ_DEBUG") == "1":
         check_inputs(q, k_cache, cu_seqlens_q, seq_lens, block_table, plan)
@@ -309,8 +325,8 @@ def paged_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_tabl
                            softmax_scale, static)
         else:
             prefill_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, plan, softmax_scale,
-                              static)
+                              static, q_group=q_group)
     if plan is None or plan.has_short:
         decode_attention(q, k_cache, v_cache, out, cu_seqlens_q, seq_lens, block_table, softmax_scale, static,
-                         segm, max_query_len)
+                         segm, max_query_len, q_group)
     return out

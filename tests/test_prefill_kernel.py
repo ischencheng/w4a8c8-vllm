@@ -1,7 +1,7 @@
 """The prefill kernel (kvq/cuda/int8_prefill.cu): long queries straight on the INT8 paged cache."""
 import pytest
 import torch
-from conftest import CASES, make_static, random_paged_case, record, to_int8
+from conftest import CASES, make_static, outlier_channels, random_paged_case, record, to_int8
 
 from kvq import cuda_kernels as ck
 from kvq.int8_ref import Cfg, attend_dequant, attend_int8
@@ -9,7 +9,9 @@ from kvq.ref_attn import compare, run_paged
 
 # Numerics of the two variants: q' = q * s_k quantized per (token, head) for i8, kept in floating point
 # for f16; P is not quantized in either (fp16 into the PV mma).
-CFGS = {"i8": Cfg(smooth_k=True, p_quant="none"), "f16": Cfg(smooth_k=True, q_gran="none", p_quant="none")}
+# i8g: int8 QK with one q scale per 32 channels (q_group=32).
+CFGS = {"i8": Cfg(smooth_k=True, p_quant="none"), "f16": Cfg(smooth_k=True, q_gran="none", p_quant="none"),
+        "i8g": Cfg(smooth_k=True, p_quant="none", q_gran="group32")}
 
 CASES_LONG = {
     **{k: CASES[k] for k in ("mixed", "prefill", "serving")},
@@ -49,14 +51,15 @@ def long_rows(cu):
 def run(q, kq, vq, cu, sl, bt, st, variant, nw, out=None, host_seq=None, mt=2):
     plan = ck.plan_long(cu.cpu(), (sl if host_seq is None else host_seq).cpu(), kq.shape[1])
     out = torch.zeros_like(q) if out is None else out
-    ck.prefill_attention(q, kq, vq, out, cu, sl, bt, plan, q.shape[-1] ** -0.5, st, qk=variant, nw=nw, mt=mt)
+    ck.prefill_attention(q, kq, vq, out, cu, sl, bt, plan, q.shape[-1] ** -0.5, st, qk=variant[:3].rstrip("g"),
+                         nw=nw, mt=mt, q_group=32 if variant == "i8g" else 0)
     return out
 
 
 @pytest.mark.parametrize("shape", [(28, 4, 128), (12, 2, 128), (32, 8, 128), (16, 1, 128), (8, 8, 128),
                                    (14, 2, 64), (16, 4, 64)])
 @pytest.mark.parametrize("case", list(CASES_LONG))
-@pytest.mark.parametrize("variant", ["i8", "f16"])
+@pytest.mark.parametrize("variant", ["i8", "f16", "i8g"])
 @pytest.mark.parametrize("nw,mt", [(4, 1), (4, 2), (8, 1), (8, 2)])
 def test_prefill_matches_ref(shape, case, variant, nw, mt):
     """(q heads, kv heads, head_dim): GQA 7, 6, 4, 16 and MHA; head_dim 128 and 64; 16 * nw * mt rows a CTA."""
@@ -74,7 +77,33 @@ def test_prefill_matches_ref(shape, case, variant, nw, mt):
     record("prefill", heads=shape, case=case, variant=variant, nw=nw, mt=mt, **res)
     assert not res["nan"]
     # vs implementation A: the int8 rounding of q' moves the scores of these peaked random rows
-    assert res["vs_ref"] < 3e-3 and res["vs_dequant"] < (5e-2 if variant == "i8" else 1e-2)
+    assert res["vs_ref"] < 3e-3 and res["vs_dequant"] < (1e-2 if variant == "f16" else 5e-2)
+
+
+@pytest.mark.parametrize("shape", [(28, 4, 128), (16, 1, 128), (14, 2, 64)])
+@pytest.mark.parametrize("case", ["prefill", "chunked"])
+@pytest.mark.parametrize("nw,mt", [(4, 1), (8, 2)])
+def test_prefill_q_group_outliers(shape, case, nw, mt):
+    """Outlier K channels: with q_group=32 the kernel follows the group32 reference, not the per-row one,
+    and lands closer to the dequantized (implementation A) attention than one q scale per row (the groups that
+    hold an outlier channel keep its large step: 2 of 4 groups at D 128, both at D 64)."""
+    hq, hkv, d = shape
+    q, k, v, cu, sl, bt = random_paged_case(hq, hkv, *CASES_LONG[case], head_dim=d, scale=3.0, seed=hq + d)
+    k = outlier_channels(k)
+    st = make_static(k, v)
+    kq, vq = to_int8(k, v, st)
+    lr = long_rows(cu)
+    out_g = run(q, kq, vq, cu, sl, bt, st, "i8g", nw, mt=mt)[lr]
+    out_r = run(q, kq, vq, cu, sl, bt, st, "i8", nw, mt=mt)[lr]
+    ref_g = ref_long(st, "i8g")(q, kq, vq, cu, sl, bt, d ** -0.5)[lr]
+    ref_r = ref_long(st, "i8")(q, kq, vq, cu, sl, bt, d ** -0.5)[lr]
+    deq = ref_dequant(st)(q, kq, vq, cu, sl, bt, d ** -0.5)[lr]
+    res = {"vs_group_ref": compare(ref_g, out_g)["rel_l2"], "vs_row_ref": compare(ref_r, out_g)["rel_l2"],
+           "row_vs_row_ref": compare(ref_r, out_r)["rel_l2"], "group_vs_dequant": compare(deq, out_g)["rel_l2"],
+           "row_vs_dequant": compare(deq, out_r)["rel_l2"]}
+    record("prefill_q_group", heads=shape, case=case, nw=nw, mt=mt, **res)
+    assert res["vs_group_ref"] < 3e-3 and res["row_vs_row_ref"] < 3e-3
+    assert res["vs_row_ref"] > 4 * res["vs_group_ref"] and res["group_vs_dequant"] < res["row_vs_dequant"]
 
 
 @pytest.mark.parametrize("variant", ["i8", "f16"])

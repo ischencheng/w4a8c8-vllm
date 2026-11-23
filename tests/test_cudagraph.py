@@ -28,19 +28,20 @@ def _capture(fn):
     return g
 
 
-def _attn(q_len):
+def _attn(q_len, q_group=0):
     def fn(q, kq, vq, out, cu, sl, bt, st):
-        return ck.decode_attention(q, kq, vq, out, cu, sl, bt, SCALE, st, max_query_len=q_len)
+        return ck.decode_attention(q, kq, vq, out, cu, sl, bt, SCALE, st, max_query_len=q_len, q_group=q_group)
     return fn
 
 
+@pytest.mark.parametrize("q_group", [0, 32])
 @pytest.mark.parametrize("q_len", [1, 4, 5])  # decode, and uniform spec-decode verification batches (k = 3, 4)
-def test_replay_matches_eager_with_new_inputs(q_len):
+def test_replay_matches_eager_with_new_inputs(q_len, q_group):
     q, k, v, cu, sl, bt = random_paged_case(28, 4, [q_len] * 8, SEQ_LENS, scale=3.0)
     st = make_static(k, v)
     kq, vq = to_int8(k, v, st)
     out = torch.empty_like(q)
-    attn = _attn(q_len)
+    attn = _attn(q_len, q_group)
     g = _capture(lambda: attn(q, kq, vq, out, cu, sl, bt, st))
     # Next "step": new queries, one more token per request (same shapes, new contents).
     q2, *_ = random_paged_case(28, 4, [q_len] * 8, SEQ_LENS, scale=3.0, seed=7)
@@ -49,7 +50,7 @@ def test_replay_matches_eager_with_new_inputs(q_len):
     g.replay()
     ref = attn(q, kq, vq, torch.empty_like(q), cu, sl, bt, st)
     err = compare(ref, out)
-    record("cudagraph_replay", q_len=q_len, **err)
+    record("cudagraph_replay", q_len=q_len, q_group=q_group, **err)
     assert err["max_abs"] == 0.0
 
 

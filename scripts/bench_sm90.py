@@ -66,6 +66,9 @@ def bench(fn):
     return triton.testing.do_bench(g.replay, warmup=25, rep=100) * 1e3
 
 
+QG = os.environ.get("KVQ_BENCH_QG") == "1"
+
+
 def row(batch, ctx, q_len, cfgs, min_chs):
     q, k, v, cu, sl, bt = case(batch, ctx, q_len)
     st = static_for(k, v)
@@ -85,10 +88,17 @@ def row(batch, ctx, q_len, cfgs, min_chs):
         "sm80": lambda: ck.ext().int8_decode_attention(q, kq, vq, out, cu, sl, bt, st["k_scale"], st["v_scale"],
                                                        SCALE, *s16, q_len, ck.SHORT_Q),
     }
+    if QG:  # KVQ_BENCH_QG=1: also one q scale per 32 channels (q_group=32), suffix _g32
+        fns["sm80_g32"] = lambda: ck.ext().int8_decode_attention(
+            q, kq, vq, out, cu, sl, bt, st["k_scale"], st["v_scale"], SCALE, *s16, q_len, ck.SHORT_Q, q_group=32)
     for c in cfgs:
         for m in min_chs:
             fns[f"sm90_c{c}_m{m}"] = (lambda c=c, m=m: ck.ext_sm90().int8_decode_attention(
                 q, kq, vq, out, cu, sl, bt, st["k_scale"], st["v_scale"], SCALE, *s16, q_len, ck.SHORT_Q, c, m))
+            if QG and c % 10 != 2:   # no q groups on the wgmma variant
+                fns[f"sm90_c{c}_m{m}_g32"] = (lambda c=c, m=m: ck.ext_sm90().int8_decode_attention(
+                    q, kq, vq, out, cu, sl, bt, st["k_scale"], st["v_scale"], SCALE, *s16, q_len, ck.SHORT_Q, c, m,
+                    q_group=32))
         if batch <= THRESH_3D:
             m = min_chs[0]
             fns[f"sm90_c{c}_m{m}_s64"] = (lambda c=c, m=m: ck.ext_sm90().int8_decode_attention(

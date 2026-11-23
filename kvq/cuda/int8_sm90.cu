@@ -19,6 +19,10 @@
 //    (phys) so that, under the swizzle, both K and V reads are free of bank conflicts.
 //  * optional (WG = true): QK with wgmma.m64nNk32 for a warpgroup (4 warps = one 64-row tile) reading
 //    q and K straight from the swizzled shared memory through matrix descriptors.
+//  * QG = true: q quantized per (row, 32-channel group), as in int8_kv.cu. A group has to be one k-step of
+//    the QK mma, so the q/K channel permutation above is replaced by the natural one (k-step s = channels
+//    32 s .. 32 s + 31, a thread's B fragments two 32-bit reads per step, conflict-free under the swizzle)
+//    and each step's exact partial sum is scaled by its group's scale (QG_MAGIC). mma.sync variants only.
 #include <c10/cuda/CUDAStream.h>
 #include <cuda.h>
 #include <cudaTypedefs.h>
@@ -51,6 +55,21 @@ __device__ __forceinline__ int8_t sat_i8(float x) {
 __device__ __forceinline__ uint32_t pack4(int a, int b, int c, int d) {
   return (a & 0xff) | ((b & 0xff) << 8) | ((c & 0xff) << 16) | (static_cast<uint32_t>(d & 0xff) << 24);
 }
+// QG: QK accumulators start at QG_MAGIC (the C operand of the first k-step's mma); after k-step s their bits are
+// the exact float F_s = M + (sum so far), M = 1.5 * 2^23 (|sum| <= D * 127 * 127 < 2^22). The score
+// sum_s r_s (F_s - F_{s-1}) is regrouped (Abel summation, see int8_kv.cu) into one FFMA per group.
+constexpr int QG_MAGIC = 0x4B400000;
+constexpr float QG_MAGIC_F = 12582912.f;
+// D = A * B + C with C in other registers (QG: the first k-step adds the QG_MAGIC offset, no init moves)
+__device__ __forceinline__ void mma_s8_c(int (&d)[4], const uint32_t (&a)[4], uint32_t b0, uint32_t b1,
+                                         const int (&c)[4]) {
+  asm volatile(
+      "mma.sync.aligned.m16n8k32.row.col.s32.s8.s8.s32 {%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, "
+      "{%10,%11,%12,%13};\n"
+      : "=r"(d[0]), "=r"(d[1]), "=r"(d[2]), "=r"(d[3])
+      : "r"(a[0]), "r"(a[1]), "r"(a[2]), "r"(a[3]), "r"(b0), "r"(b1), "r"(c[0]), "r"(c[1]), "r"(c[2]), "r"(c[3]));
+}
+
 // PV A-fragment slot of the QK accumulator column tau (see int8_kv.cu: P stays in its registers).
 __device__ __forceinline__ int slot_of_token(int tau) {
   int j = tau >> 3, r = tau & 7, t = r >> 1, e = r & 1;
@@ -133,7 +152,8 @@ struct Geo {
   static constexpr int RING_RAW = std::max(NST * STAGE, NC * 16 * ACC_ROW * 4);
   static constexpr int RING = (RING_RAW + 1023) / 1024 * 1024;
   static constexpr int QBYTES = NC * 16 * D;  // swizzled q rows (1024-aligned, after the ring)
-  static constexpr size_t SMEM = 1024 + RING + QBYTES + 3 * NC * 16 * 4 + 2 * NST * 8;
+  static constexpr int QSC = KSTEPS * NC * 16;  // q scales: row scale at [row], QG: group s at [s * NC * 16 + row]
+  static constexpr size_t SMEM = 1024 + RING + QBYTES + (QSC + 2 * NC * 16) * 4 + 2 * NST * 8;
 };
 
 struct Params {
@@ -160,10 +180,11 @@ __device__ __forceinline__ int num_splits(int nch, int Smax, int min_ch, int s_c
 
 // ---------------------------------------------------------------- attention kernel
 // Grid (num_seqs, num_kv_heads, Smax x m groups); NC consumer warps + 1 producer warp.
-template <int D, int NC, int NST, bool PC_K, bool PC_V, bool WG, int MINB>
+template <int D, int NC, int NST, bool PC_K, bool PC_V, bool WG, int MINB, bool QG>
 __global__ void __launch_bounds__((NC + 1) * 32, MINB)
     sm90_attn_kernel(const __grid_constant__ CUtensorMap tk, const __grid_constant__ CUtensorMap tv, const Params p) {
   using Gm = Geo<D, NC, NST>;
+  static_assert(!(WG && QG), "q groups: mma.sync variants only");
   constexpr int KSTEPS = Gm::KSTEPS, NTILES = Gm::NTILES, CPT = Gm::CPT, BOX = Gm::BOX, STAGE = Gm::STAGE;
   constexpr int ACC_ROW = Gm::ACC_ROW;
   extern __shared__ char smem_raw[];
@@ -171,7 +192,7 @@ __global__ void __launch_bounds__((NC + 1) * 32, MINB)
   int8_t* ring = reinterpret_cast<int8_t*>(base);
   int8_t* s_q = ring + Gm::RING;
   float* s_qscale = reinterpret_cast<float*>(s_q + Gm::QBYTES);
-  float* s_m = s_qscale + NC * 16;
+  float* s_m = s_qscale + Gm::QSC;
   float* s_l = s_m + NC * 16;
   uint64_t* full = reinterpret_cast<uint64_t*>(s_l + NC * 16);
   uint64_t* empty = full + NST;
@@ -251,15 +272,21 @@ __global__ void __launch_bounds__((NC + 1) * 32, MINB)
       }
       amax = fmaxf(amax, fabsf(x[e]));
     }
+    // QG: the 32 channels of a group are the CPT-channel pieces of 32 / CPT neighbouring threads
+    constexpr int TPG = 32 / CPT;
 #pragma unroll
-    for (int o = 1; o < 8; o <<= 1) amax = fmaxf(amax, __shfl_xor_sync(0xffffffff, amax, o));
+    for (int o = 1; o < (QG ? TPG : 8); o <<= 1) amax = fmaxf(amax, __shfl_xor_sync(0xffffffff, amax, o));
     const float s = fmaxf(amax / 127.f, 1e-8f);
 #pragma unroll
     for (int k = 0; k < CPT / 4; ++k)
       *reinterpret_cast<uint32_t*>(&s_q[swz<D>(row, d0 + 4 * k)]) =
           pack4(sat_i8(__fdiv_rn(x[4 * k], s)), sat_i8(__fdiv_rn(x[4 * k + 1], s)),
                 sat_i8(__fdiv_rn(x[4 * k + 2], s)), sat_i8(__fdiv_rn(x[4 * k + 3], s)));
-    if (part == 0) s_qscale[row] = s * (PC_K ? 1.f : p.ks[kvh]) * p.sm_scale_log2;
+    if constexpr (QG) {
+      if ((part & (TPG - 1)) == 0) s_qscale[(d0 / 32) * (NC * 16) + row] = s * p.sm_scale_log2;
+    } else if (part == 0) {
+      s_qscale[row] = s * (PC_K ? 1.f : p.ks[kvh]) * p.sm_scale_log2;
+    }
   }
   if constexpr (WG) asm volatile("fence.proxy.async.shared::cta;\n" ::: "memory");  // q for the wgmma reads
   named_sync(1, NC * 32);
@@ -274,8 +301,18 @@ __global__ void __launch_bounds__((NC + 1) * 32, MINB)
 
   // A fragments (mma.sync path). Channel order: k slot 4t+i of step s is channel t*D/4 + 8s + i, slot
   // 16+4t+i is t*D/4 + 8s + 4 + i, so a thread's K bytes for all steps are D/4 contiguous bytes.
+  // QG: natural order instead, k slot 4t+i of step s is channel 32s + 4t + i, slot 16+4t+i is 32s + 16 + 4t + i.
   uint32_t a[KSTEPS][4];
-  if constexpr (!WG) {
+  if constexpr (QG) {
+#pragma unroll
+    for (int s = 0; s < KSTEPS; ++s) {
+      const int c = 32 * s + 4 * t;
+      a[s][0] = *reinterpret_cast<const uint32_t*>(&s_q[swz<D>(lrow + g, c)]);
+      a[s][1] = *reinterpret_cast<const uint32_t*>(&s_q[swz<D>(lrow + g + 8, c)]);
+      a[s][2] = *reinterpret_cast<const uint32_t*>(&s_q[swz<D>(lrow + g, c + 16)]);
+      a[s][3] = *reinterpret_cast<const uint32_t*>(&s_q[swz<D>(lrow + g + 8, c + 16)]);
+    }
+  } else if constexpr (!WG) {
 #pragma unroll
     for (int s = 0; s < KSTEPS; ++s) {
       const int c = t * (D / 4) + 8 * s;
@@ -286,6 +323,18 @@ __global__ void __launch_bounds__((NC + 1) * 32, MINB)
     }
   }
   const float rs0 = s_qscale[lrow + g], rs1 = s_qscale[lrow + g + 8];
+  // QG: Abel coefficients r_s - r_{s+1} (the last one r_{K-1}) and -r_0 M of this thread's two rows
+  float gc0[QG ? KSTEPS : 1], gc1[QG ? KSTEPS : 1], gb0 = 0.f, gb1 = 0.f;
+  if constexpr (QG) {
+    constexpr int QS = NC * 16;
+#pragma unroll
+    for (int s = 0; s < KSTEPS; ++s) {
+      gc0[s] = s_qscale[s * QS + lrow + g] - (s + 1 < KSTEPS ? s_qscale[(s + 1) * QS + lrow + g] : 0.f);
+      gc1[s] = s_qscale[s * QS + lrow + g + 8] - (s + 1 < KSTEPS ? s_qscale[(s + 1) * QS + lrow + g + 8] : 0.f);
+    }
+    gb0 = -s_qscale[lrow + g] * QG_MAGIC_F;
+    gb1 = -s_qscale[lrow + g + 8] * QG_MAGIC_F;
+  }
   auto row_lim = [&](int r) {
     const int rt = (row0 + lrow + r) / G;
     return rt < qlen ? L - qlen + 1 + rt : L;
@@ -325,7 +374,25 @@ __global__ void __launch_bounds__((NC + 1) * 32, MINB)
 
       // ---- QK: accumulator (j, e) of thread (g, t) is A slot (j >= 2 ? 16 : 0) + 4t + 2(j & 1) + e
       int sacc[4][4];
-      if constexpr (WG) {
+      float sg[QG ? 4 : 1][4];  // QG: the scaled scores
+      if constexpr (QG) {
+#pragma unroll
+        for (int j = 0; j < 4; ++j) {
+          constexpr int magic[4] = {QG_MAGIC, QG_MAGIC, QG_MAGIC, QG_MAGIC};
+          int acc4[4];
+#pragma unroll
+          for (int s2 = 0; s2 < KSTEPS; ++s2) {
+            const uint32_t b0 = *reinterpret_cast<const uint32_t*>(&sk[swz<D>(krow[j], 32 * s2 + 4 * t)]);
+            const uint32_t b1 = *reinterpret_cast<const uint32_t*>(&sk[swz<D>(krow[j], 32 * s2 + 16 + 4 * t)]);
+            if (s2 == 0) mma_s8_c(acc4, a[0], b0, b1, magic);
+            else mma_s8(acc4, a[s2], b0, b1);
+#pragma unroll
+            for (int e = 0; e < 4; ++e)
+              sg[j][e] = fmaf(__int_as_float(acc4[e]), e < 2 ? gc0[s2] : gc1[s2],
+                              s2 == 0 ? (e < 2 ? gb0 : gb1) : sg[j][e]);
+          }
+        }
+      } else if constexpr (WG) {
         int d[16];
         const uint64_t da = make_desc<D>(s_q), db = make_desc<D>(sk);
         wg_fence();
@@ -367,8 +434,13 @@ __global__ void __launch_bounds__((NC + 1) * 32, MINB)
           for (int e = 0; e < 2; ++e) {
             const int slot = (j >= 2 ? 16 : 0) + 4 * t + 2 * (j & 1) + e;
             const int n = c * CHUNK + token_of_slot(slot);
-            s0[2 * j + e] = n < lim0 ? sacc[j][e] * rs0 : -INFINITY;
-            s1[2 * j + e] = n < lim1 ? sacc[j][2 + e] * rs1 : -INFINITY;
+            if constexpr (QG) {
+              s0[2 * j + e] = n < lim0 ? sg[j][e] : -INFINITY;
+              s1[2 * j + e] = n < lim1 ? sg[j][2 + e] : -INFINITY;
+            } else {
+              s0[2 * j + e] = n < lim0 ? sacc[j][e] * rs0 : -INFINITY;
+              s1[2 * j + e] = n < lim1 ? sacc[j][2 + e] * rs1 : -INFINITY;
+            }
             mx0 = fmaxf(mx0, s0[2 * j + e]);
             mx1 = fmaxf(mx1, s1[2 * j + e]);
           }
@@ -620,7 +692,7 @@ const CUtensorMap& tensor_map(const torch::Tensor& c, int l2) {
 
 template <int D, int NC, int NST, bool WG, int MINB>
 void launch_cfg(const Params& prm, const CUtensorMap& tk, const CUtensorMap& tv, dim3 grid, bool pk, bool pv,
-                bool carve, cudaStream_t stream) {
+                bool carve, bool qg, cudaStream_t stream) {
   constexpr size_t smem = Geo<D, NC, NST>::SMEM;
   auto go = [&](auto kernel) {
     cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, static_cast<int>(smem));
@@ -628,10 +700,13 @@ void launch_cfg(const Params& prm, const CUtensorMap& tk, const CUtensorMap& tv,
     if (carve) cudaFuncSetAttribute(kernel, cudaFuncAttributePreferredSharedMemoryCarveout, 100);
     kernel<<<grid, (NC + 1) * 32, smem, stream>>>(tk, tv, prm);
   };
-  if (pk && pv) go(sm90_attn_kernel<D, NC, NST, true, true, WG, MINB>);
-  else if (pk) go(sm90_attn_kernel<D, NC, NST, true, false, WG, MINB>);
-  else if (pv) go(sm90_attn_kernel<D, NC, NST, false, true, WG, MINB>);
-  else go(sm90_attn_kernel<D, NC, NST, false, false, WG, MINB>);
+  if (qg) {
+    TORCH_CHECK(!WG && pk && pv, "q groups: mma.sync variants with per-channel K and V scales only");
+    if constexpr (!WG) go(sm90_attn_kernel<D, NC, NST, true, true, false, MINB, true>);
+  } else if (pk && pv) go(sm90_attn_kernel<D, NC, NST, true, true, WG, MINB, false>);
+  else if (pk) go(sm90_attn_kernel<D, NC, NST, true, false, WG, MINB, false>);
+  else if (pv) go(sm90_attn_kernel<D, NC, NST, false, true, WG, MINB, false>);
+  else go(sm90_attn_kernel<D, NC, NST, false, false, WG, MINB, false>);
 }
 
 }  // namespace
@@ -645,10 +720,12 @@ void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor
                                 torch::Tensor ks, torch::Tensor vs, double softmax_scale,
                                 c10::optional<torch::Tensor> segm_out, c10::optional<torch::Tensor> segm_max,
                                 c10::optional<torch::Tensor> segm_sum, int64_t max_query_len, int64_t qmax,
-                                int64_t cfg, int64_t min_ch) {
+                                int64_t cfg, int64_t min_ch, int64_t q_group) {
   const int num_seqs = cu_q.size(0) - 1, Hq = q.size(1), Hkv = kc.size(2), G = Hq / Hkv, D = q.size(2);
   TORCH_CHECK(D == kc.size(3) && kc.stride(3) == 1 && vc.stride(3) == 1 && q.stride(2) == 1, "layout");
   TORCH_CHECK(D == 128 || D == 64, "head_dim must be 64 or 128");
+  TORCH_CHECK(q_group == 0 || q_group == 32, "q_group: 0 (one q scale per row) or 32");
+  const bool qg = q_group == 32;
   const int bs = kc.size(1);
   TORCH_CHECK(bs >= 16 && (bs & (bs - 1)) == 0, "block_size must be a power of two >= 16");
   if (num_seqs == 0) return;
@@ -716,17 +793,17 @@ void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor
   auto stream = c10::cuda::getCurrentCUDAStream();
   dim3 grid(num_seqs, Hkv, Smax * mgroups);
   if (D == 128) {
-    if (variant == 0) launch_cfg<128, 4, 8, false, 2>(prm, tk, tv, grid, pk, pv, carve, stream);
-    else if (variant == 1) launch_cfg<128, 8, 16, false, 1>(prm, tk, tv, grid, pk, pv, carve, stream);
-    else if (variant == 2) launch_cfg<128, 8, 16, true, 1>(prm, tk, tv, grid, pk, pv, carve, stream);
-    else if (variant == 3) launch_cfg<128, 4, 8, false, 3>(prm, tk, tv, grid, pk, pv, carve, stream);
-    else launch_cfg<128, 4, 12, false, 2>(prm, tk, tv, grid, pk, pv, carve, stream);
+    if (variant == 0) launch_cfg<128, 4, 8, false, 2>(prm, tk, tv, grid, pk, pv, carve, qg, stream);
+    else if (variant == 1) launch_cfg<128, 8, 16, false, 1>(prm, tk, tv, grid, pk, pv, carve, qg, stream);
+    else if (variant == 2) launch_cfg<128, 8, 16, true, 1>(prm, tk, tv, grid, pk, pv, carve, qg, stream);
+    else if (variant == 3) launch_cfg<128, 4, 8, false, 3>(prm, tk, tv, grid, pk, pv, carve, qg, stream);
+    else launch_cfg<128, 4, 12, false, 2>(prm, tk, tv, grid, pk, pv, carve, qg, stream);
   } else {
-    if (variant == 0) launch_cfg<64, 4, 8, false, 2>(prm, tk, tv, grid, pk, pv, carve, stream);
-    else if (variant == 1) launch_cfg<64, 8, 16, false, 1>(prm, tk, tv, grid, pk, pv, carve, stream);
-    else if (variant == 2) launch_cfg<64, 8, 16, true, 1>(prm, tk, tv, grid, pk, pv, carve, stream);
-    else if (variant == 3) launch_cfg<64, 4, 8, false, 3>(prm, tk, tv, grid, pk, pv, carve, stream);
-    else launch_cfg<64, 4, 12, false, 2>(prm, tk, tv, grid, pk, pv, carve, stream);
+    if (variant == 0) launch_cfg<64, 4, 8, false, 2>(prm, tk, tv, grid, pk, pv, carve, qg, stream);
+    else if (variant == 1) launch_cfg<64, 8, 16, false, 1>(prm, tk, tv, grid, pk, pv, carve, qg, stream);
+    else if (variant == 2) launch_cfg<64, 8, 16, true, 1>(prm, tk, tv, grid, pk, pv, carve, qg, stream);
+    else if (variant == 3) launch_cfg<64, 4, 8, false, 3>(prm, tk, tv, grid, pk, pv, carve, qg, stream);
+    else launch_cfg<64, 4, 12, false, 2>(prm, tk, tv, grid, pk, pv, carve, qg, stream);
   }
   if (split) {
     auto red = D == 128 ? sm90_split_reduce_kernel<128> : sm90_split_reduce_kernel<64>;
@@ -737,6 +814,8 @@ void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
+  namespace py = pybind11;
   m.def("int8_decode_attention", &int8_decode_attention_sm90,
-        "INT8 paged attention for short queries on Hopper (TMA + warp specialization)");
+        "INT8 paged attention for short queries on Hopper (TMA + warp specialization)", py::arg("q"), py::arg("kc"), py::arg("vc"), py::arg("out"), py::arg("cu_q"), py::arg("seq_lens"), py::arg("block_table"), py::arg("ks"), py::arg("vs"), py::arg("softmax_scale"), py::arg("segm_out"), py::arg("segm_max"), py::arg("segm_sum"), py::arg("max_query_len"), py::arg("qmax"), py::arg("cfg"), py::arg("min_ch"),
+        py::arg("q_group") = 0);
 }

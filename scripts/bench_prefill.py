@@ -93,13 +93,16 @@ def main():
                 fn = lambda plan=plan: ck.long_attention(c["q"], c["kc"], c["vc"], out, c["cu"], c["sl"], c["bt"],
                                                          c["q_len"], plan, scale, c["st"])
             else:
-                # i8_nw4_mt2: this kernel; alt0-i8_nw4_mt2: the first file of KVQ_PREFILL_ALT_SRC, ...
+                # i8_nw4_mt2: this kernel; i8g_...: with one q scale per 32 channels (q_group=32);
+                # alt0-i8_nw4_mt2: the first file of KVQ_PREFILL_ALT_SRC, ...
                 alt = int(m[3:m.index("-")]) if m.startswith("alt") else -1
                 qk, nw, mt = m.split("-")[-1].split("_")
+                qg = 32 if qk == "i8g" else 0
+                qk = "i8" if qk == "i8g" else qk
                 plan = ck.plan_long(c["cu"].cpu(), c["sl"].cpu(), 16)
-                fn = lambda plan=plan, qk=qk, nw=int(nw[2:]), mt=int(mt[2:]), alt=alt: ck.prefill_attention(
+                fn = lambda plan=plan, qk=qk, nw=int(nw[2:]), mt=int(mt[2:]), alt=alt, qg=qg: ck.prefill_attention(
                     c["q"], c["kc"], c["vc"], out, c["cu"], c["sl"], c["bt"], plan, scale, c["st"], qk=qk, nw=nw,
-                    mt=mt, alt=alt)
+                    mt=mt, alt=alt, q_group=qg)
             ms = timeit(fn, reps)
             fn()
             outs[m] = out.clone()

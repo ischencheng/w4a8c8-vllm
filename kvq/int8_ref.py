@@ -120,11 +120,14 @@ def attend_int8(qb, kq, ks, vq, vs, mask, softmax_scale, cfg):
     if cfg.q_gran.startswith("group"):
         # One q scale per slice of head_dim: each slice's integer dot is scaled
         # on its own and the slices are summed in fp32 (still exact algebra).
+        # A head_dim that n does not divide gets a shorter last group (zero padding, as the kernels' k-steps).
         n = int(cfg.q_gran[5:])
-        qs_ = qf.unflatten(-1, (-1, n))                       # [b, R, Hkv, G, D/n, n]
+        pad = (-qf.shape[-1]) % n
+        qs_ = torch.nn.functional.pad(qf, (0, pad)).unflatten(-1, (-1, n))    # [b, R, Hkv, G, D/n, n]
         q_s = quant.scale_from_absmax(qs_.abs().amax(-1, keepdim=True))
         q_i = quant.quantize(qs_, q_s).double()
-        s_int = torch.einsum("brhgcn,bkhcn->bhgrkc", q_i, kq.double().unflatten(-1, (-1, n)))
+        kg = torch.nn.functional.pad(kq.double(), (0, pad)).unflatten(-1, (-1, n))
+        s_int = torch.einsum("brhgcn,bkhcn->bhgrkc", q_i, kg)
         scores = (s_int * q_s.double()[..., 0].permute(0, 2, 3, 1, 4)[:, :, :, :, None, :]).sum(-1)
         scores = scores * k_post * softmax_scale
     else:
@@ -219,6 +222,8 @@ CONFIGS = {
     "B_channel_smooth_qnone": Cfg(smooth_k=True, q_gran="none"),
     "B_channel_smooth_qgroup32": Cfg(smooth_k=True, q_gran="group32"),
     "B_channel_qgroup32": Cfg(q_gran="group32"),
+    "B_channel_qgroup64": Cfg(q_gran="group64"),
+    "B_channel_qgroup16": Cfg(q_gran="group16"),
 }
 MODES = {name: paged_int8_attention(cfg) for name, cfg in CONFIGS.items()}
 
