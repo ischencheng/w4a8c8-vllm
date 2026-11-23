@@ -16,7 +16,7 @@ def load(path):
     from safetensors.torch import load_file
 
     flat = load_file(path)
-    if not any("|" in k for k in flat):
+    if not any(k.endswith("|c_scale") for k in flat):  # both formats use "<layer>|<field>" keys
         return scales.load(path)
     out = {}
     for k, t in flat.items():  # MLA: "<layer>|<field>"
