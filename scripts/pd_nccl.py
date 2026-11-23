@@ -146,8 +146,9 @@ def main():
         rows = data.gsm8k(args.n)
         tok = llm.get_tokenizer()
         # Same ids on both instances (the connector matches requests by prompt hash).
+        # chat_kwargs: KVQ_THINKING for Qwen3 ({} when unset, the Qwen2.5 runs)
         texts = [tok.apply_chat_template(data.math_messages(r["question"]), add_generation_prompt=True,
-                                         tokenize=False) for r in rows]
+                                         tokenize=False, **data.chat_kwargs()) for r in rows]
         prompts = [TokensPrompt(prompt_token_ids=tok.encode(t, add_special_tokens=False)) for t in texts]
         sp = SamplingParams(temperature=0, max_tokens=args.max_tokens)
     else:
