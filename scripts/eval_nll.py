@@ -45,7 +45,7 @@ def main():
         rows = rows[: args.per_ref]
         for r in rows:
             head = tok.apply_chat_template(data.math_messages(questions[r["id"]]), tokenize=False,
-                                           add_generation_prompt=True)
+                                           add_generation_prompt=True, **data.chat_kwargs())
             p_ids = tok(head, add_special_tokens=False)["input_ids"]
             a_ids = tok(r["text"], add_special_tokens=False)["input_ids"]
             prompts.append(TokensPrompt(prompt_token_ids=p_ids + a_ids))

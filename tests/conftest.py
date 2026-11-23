@@ -9,7 +9,7 @@ from safetensors.torch import load_file
 from kvq import quant
 from kvq.ref_attn import gather_pages
 
-TAGS = ("qwen2.5-7b", "qwen2.5-1.5b")
+TAGS = tuple(os.environ.get("KVQ_DUMP_TAGS", "qwen2.5-7b,qwen2.5-1.5b").split(","))  # capture tags with decode dumps
 
 
 def record(test, **metrics):

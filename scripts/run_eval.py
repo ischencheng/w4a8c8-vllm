@@ -26,7 +26,7 @@ def generate(dp_rank, dp_size, args, rows, kwargs):
     llm = LLM(args.model, **kwargs)
     sp = SamplingParams(temperature=args.temperature, top_p=0.95 if args.temperature > 0 else 1.0,
                         max_tokens=args.max_tokens, n=args.samples, seed=args.sample_seed)
-    outs = llm.chat([data.messages(args.task, r) for r in rows], sp)
+    outs = llm.chat([data.messages(args.task, r) for r in rows], sp, chat_template_kwargs=data.chat_kwargs())
     done = [(r, [(c.text, len(c.token_ids), c.finish_reason) for c in o.outputs]) for r, o in zip(rows, outs)]
     spec = {}
     try:

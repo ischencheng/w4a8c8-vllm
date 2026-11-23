@@ -1,0 +1,75 @@
+#!/bin/bash
+# C8 on Qwen3-8B (W4A8C8 plan step 2, docs/ext/qwen3-c8.md), vLLM 0.32, non-thinking mode (KVQ_THINKING=0).
+#   bash scripts/ext_qwen3_c8.sh <suite>
+#   refs     BF16 greedy GSM8K 1319 (also the BF16 baseline) and AIME24 answers, kept in /cache/refs/qwen3-8b
+#            as the teacher-forcing references
+#   capture  stage-2 capture (GSM8K 200 + AIME24 answers, stats / samples / decode dumps) and analyze_kv.py
+#   calib    calibrate.py --calib math (512 GSM8K train questions): every scales variant + the RoPE-pair file
+#   longkv   eval_long_kv.py: bf16 prefill of a 32,000-token wikitext-103 document, per-position clip fraction
+#            and error of K / V under each scales file
+#   errtab   static_error_table.py: attention error on the decode dumps, static scales, A / q per row / q per group
+#   nll      short teacher-forced NLL (GSM8K / AIME24 refs): bf16, and on the CUDA kernels pair / max / smooth
+#            scales with q per row and per group, default routing and every row on the decode kernel
+#   gsm8k    GSM8K 1319 (CUDA graphs) for the configurations named in the arguments (pair_row pair_g32 ...)
+set -x
+SUITE=$1
+shift
+export KVQ_THINKING=0
+M=Qwen/Qwen3-8B
+T=qwen3-8b
+S=/cache/scales/$T
+R=/cache/refs/$T
+INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+REFS="$R/eval_fa2_gsm8k.jsonl $R/eval_fa2_aime24.jsonl"
+# configuration label -> env (scales file, KVQ_CFG)
+cfg_env() {
+  case $1 in
+    pair_row) echo "--env KVQ_SCALES=$S/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel" ;;
+    pair_g32) echo "--env KVQ_SCALES=$S/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32" ;;
+    max_row) echo "--env KVQ_SCALES=$S/math_per_channel_max.safetensors --env KVQ_CFG=B_channel" ;;
+    max_g32) echo "--env KVQ_SCALES=$S/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32" ;;
+    smooth_row) echo "--env KVQ_SCALES=$S/math_per_channel_max_smooth.safetensors --env KVQ_CFG=B_channel_smooth" ;;
+    *) echo "unknown configuration $1" >&2; exit 1 ;;
+  esac
+}
+
+if [ "$SUITE" = refs ]; then
+  python3 scripts/run_eval.py --model $M --label fa2 --task gsm8k --max-tokens 1024
+  python3 scripts/run_eval.py --model $M --label fa2 --task aime24 --max-tokens 3584 --max-model-len 4096  # eval_nll runs at 4096
+  mkdir -p $R && cp $OUT/eval_fa2_gsm8k.jsonl $OUT/eval_fa2_aime24.jsonl $R/
+fi
+
+if [ "$SUITE" = capture ]; then
+  python3 scripts/capture_kv.py --model $M --tag $T
+  python3 scripts/analyze_kv.py --tag $T
+fi
+
+if [ "$SUITE" = calib ]; then
+  python3 scripts/calibrate.py --model $M --tag $T --calib math --n 512
+fi
+
+if [ "$SUITE" = longkv ]; then
+  python3 scripts/eval_long_kv.py --model $M --tag $T --calib math
+fi
+
+if [ "$SUITE" = errtab ]; then
+  python3 scripts/static_error_table.py --tag $T
+fi
+
+if [ "$SUITE" = nll ]; then
+  python3 scripts/eval_nll.py --model $M --refs $REFS --label fa2
+  for c in pair_row pair_g32 max_row max_g32 smooth_row; do
+    E="$(cfg_env $c) --env KVQ_KERNEL=cuda"
+    python3 scripts/eval_nll.py --model $M --refs $REFS --label $c $E --llm "{$INT8}"
+    python3 scripts/eval_nll.py --model $M --refs $REFS --label ${c}_allshort $E --env KVQ_SHORT_Q=1000000 \
+      --llm "{$INT8,\"enforce_eager\":true}"
+  done
+fi
+
+if [ "$SUITE" = gsm8k ]; then
+  for c in "$@"; do
+    python3 scripts/run_eval.py --model $M --label $c --task gsm8k --max-tokens 1024 $(cfg_env $c) --env KVQ_KERNEL=cuda \
+      --llm "{$INT8}"
+    python3 scripts/eval_summary.py $R/eval_fa2_gsm8k.jsonl $OUT/eval_${c}_gsm8k.jsonl > $OUT/summary_${c}_gsm8k.json
+  done
+fi
