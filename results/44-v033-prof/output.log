@@ -1,0 +1,142 @@
++ SUITE=prof
++ C=/wq/ckpt
++ HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ MAR_INT8=VLLM_MARLIN_INPUT_DTYPE=int8
++ '[' prof = paths ']'
++ BF16=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ HUM_ALL='{"moe_backend":"humming","linear_backend":"humming"}'
++ '[' prof = full ']'
++ '[' prof = speed ']'
++ A8=/cache/ckpt/moe_w4ch_a8attn
++ SC=/cache/scales
++ C8LLM='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ HUM_ALL_C8='{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ '[' prof = acc4 ']'
++ '[' prof = speed4 ']'
++ '[' prof = prof ']'
++ drop_assert
+++ python3 -c 'import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_wna16 as m; print(m.__file__)'
+W1123 16:43:01.507000 8 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1123 16:43:01.508000 8 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1123 16:43:01.508000 8 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
++ F=/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ cp /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py /tmp/wna16_orig.py
++ sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_moe.sh, test only/' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_moe.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+1
++ make_a8
++ '[' -f /cache/ckpt/moe_w4ch_a8attn/DONE ']'
++ tail -1 /tmp/out/make_a8attn.log
++ prof bf16 /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 '{}'
++ local label=bf16 ckpt=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 'llm={}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/profile_moe.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16 --llm '{}'
++ grep -E '^\[profile_moe\]|Traceback|Error' /tmp/out/prof_bf16.log
++ cut -c1-400
++ tail -4
+[profile_moe] {"label": "bf16", "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39", "llm": {}, "env": [], "ctx": 1024, "batch": 64, "cfg": {"cudagraph_mode": "FULL_AND_PIECEWISE", "max_num_batched_tokens": 8192, "max_num_seqs": 256, "num_gpu_blocks": 5875, "block_size": 16}, "prefill_steps_est": 8, "prefill_run_s": 2.4661214519999817, "prefill_trac
++ prof w4a16_humming /wq/ckpt/moe_w4a16 '{"moe_backend":"humming","linear_backend":"humming"}'
++ local label=w4a16_humming ckpt=/wq/ckpt/moe_w4a16 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/profile_moe.py --model /wq/ckpt/moe_w4a16 --label w4a16_humming --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ grep -E '^\[profile_moe\]|Traceback|Error' /tmp/out/prof_w4a16_humming.log
++ cut -c1-400
++ tail -4
+[profile_moe] {"label": "w4a16_humming", "model": "/wq/ckpt/moe_w4a16", "llm": {"moe_backend": "humming", "linear_backend": "humming"}, "env": [], "ctx": 1024, "batch": 64, "cfg": {"cudagraph_mode": "FULL_AND_PIECEWISE", "max_num_batched_tokens": 8192, "max_num_seqs": 256, "num_gpu_blocks": 34141, "block_size": 16}, "prefill_steps_est": 8, "prefill_run_s": 2.606235015999971, "prefill_traces": ["pr
++ prof w4a16_humming_int8 /wq/ckpt/moe_w4a16 '{"moe_backend":"humming","linear_backend":"humming"}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=w4a16_humming_int8 ckpt=/wq/ckpt/moe_w4a16 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/profile_moe.py --model /wq/ckpt/moe_w4a16 --label w4a16_humming_int8 --llm '{"moe_backend":"humming","linear_backend":"humming"}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ grep -E '^\[profile_moe\]|Traceback|Error' /tmp/out/prof_w4a16_humming_int8.log
++ cut -c1-400
++ tail -4
+[profile_moe] {"label": "w4a16_humming_int8", "model": "/wq/ckpt/moe_w4a16", "llm": {"moe_backend": "humming", "linear_backend": "humming"}, "env": ["VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}"], "ctx": 1024, "batch": 64, "cfg": {"cudagraph_mode": "FULL_AND_PIECEWISE", "max_num_batched_tokens": 8192, "max_num_seqs": 256, "num_gpu_blocks": 34163, "block_size": 16}, "prefill_steps_est": 8,
++ prof w4ch_a8 /cache/ckpt/moe_w4ch_a8attn '{"moe_backend":"humming","linear_backend":"humming"}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=w4ch_a8 ckpt=/cache/ckpt/moe_w4ch_a8attn 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/profile_moe.py --model /cache/ckpt/moe_w4ch_a8attn --label w4ch_a8 --llm '{"moe_backend":"humming","linear_backend":"humming"}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ grep -E '^\[profile_moe\]|Traceback|Error' /tmp/out/prof_w4ch_a8.log
++ cut -c1-400
++ tail -4
+[profile_moe] {"label": "w4ch_a8", "model": "/cache/ckpt/moe_w4ch_a8attn", "llm": {"moe_backend": "humming", "linear_backend": "humming"}, "env": ["VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}"], "ctx": 1024, "batch": 64, "cfg": {"cudagraph_mode": "FULL_AND_PIECEWISE", "max_num_batched_tokens": 8192, "max_num_seqs": 256, "num_gpu_blocks": 34430, "block_size": 16}, "prefill_steps_est": 8, "
++ restore_assert
++ cp /tmp/wna16_orig.py /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_moe.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+0
++ python3 scripts/profile_moe_analyze.py /tmp/out --json /tmp/out/profile_moe_summary.json
++ grep -E '^== |by_category|kernel_sum|gpu_busy|"steps"' -A0 /tmp/out/profile_moe_summary.txt
++ head -60
+== bf16 / prefill: prefill_dp0_pp0_tp0_dcp0_ep0_rank0.1795452421384241859.pt.trace.json.gz
+--
+ "steps": 11,
+--
+ "gpu_busy_ms_per_step": 218.3306337002841,
+ "kernel_sum_ms_per_step": 218.33209636363637,
+--
+ "by_category_ms_per_step": {
+--
+== bf16 / decode: decode_dp0_pp0_tp0_dcp0_ep0_rank0.1795452435427365249.pt.trace.json.gz
+--
+ "steps": 12,
+--
+ "gpu_busy_ms_per_step": 28.83684033203125,
+ "kernel_sum_ms_per_step": 28.87491625,
+--
+ "by_category_ms_per_step": {
+--
+== w4a16_humming / prefill: prefill_dp0_pp0_tp0_dcp0_ep0_rank0.1795452630763338205.pt.trace.json.gz
+--
+ "steps": 11,
+--
+ "gpu_busy_ms_per_step": 224.94597017045456,
+ "kernel_sum_ms_per_step": 224.94718890909093,
+--
+ "by_category_ms_per_step": {
+--
+== w4a16_humming / decode: decode_dp0_pp0_tp0_dcp0_ep0_rank0.1795452645605780965.pt.trace.json.gz
+--
+ "steps": 12,
+--
+ "gpu_busy_ms_per_step": 17.842204264322916,
+ "kernel_sum_ms_per_step": 17.869824833333332,
+--
+ "by_category_ms_per_step": {
+--
+== w4a16_humming_int8 / prefill: prefill_dp0_pp0_tp0_dcp0_ep0_rank0.1795452819892893811.pt.trace.json.gz
+--
+ "steps": 11,
+--
+ "gpu_busy_ms_per_step": 208.60139071377841,
+ "kernel_sum_ms_per_step": 208.6027287272727,
+--
+ "by_category_ms_per_step": {
+--
+== w4a16_humming_int8 / decode: decode_dp0_pp0_tp0_dcp0_ep0_rank0.1795452835081099075.pt.trace.json.gz
+--
+ "steps": 12,
+--
+ "gpu_busy_ms_per_step": 16.355433837890626,
+ "kernel_sum_ms_per_step": 16.384109666666667,
+--
+ "by_category_ms_per_step": {
+--
+== w4ch_a8 / prefill: prefill_dp0_pp0_tp0_dcp0_ep0_rank0.1795453027534561702.pt.trace.json.gz
+--
+ "steps": 11,
+--
+ "gpu_busy_ms_per_step": 142.95562863991478,
+ "kernel_sum_ms_per_step": 142.95732754545452,
+
+[modal_app] exit=0 wall=892s

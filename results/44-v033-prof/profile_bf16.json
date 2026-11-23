@@ -1,0 +1,24 @@
+{
+ "label": "bf16",
+ "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+ "llm": {},
+ "env": [],
+ "ctx": 1024,
+ "batch": 64,
+ "cfg": {
+  "cudagraph_mode": "FULL_AND_PIECEWISE",
+  "max_num_batched_tokens": 8192,
+  "max_num_seqs": 256,
+  "num_gpu_blocks": 5875,
+  "block_size": 16
+ },
+ "prefill_steps_est": 8,
+ "prefill_run_s": 2.4661214519999817,
+ "prefill_traces": [
+  "prefill_dp0_pp0_tp0_dcp0_ep0_rank0.1795452421384241859.pt.trace.json.gz"
+ ],
+ "decode_run_s": 5.533687864000001,
+ "decode_traces": [
+  "decode_dp0_pp0_tp0_dcp0_ep0_rank0.1795452435427365249.pt.trace.json.gz"
+ ]
+}

@@ -6,6 +6,9 @@ For each arm and window (prefill / decode): engine steps, GPU busy time per step
 time per step by category, and the top kernels by name with their grid sizes, so that categories can be checked
 against the real kernel names (the first run prints them; the regexes below were written before seeing Humming's).
 Categories are matched in order; a Humming or Marlin kernel that is not matched as MoE counts as a dense GEMM.
+Humming's kernel names carry no "moe" but do carry the GEMM shape, `Shape<0u, N, K>`: --moe-shapes lists the expert
+GEMMs' N x K (Qwen3-30B-A3B: gate_up 1536 x 2048, down 2048 x 768) and those count as MoE GEMMs. The MoE combine
+(`moe_fused_mul_sum_kernel`, `moe_sum`) counts as routing.
 """
 import argparse
 import collections
@@ -22,7 +25,8 @@ from profile_native_analyze import load, union  # noqa: E402
 CATS = [
     ("moe_gemm", re.compile(r"fused_moe|marlin_moe|moe_wna16|MoeGemm|grouped_gemm|humming.*(moe|indexed|expert)",
                             re.I)),
-    ("moe_route", re.compile(r"topk|moe_align|align_block|moe_sum|permute|count_and_sort|expert|gating|router", re.I)),
+    ("moe_route", re.compile(r"topk|moe_align|align_block|moe_sum|moe_fused_mul_sum|permute|count_and_sort|expert|"
+                             r"gating|router", re.I)),
     ("act_quant", re.compile(r"quant|per_token|scaled_int8|process_input", re.I)),
     ("attention", re.compile(r"flash|unified_attention|attn|split_reduce|reduce_segments|softmax|kvq", re.I)),
     ("kv_write", re.compile(r"reshape_and_cache|quant_cache|cache_kernel", re.I)),
@@ -32,7 +36,14 @@ CATS = [
 ]
 
 
+MOE_SHAPES = {(1536, 2048), (2048, 768)}
+HUMMING_SHAPE = re.compile(r"humming<[^,]*, Shape<0u, (\d+)u, (\d+)u>")
+
+
 def cat(name):
+    m = HUMMING_SHAPE.search(name)
+    if m and (int(m.group(1)), int(m.group(2))) in MOE_SHAPES:
+        return "moe_gemm"
     for c, rx in CATS:
         if rx.search(name):
             return c
@@ -62,9 +73,11 @@ def analyze(path, top):
         "step_names": collections.Counter(re.sub(r"\d+", "#", s["name"]) for s in steps).most_common(3),
         "gpu_window_ms_per_step": (k1 - k0) / n / 1e3,
         "gpu_busy_ms_per_step": busy / n / 1e3,
+        "gpu_busy_ms_total": busy / 1e3,
         "kernel_sum_ms_per_step": sum(e["dur"] for e in kernels) / n / 1e3,
         "kernels_per_step": len(kernels) / n,
         "by_category_ms_per_step": {c: round(v / n / 1e3, 4) for c, v in by_cat.most_common()},
+        "by_category_ms_total": {c: round(v / 1e3, 2) for c, v in by_cat.most_common()},
         "top_kernels_ms_per_step": [(k, round(v / n / 1e3, 4), cat(k), grids[k].most_common(2))
                                     for k, v in by_name.most_common(top)],
     }
@@ -75,7 +88,10 @@ def main():
     ap.add_argument("run_dir")
     ap.add_argument("--json")
     ap.add_argument("--top", type=int, default=20)
+    ap.add_argument("--moe-shapes", default="1536x2048,2048x768", help="N x K of the expert GEMMs (Humming names)")
     a = ap.parse_args()
+    MOE_SHAPES.clear()
+    MOE_SHAPES.update(tuple(int(x) for x in s.split("x")) for s in a.moe_shapes.split(","))
     out = {}
     for d in sorted(glob.glob(os.path.join(a.run_dir, "trace_*"))):
         arm = os.path.basename(d)[len("trace_"):]

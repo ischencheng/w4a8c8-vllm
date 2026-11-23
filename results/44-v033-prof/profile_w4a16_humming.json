@@ -1,0 +1,27 @@
+{
+ "label": "w4a16_humming",
+ "model": "/wq/ckpt/moe_w4a16",
+ "llm": {
+  "moe_backend": "humming",
+  "linear_backend": "humming"
+ },
+ "env": [],
+ "ctx": 1024,
+ "batch": 64,
+ "cfg": {
+  "cudagraph_mode": "FULL_AND_PIECEWISE",
+  "max_num_batched_tokens": 8192,
+  "max_num_seqs": 256,
+  "num_gpu_blocks": 34141,
+  "block_size": 16
+ },
+ "prefill_steps_est": 8,
+ "prefill_run_s": 2.606235015999971,
+ "prefill_traces": [
+  "prefill_dp0_pp0_tp0_dcp0_ep0_rank0.1795452630763338205.pt.trace.json.gz"
+ ],
+ "decode_run_s": 5.2795219110000176,
+ "decode_traces": [
+  "decode_dp0_pp0_tp0_dcp0_ep0_rank0.1795452645605780965.pt.trace.json.gz"
+ ]
+}
