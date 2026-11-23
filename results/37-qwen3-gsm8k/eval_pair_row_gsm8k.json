@@ -1,0 +1,32 @@
+{
+ "label": "pair_row",
+ "task": "gsm8k",
+ "model": "Qwen/Qwen3-8B",
+ "n_prompts": 1319,
+ "n_samples": 1319,
+ "accuracy": 0.9272175890826384,
+ "wall_s": 273.83889651298523,
+ "dp": 1,
+ "gen_tokens": 403877,
+ "truncated": 4,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen3-8b/math_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel",
+  "KVQ_KERNEL=cuda"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ }
+}

@@ -1,0 +1,1319 @@
+{
+ "layers": {
+  "0": {
+   "k": {
+    "absmax": 248.0,
+    "channel_ratio": 52.55628967285156,
+    "head_ratio": 1.8507462739944458,
+    "token_absmax_p50": 189.0,
+    "token_absmax_max": 237.0,
+    "err": {
+     "per_tensor": 0.03763467073440552,
+     "per_head": 0.031168535351753235,
+     "per_channel": 0.0031348825432360172,
+     "per_token": 0.030360452830791473,
+     "per_token_head": 0.023975742980837822
+    },
+    "err_per_channel_q999": 0.003346704412251711,
+    "err_visible_per_channel": 0.013429509475827217,
+    "err_visible_per_channel_smooth": 0.008079237304627895,
+    "err_visible_per_token_head": 0.10270962119102478
+   },
+   "v": {
+    "absmax": 0.498046875,
+    "channel_ratio": 3.8636362552642822,
+    "head_ratio": 2.7868852615356445,
+    "token_absmax_p50": 0.2041015625,
+    "token_absmax_max": 0.498046875,
+    "err": {
+     "per_tensor": 0.042622797191143036,
+     "per_head": 0.025660185143351555,
+     "per_channel": 0.009454037994146347,
+     "per_token": 0.018184415996074677,
+     "per_token_head": 0.011812164448201656
+    },
+    "err_per_channel_q999": 0.014821289107203484
+   },
+   "k_rope_pair_corr": 0.21711738407611847
+  },
+  "1": {
+   "k": {
+    "absmax": 54.25,
+    "channel_ratio": 11.272727012634277,
+    "head_ratio": 1.4183006286621094,
+    "token_absmax_p50": 35.25,
+    "token_absmax_max": 54.25,
+    "err": {
+     "per_tensor": 0.04167111590504646,
+     "per_head": 0.03362041339278221,
+     "per_channel": 0.004618123173713684,
+     "per_token": 0.027773305773735046,
+     "per_token_head": 0.021711165085434914
+    },
+    "err_per_channel_q999": 0.005446568131446838,
+    "err_visible_per_channel": 0.011545286513864994,
+    "err_visible_per_channel_smooth": 0.00871004443615675,
+    "err_visible_per_token_head": 0.054277803748846054
+   },
+   "v": {
+    "absmax": 0.67578125,
+    "channel_ratio": 3.235954999923706,
+    "head_ratio": 1.7128713130950928,
+    "token_absmax_p50": 0.2451171875,
+    "token_absmax_max": 0.62109375,
+    "err": {
+     "per_tensor": 0.027629150077700615,
+     "per_head": 0.021403923630714417,
+     "per_channel": 0.011017557233572006,
+     "per_token": 0.011814339086413383,
+     "per_token_head": 0.008046209812164307
+    },
+    "err_per_channel_q999": 0.01768590696156025
+   },
+   "k_rope_pair_corr": 0.09327269345521927
+  },
+  "2": {
+   "k": {
+    "absmax": 25.0,
+    "channel_ratio": 6.71999979019165,
+    "head_ratio": 1.4388489723205566,
+    "token_absmax_p50": 15.25,
+    "token_absmax_max": 24.0,
+    "err": {
+     "per_tensor": 0.03134678304195404,
+     "per_head": 0.025745825842022896,
+     "per_channel": 0.006707021500915289,
+     "per_token": 0.02035355381667614,
+     "per_token_head": 0.013997701928019524
+    },
+    "err_per_channel_q999": 0.009045609273016453,
+    "err_visible_per_channel": 0.010788963176310062,
+    "err_visible_per_channel_smooth": 0.00953312125056982,
+    "err_visible_per_token_head": 0.022516796365380287
+   },
+   "v": {
+    "absmax": 0.8515625,
+    "channel_ratio": 2.8684210777282715,
+    "head_ratio": 1.6899224519729614,
+    "token_absmax_p50": 0.30078125,
+    "token_absmax_max": 0.75,
+    "err": {
+     "per_tensor": 0.026466181501746178,
+     "per_head": 0.020673437044024467,
+     "per_channel": 0.011258231475949287,
+     "per_token": 0.010959499515593052,
+     "per_token_head": 0.007399579044431448
+    },
+    "err_per_channel_q999": 0.018728623166680336
+   },
+   "k_rope_pair_corr": 0.6448205709457397
+  },
+  "3": {
+   "k": {
+    "absmax": 25.125,
+    "channel_ratio": 4.9325151443481445,
+    "head_ratio": 2.1157894134521484,
+    "token_absmax_p50": 11.6875,
+    "token_absmax_max": 25.0,
+    "err": {
+     "per_tensor": 0.028788024559617043,
+     "per_head": 0.019879324361681938,
+     "per_channel": 0.0062166666612029076,
+     "per_token": 0.014889311045408249,
+     "per_token_head": 0.011532881297171116
+    },
+    "err_per_channel_q999": 0.008117631077766418,
+    "err_visible_per_channel": 0.009998681023716927,
+    "err_visible_per_channel_smooth": 0.008959094993770123,
+    "err_visible_per_token_head": 0.01854909583926201
+   },
+   "v": {
+    "absmax": 1.109375,
+    "channel_ratio": 2.883248805999756,
+    "head_ratio": 2.0729928016662598,
+    "token_absmax_p50": 0.390625,
+    "token_absmax_max": 1.109375,
+    "err": {
+     "per_tensor": 0.028963778167963028,
+     "per_head": 0.02147105149924755,
+     "per_channel": 0.01040421612560749,
+     "per_token": 0.010975027456879616,
+     "per_token_head": 0.0075811962597072124
+    },
+    "err_per_channel_q999": 0.01618722453713417
+   },
+   "k_rope_pair_corr": 0.7396429777145386
+  },
+  "4": {
+   "k": {
+    "absmax": 53.0,
+    "channel_ratio": 10.534161567687988,
+    "head_ratio": 1.4324324131011963,
+    "token_absmax_p50": 29.375,
+    "token_absmax_max": 53.0,
+    "err": {
+     "per_tensor": 0.04177651181817055,
+     "per_head": 0.03280733898282051,
+     "per_channel": 0.0052374545484781265,
+     "per_token": 0.024147994816303253,
+     "per_token_head": 0.017523668706417084
+    },
+    "err_per_channel_q999": 0.006375547032803297,
+    "err_visible_per_channel": 0.011337540112435818,
+    "err_visible_per_channel_smooth": 0.009073451161384583,
+    "err_visible_per_token_head": 0.03793354332447052
+   },
+   "v": {
+    "absmax": 1.1484375,
+    "channel_ratio": 2.324110746383667,
+    "head_ratio": 1.5233160257339478,
+    "token_absmax_p50": 0.46484375,
+    "token_absmax_max": 1.09375,
+    "err": {
+     "per_tensor": 0.023052459582686424,
+     "per_head": 0.019238902255892754,
+     "per_channel": 0.011148035526275635,
+     "per_token": 0.010160540230572224,
+     "per_token_head": 0.006997360847890377
+    },
+    "err_per_channel_q999": 0.018342798575758934
+   },
+   "k_rope_pair_corr": 0.043029576539993286
+  },
+  "5": {
+   "k": {
+    "absmax": 87.0,
+    "channel_ratio": 11.848101615905762,
+    "head_ratio": 1.841269850730896,
+    "token_absmax_p50": 52.25,
+    "token_absmax_max": 81.5,
+    "err": {
+     "per_tensor": 0.043801937252283096,
+     "per_head": 0.03251156955957413,
+     "per_channel": 0.005543896462768316,
+     "per_token": 0.028660790994763374,
+     "per_token_head": 0.019369041547179222
+    },
+    "err_per_channel_q999": 0.007101000752300024,
+    "err_visible_per_channel": 0.010698571801185608,
+    "err_visible_per_channel_smooth": 0.009333980269730091,
+    "err_visible_per_token_head": 0.0373782217502594
+   },
+   "v": {
+    "absmax": 1.4453125,
+    "channel_ratio": 2.2560975551605225,
+    "head_ratio": 1.7788461446762085,
+    "token_absmax_p50": 0.52734375,
+    "token_absmax_max": 1.4453125,
+    "err": {
+     "per_tensor": 0.028080951422452927,
+     "per_head": 0.020216530188918114,
+     "per_channel": 0.011159638874232769,
+     "per_token": 0.010665119625627995,
+     "per_token_head": 0.0073366928845644
+    },
+    "err_per_channel_q999": 0.018586549907922745
+   },
+   "k_rope_pair_corr": 0.26659974455833435
+  },
+  "6": {
+   "k": {
+    "absmax": 31.5,
+    "channel_ratio": 7.3230767250061035,
+    "head_ratio": 1.3056994676589966,
+    "token_absmax_p50": 19.0,
+    "token_absmax_max": 29.75,
+    "err": {
+     "per_tensor": 0.033432796597480774,
+     "per_head": 0.029290523380041122,
+     "per_channel": 0.006076407618820667,
+     "per_token": 0.02145075425505638,
+     "per_token_head": 0.01668573170900345
+    },
+    "err_per_channel_q999": 0.007984067313373089,
+    "err_visible_per_channel": 0.010660029016435146,
+    "err_visible_per_channel_smooth": 0.009333983063697815,
+    "err_visible_per_token_head": 0.029272280633449554
+   },
+   "v": {
+    "absmax": 1.5546875,
+    "channel_ratio": 2.3684210777282715,
+    "head_ratio": 1.431654691696167,
+    "token_absmax_p50": 0.66796875,
+    "token_absmax_max": 1.5546875,
+    "err": {
+     "per_tensor": 0.024640170857310295,
+     "per_head": 0.020129268988966942,
+     "per_channel": 0.012179482728242874,
+     "per_token": 0.011184483766555786,
+     "per_token_head": 0.007356974296271801
+    },
+    "err_per_channel_q999": 0.02040058560669422
+   },
+   "k_rope_pair_corr": 0.2553209662437439
+  },
+  "7": {
+   "k": {
+    "absmax": 31.625,
+    "channel_ratio": 9.370369911193848,
+    "head_ratio": 1.8071428537368774,
+    "token_absmax_p50": 15.125,
+    "token_absmax_max": 31.625,
+    "err": {
+     "per_tensor": 0.03792852163314819,
+     "per_head": 0.027513397857546806,
+     "per_channel": 0.007099561858922243,
+     "per_token": 0.01840542070567608,
+     "per_token_head": 0.011578641831874847
+    },
+    "err_per_channel_q999": 0.009205801412463188,
+    "err_visible_per_channel": 0.009561656974256039,
+    "err_visible_per_channel_smooth": 0.008964785374701023,
+    "err_visible_per_token_head": 0.015594049356877804
+   },
+   "v": {
+    "absmax": 4.3125,
+    "channel_ratio": 4.820960521697998,
+    "head_ratio": 2.9052631855010986,
+    "token_absmax_p50": 1.0625,
+    "token_absmax_max": 4.3125,
+    "err": {
+     "per_tensor": 0.04427735507488251,
+     "per_head": 0.024708358570933342,
+     "per_channel": 0.01063032727688551,
+     "per_token": 0.011215081438422203,
+     "per_token_head": 0.00764494389295578
+    },
+    "err_per_channel_q999": 0.01791802980005741
+   },
+   "k_rope_pair_corr": 0.790138304233551
+  },
+  "8": {
+   "k": {
+    "absmax": 48.25,
+    "channel_ratio": 9.710691452026367,
+    "head_ratio": 1.6425532102584839,
+    "token_absmax_p50": 31.25,
+    "token_absmax_max": 41.25,
+    "err": {
+     "per_tensor": 0.03454102948307991,
+     "per_head": 0.03043132834136486,
+     "per_channel": 0.00531740253791213,
+     "per_token": 0.02626495063304901,
+     "per_token_head": 0.02027743123471737
+    },
+    "err_per_channel_q999": 0.006684053223580122,
+    "err_visible_per_channel": 0.010719748213887215,
+    "err_visible_per_channel_smooth": 0.009553653188049793,
+    "err_visible_per_token_head": 0.0408787727355957
+   },
+   "v": {
+    "absmax": 4.8125,
+    "channel_ratio": 3.5606937408447266,
+    "head_ratio": 2.0671141147613525,
+    "token_absmax_p50": 1.1875,
+    "token_absmax_max": 4.8125,
+    "err": {
+     "per_tensor": 0.038308627903461456,
+     "per_head": 0.024026306346058846,
+     "per_channel": 0.011422553099691868,
+     "per_token": 0.00996095035225153,
+     "per_token_head": 0.006986537482589483
+    },
+    "err_per_channel_q999": 0.01997271366417408
+   },
+   "k_rope_pair_corr": 0.09693073481321335
+  },
+  "9": {
+   "k": {
+    "absmax": 24.25,
+    "channel_ratio": 6.360655784606934,
+    "head_ratio": 2.1318681240081787,
+    "token_absmax_p50": 9.875,
+    "token_absmax_max": 24.25,
+    "err": {
+     "per_tensor": 0.03154710680246353,
+     "per_head": 0.023609299212694168,
+     "per_channel": 0.007551107089966536,
+     "per_token": 0.01320295687764883,
+     "per_token_head": 0.010120943188667297
+    },
+    "err_per_channel_q999": 0.009903761558234692,
+    "err_visible_per_channel": 0.009585627354681492,
+    "err_visible_per_channel_smooth": 0.009091440588235855,
+    "err_visible_per_token_head": 0.01284786220639944
+   },
+   "v": {
+    "absmax": 2.796875,
+    "channel_ratio": 2.1571428775787354,
+    "head_ratio": 1.2695035934448242,
+    "token_absmax_p50": 1.1875,
+    "token_absmax_max": 2.796875,
+    "err": {
+     "per_tensor": 0.02151373215019703,
+     "per_head": 0.01821700483560562,
+     "per_channel": 0.01100172009319067,
+     "per_token": 0.009466204792261124,
+     "per_token_head": 0.007054360583424568
+    },
+    "err_per_channel_q999": 0.01849643886089325
+   },
+   "k_rope_pair_corr": 0.7375070452690125
+  },
+  "10": {
+   "k": {
+    "absmax": 48.75,
+    "channel_ratio": 9.873417854309082,
+    "head_ratio": 1.5,
+    "token_absmax_p50": 31.625,
+    "token_absmax_max": 43.0,
+    "err": {
+     "per_tensor": 0.03528226539492607,
+     "per_head": 0.02945593371987343,
+     "per_channel": 0.004979174118489027,
+     "per_token": 0.026116862893104553,
+     "per_token_head": 0.020080482587218285
+    },
+    "err_per_channel_q999": 0.00617675157263875,
+    "err_visible_per_channel": 0.010770974680781364,
+    "err_visible_per_channel_smooth": 0.009484440088272095,
+    "err_visible_per_token_head": 0.04343818128108978
+   },
+   "v": {
+    "absmax": 6.5625,
+    "channel_ratio": 2.4037559032440186,
+    "head_ratio": 2.625,
+    "token_absmax_p50": 1.875,
+    "token_absmax_max": 6.1875,
+    "err": {
+     "per_tensor": 0.033345695585012436,
+     "per_head": 0.020074427127838135,
+     "per_channel": 0.011618558317422867,
+     "per_token": 0.010763872414827347,
+     "per_token_head": 0.007388293277472258
+    },
+    "err_per_channel_q999": 0.02060873806476593
+   },
+   "k_rope_pair_corr": 0.006205087993294001
+  },
+  "11": {
+   "k": {
+    "absmax": 35.25,
+    "channel_ratio": 6.409090995788574,
+    "head_ratio": 1.396039605140686,
+    "token_absmax_p50": 22.0,
+    "token_absmax_max": 35.25,
+    "err": {
+     "per_tensor": 0.032283902168273926,
+     "per_head": 0.025071214884519577,
+     "per_channel": 0.005983409006148577,
+     "per_token": 0.020223431289196014,
+     "per_token_head": 0.01576426811516285
+    },
+    "err_per_channel_q999": 0.007691595703363419,
+    "err_visible_per_channel": 0.010100831277668476,
+    "err_visible_per_channel_smooth": 0.009058426134288311,
+    "err_visible_per_token_head": 0.026612266898155212
+   },
+   "v": {
+    "absmax": 3.1875,
+    "channel_ratio": 2.616438388824463,
+    "head_ratio": 1.436619758605957,
+    "token_absmax_p50": 1.3203125,
+    "token_absmax_max": 2.984375,
+    "err": {
+     "per_tensor": 0.02270575799047947,
+     "per_head": 0.0199996680021286,
+     "per_channel": 0.011005835607647896,
+     "per_token": 0.010685543529689312,
+     "per_token_head": 0.007479081861674786
+    },
+    "err_per_channel_q999": 0.018422430381178856
+   },
+   "k_rope_pair_corr": 0.05070315673947334
+  },
+  "12": {
+   "k": {
+    "absmax": 27.875,
+    "channel_ratio": 5.970149040222168,
+    "head_ratio": 1.3433735370635986,
+    "token_absmax_p50": 15.4375,
+    "token_absmax_max": 22.5,
+    "err": {
+     "per_tensor": 0.02492118440568447,
+     "per_head": 0.02260250225663185,
+     "per_channel": 0.006589690688997507,
+     "per_token": 0.01729971542954445,
+     "per_token_head": 0.013207124546170235
+    },
+    "err_per_channel_q999": 0.00850099790841341,
+    "err_visible_per_channel": 0.009691892191767693,
+    "err_visible_per_channel_smooth": 0.00887357722967863,
+    "err_visible_per_token_head": 0.019424578174948692
+   },
+   "v": {
+    "absmax": 3.375,
+    "channel_ratio": 2.28947377204895,
+    "head_ratio": 1.674418568611145,
+    "token_absmax_p50": 1.4453125,
+    "token_absmax_max": 3.375,
+    "err": {
+     "per_tensor": 0.023618409410119057,
+     "per_head": 0.018872709944844246,
+     "per_channel": 0.010526429861783981,
+     "per_token": 0.010431047528982162,
+     "per_token_head": 0.007473234552890062
+    },
+    "err_per_channel_q999": 0.017001915723085403
+   },
+   "k_rope_pair_corr": 0.28592565655708313
+  },
+  "13": {
+   "k": {
+    "absmax": 26.125,
+    "channel_ratio": 6.07299280166626,
+    "head_ratio": 2.0291261672973633,
+    "token_absmax_p50": 11.25,
+    "token_absmax_max": 26.125,
+    "err": {
+     "per_tensor": 0.032616157084703445,
+     "per_head": 0.025002921000123024,
+     "per_channel": 0.007805660832673311,
+     "per_token": 0.014912928454577923,
+     "per_token_head": 0.01148347370326519
+    },
+    "err_per_channel_q999": 0.010332898236811161,
+    "err_visible_per_channel": 0.009805038571357727,
+    "err_visible_per_channel_smooth": 0.009255338460206985,
+    "err_visible_per_token_head": 0.014424894005060196
+   },
+   "v": {
+    "absmax": 20.375,
+    "channel_ratio": 14.262857437133789,
+    "head_ratio": 9.804511070251465,
+    "token_absmax_p50": 1.5546875,
+    "token_absmax_max": 20.375,
+    "err": {
+     "per_tensor": 0.11894356459379196,
+     "per_head": 0.07384250313043594,
+     "per_channel": 0.012318032793700695,
+     "per_token": 0.019174620509147644,
+     "per_token_head": 0.012085317634046078
+    },
+    "err_per_channel_q999": 0.015514437109231949
+   },
+   "k_rope_pair_corr": 0.8781409859657288
+  },
+  "14": {
+   "k": {
+    "absmax": 31.875,
+    "channel_ratio": 6.144927501678467,
+    "head_ratio": 1.335078477859497,
+    "token_absmax_p50": 16.875,
+    "token_absmax_max": 23.75,
+    "err": {
+     "per_tensor": 0.02472362108528614,
+     "per_head": 0.022501101717352867,
+     "per_channel": 0.006335667800158262,
+     "per_token": 0.01770038716495037,
+     "per_token_head": 0.013978048227727413
+    },
+    "err_per_channel_q999": 0.008097246289253235,
+    "err_visible_per_channel": 0.009958586655557156,
+    "err_visible_per_channel_smooth": 0.009167695418000221,
+    "err_visible_per_token_head": 0.021971091628074646
+   },
+   "v": {
+    "absmax": 17.125,
+    "channel_ratio": 9.391304016113281,
+    "head_ratio": 6.157303333282471,
+    "token_absmax_p50": 1.96875,
+    "token_absmax_max": 17.0,
+    "err": {
+     "per_tensor": 0.09023601561784744,
+     "per_head": 0.04730207845568657,
+     "per_channel": 0.01151483878493309,
+     "per_token": 0.016394557431340218,
+     "per_token_head": 0.009733157232403755
+    },
+    "err_per_channel_q999": 0.01738021895289421
+   },
+   "k_rope_pair_corr": 0.31270408630371094
+  },
+  "15": {
+   "k": {
+    "absmax": 24.625,
+    "channel_ratio": 7.57692289352417,
+    "head_ratio": 1.3401360511779785,
+    "token_absmax_p50": 12.8125,
+    "token_absmax_max": 24.25,
+    "err": {
+     "per_tensor": 0.029315508902072906,
+     "per_head": 0.024793382734060287,
+     "per_channel": 0.007313949055969715,
+     "per_token": 0.016544165089726448,
+     "per_token_head": 0.011908730491995811
+    },
+    "err_per_channel_q999": 0.009558259509503841,
+    "err_visible_per_channel": 0.009756657294929028,
+    "err_visible_per_channel_smooth": 0.00915613491088152,
+    "err_visible_per_token_head": 0.015885990113019943
+   },
+   "v": {
+    "absmax": 39.0,
+    "channel_ratio": 21.42489242553711,
+    "head_ratio": 12.670050621032715,
+    "token_absmax_p50": 2.0625,
+    "token_absmax_max": 39.0,
+    "err": {
+     "per_tensor": 0.16588295996189117,
+     "per_head": 0.08570212870836258,
+     "per_channel": 0.012259462848305702,
+     "per_token": 0.02735847420990467,
+     "per_token_head": 0.01462040189653635
+    },
+    "err_per_channel_q999": 0.015228215605020523
+   },
+   "k_rope_pair_corr": 0.8019620180130005
+  },
+  "16": {
+   "k": {
+    "absmax": 25.5,
+    "channel_ratio": 6.276923179626465,
+    "head_ratio": 1.3161290884017944,
+    "token_absmax_p50": 12.625,
+    "token_absmax_max": 25.5,
+    "err": {
+     "per_tensor": 0.033128805458545685,
+     "per_head": 0.024819064885377884,
+     "per_channel": 0.007320251315832138,
+     "per_token": 0.01722019724547863,
+     "per_token_head": 0.012109953910112381
+    },
+    "err_per_channel_q999": 0.00978449359536171,
+    "err_visible_per_channel": 0.009920445270836353,
+    "err_visible_per_channel_smooth": 0.009269779548048973,
+    "err_visible_per_token_head": 0.016411470249295235
+   },
+   "v": {
+    "absmax": 31.875,
+    "channel_ratio": 13.783783912658691,
+    "head_ratio": 9.189188957214355,
+    "token_absmax_p50": 2.25,
+    "token_absmax_max": 31.875,
+    "err": {
+     "per_tensor": 0.10503435134887695,
+     "per_head": 0.06102265790104866,
+     "per_channel": 0.013045978732407093,
+     "per_token": 0.01674378477036953,
+     "per_token_head": 0.01021502073854208
+    },
+    "err_per_channel_q999": 0.016705425456166267
+   },
+   "k_rope_pair_corr": 0.4618031978607178
+  },
+  "17": {
+   "k": {
+    "absmax": 22.375,
+    "channel_ratio": 5.2262773513793945,
+    "head_ratio": 1.6347031593322754,
+    "token_absmax_p50": 12.125,
+    "token_absmax_max": 22.375,
+    "err": {
+     "per_tensor": 0.026990365236997604,
+     "per_head": 0.020870236679911613,
+     "per_channel": 0.007323473691940308,
+     "per_token": 0.014912337996065617,
+     "per_token_head": 0.011466187424957752
+    },
+    "err_per_channel_q999": 0.009708690457046032,
+    "err_visible_per_channel": 0.01010651234537363,
+    "err_visible_per_channel_smooth": 0.009446847252547741,
+    "err_visible_per_token_head": 0.015823520720005035
+   },
+   "v": {
+    "absmax": 40.25,
+    "channel_ratio": 13.629630088806152,
+    "head_ratio": 10.915254592895508,
+    "token_absmax_p50": 2.421875,
+    "token_absmax_max": 40.25,
+    "err": {
+     "per_tensor": 0.14036278426647186,
+     "per_head": 0.05428934469819069,
+     "per_channel": 0.013100181706249714,
+     "per_token": 0.022580314427614212,
+     "per_token_head": 0.00964573584496975
+    },
+    "err_per_channel_q999": 0.016143858432769775
+   },
+   "k_rope_pair_corr": 0.8463287949562073
+  },
+  "18": {
+   "k": {
+    "absmax": 27.625,
+    "channel_ratio": 5.423312664031982,
+    "head_ratio": 1.5785714387893677,
+    "token_absmax_p50": 12.8125,
+    "token_absmax_max": 19.375,
+    "err": {
+     "per_tensor": 0.023805299773812294,
+     "per_head": 0.02189076505601406,
+     "per_channel": 0.00738470908254385,
+     "per_token": 0.016013219952583313,
+     "per_token_head": 0.012033063918352127
+    },
+    "err_per_channel_q999": 0.009855865500867367,
+    "err_visible_per_channel": 0.010034848935902119,
+    "err_visible_per_channel_smooth": 0.009277064353227615,
+    "err_visible_per_token_head": 0.016351334750652313
+   },
+   "v": {
+    "absmax": 28.0,
+    "channel_ratio": 10.571428298950195,
+    "head_ratio": 7.859649181365967,
+    "token_absmax_p50": 3.25,
+    "token_absmax_max": 28.0,
+    "err": {
+     "per_tensor": 0.08151152729988098,
+     "per_head": 0.05022409185767174,
+     "per_channel": 0.012849078513681889,
+     "per_token": 0.015528549440205097,
+     "per_token_head": 0.009447791613638401
+    },
+    "err_per_channel_q999": 0.014895674772560596
+   },
+   "k_rope_pair_corr": 0.6734195947647095
+  },
+  "19": {
+   "k": {
+    "absmax": 26.125,
+    "channel_ratio": 6.057971000671387,
+    "head_ratio": 2.0591132640838623,
+    "token_absmax_p50": 11.3125,
+    "token_absmax_max": 26.125,
+    "err": {
+     "per_tensor": 0.030500944703817368,
+     "per_head": 0.02002069167792797,
+     "per_channel": 0.006868747528642416,
+     "per_token": 0.013632077723741531,
+     "per_token_head": 0.010946854948997498
+    },
+    "err_per_channel_q999": 0.00893249548971653,
+    "err_visible_per_channel": 0.00989379733800888,
+    "err_visible_per_channel_smooth": 0.009163911454379559,
+    "err_visible_per_token_head": 0.01576792262494564
+   },
+   "v": {
+    "absmax": 7.65625,
+    "channel_ratio": 2.809248447418213,
+    "head_ratio": 1.6780822277069092,
+    "token_absmax_p50": 3.3125,
+    "token_absmax_max": 7.65625,
+    "err": {
+     "per_tensor": 0.026454007253050804,
+     "per_head": 0.020170040428638458,
+     "per_channel": 0.010700191371142864,
+     "per_token": 0.011870826594531536,
+     "per_token_head": 0.008123490959405899
+    },
+    "err_per_channel_q999": 0.017657406628131866
+   },
+   "k_rope_pair_corr": 0.7772409319877625
+  },
+  "20": {
+   "k": {
+    "absmax": 23.25,
+    "channel_ratio": 5.352518081665039,
+    "head_ratio": 1.6607142686843872,
+    "token_absmax_p50": 11.625,
+    "token_absmax_max": 23.25,
+    "err": {
+     "per_tensor": 0.02784845419228077,
+     "per_head": 0.023621762171387672,
+     "per_channel": 0.007452822756022215,
+     "per_token": 0.014302035793662071,
+     "per_token_head": 0.010961126536130905
+    },
+    "err_per_channel_q999": 0.009680199436843395,
+    "err_visible_per_channel": 0.009823556989431381,
+    "err_visible_per_channel_smooth": 0.009121176786720753,
+    "err_visible_per_token_head": 0.01444784551858902
+   },
+   "v": {
+    "absmax": 7.6875,
+    "channel_ratio": 2.4600000381469727,
+    "head_ratio": 1.4909090995788574,
+    "token_absmax_p50": 3.109375,
+    "token_absmax_max": 6.8125,
+    "err": {
+     "per_tensor": 0.024071775376796722,
+     "per_head": 0.019812090322375298,
+     "per_channel": 0.010478181764483452,
+     "per_token": 0.011320406571030617,
+     "per_token_head": 0.008330798707902431
+    },
+    "err_per_channel_q999": 0.016942720860242844
+   },
+   "k_rope_pair_corr": 0.8637085556983948
+  },
+  "21": {
+   "k": {
+    "absmax": 22.875,
+    "channel_ratio": 4.942857265472412,
+    "head_ratio": 1.3656716346740723,
+    "token_absmax_p50": 13.75,
+    "token_absmax_max": 21.625,
+    "err": {
+     "per_tensor": 0.025336483493447304,
+     "per_head": 0.021053887903690338,
+     "per_channel": 0.0069746458902955055,
+     "per_token": 0.01632297784090042,
+     "per_token_head": 0.012371561489999294
+    },
+    "err_per_channel_q999": 0.009227040223777294,
+    "err_visible_per_channel": 0.00996959675103426,
+    "err_visible_per_channel_smooth": 0.009226090274751186,
+    "err_visible_per_token_head": 0.0176839679479599
+   },
+   "v": {
+    "absmax": 9.1875,
+    "channel_ratio": 2.8543689250946045,
+    "head_ratio": 1.5076923370361328,
+    "token_absmax_p50": 3.65625,
+    "token_absmax_max": 7.4375,
+    "err": {
+     "per_tensor": 0.02247674949467182,
+     "per_head": 0.019212953746318817,
+     "per_channel": 0.01031805481761694,
+     "per_token": 0.01142438966780901,
+     "per_token_head": 0.008289800025522709
+    },
+    "err_per_channel_q999": 0.016498615965247154
+   },
+   "k_rope_pair_corr": 0.7973843812942505
+  },
+  "22": {
+   "k": {
+    "absmax": 26.0,
+    "channel_ratio": 6.25563907623291,
+    "head_ratio": 1.7702127695083618,
+    "token_absmax_p50": 11.3125,
+    "token_absmax_max": 26.0,
+    "err": {
+     "per_tensor": 0.03021550364792347,
+     "per_head": 0.020858842879533768,
+     "per_channel": 0.006874707527458668,
+     "per_token": 0.01354194711893797,
+     "per_token_head": 0.010380295105278492
+    },
+    "err_per_channel_q999": 0.008934353478252888,
+    "err_visible_per_channel": 0.01019313558936119,
+    "err_visible_per_channel_smooth": 0.009298495948314667,
+    "err_visible_per_token_head": 0.015390870161354542
+   },
+   "v": {
+    "absmax": 19.5,
+    "channel_ratio": 4.4571428298950195,
+    "head_ratio": 2.4375,
+    "token_absmax_p50": 4.125,
+    "token_absmax_max": 17.125,
+    "err": {
+     "per_tensor": 0.042565394192934036,
+     "per_head": 0.023516910150647163,
+     "per_channel": 0.010790092870593071,
+     "per_token": 0.011076360009610653,
+     "per_token_head": 0.0075302994810044765
+    },
+    "err_per_channel_q999": 0.017865393310785294
+   },
+   "k_rope_pair_corr": 0.6651791334152222
+  },
+  "23": {
+   "k": {
+    "absmax": 27.75,
+    "channel_ratio": 6.285714149475098,
+    "head_ratio": 1.4322580099105835,
+    "token_absmax_p50": 14.0625,
+    "token_absmax_max": 22.125,
+    "err": {
+     "per_tensor": 0.023089617490768433,
+     "per_head": 0.02021109312772751,
+     "per_channel": 0.0067007713951170444,
+     "per_token": 0.01487987395375967,
+     "per_token_head": 0.011445070616900921
+    },
+    "err_per_channel_q999": 0.008670827373862267,
+    "err_visible_per_channel": 0.01017245464026928,
+    "err_visible_per_channel_smooth": 0.009281568229198456,
+    "err_visible_per_token_head": 0.017374789342284203
+   },
+   "v": {
+    "absmax": 10.625,
+    "channel_ratio": 2.236842155456543,
+    "head_ratio": 1.3934426307678223,
+    "token_absmax_p50": 4.34375,
+    "token_absmax_max": 9.9375,
+    "err": {
+     "per_tensor": 0.023513663560152054,
+     "per_head": 0.01966887339949608,
+     "per_channel": 0.01120060682296753,
+     "per_token": 0.010969738475978374,
+     "per_token_head": 0.0074132028967142105
+    },
+    "err_per_channel_q999": 0.01860848255455494
+   },
+   "k_rope_pair_corr": 0.7117601037025452
+  },
+  "24": {
+   "k": {
+    "absmax": 26.0,
+    "channel_ratio": 6.847736835479736,
+    "head_ratio": 1.7854077816009521,
+    "token_absmax_p50": 10.9375,
+    "token_absmax_max": 26.0,
+    "err": {
+     "per_tensor": 0.03103252686560154,
+     "per_head": 0.021697286516427994,
+     "per_channel": 0.007349968887865543,
+     "per_token": 0.013573785312473774,
+     "per_token_head": 0.010687477886676788
+    },
+    "err_per_channel_q999": 0.009855871088802814,
+    "err_visible_per_channel": 0.01004177238792181,
+    "err_visible_per_channel_smooth": 0.009309288114309311,
+    "err_visible_per_token_head": 0.014601582661271095
+   },
+   "v": {
+    "absmax": 15.1875,
+    "channel_ratio": 2.1818182468414307,
+    "head_ratio": 1.8692307472229004,
+    "token_absmax_p50": 5.96875,
+    "token_absmax_max": 15.1875,
+    "err": {
+     "per_tensor": 0.02602662332355976,
+     "per_head": 0.019094005227088928,
+     "per_channel": 0.011106590740382671,
+     "per_token": 0.010616125538945198,
+     "per_token_head": 0.007292607799172401
+    },
+    "err_per_channel_q999": 0.018894776701927185
+   },
+   "k_rope_pair_corr": 0.8641248345375061
+  },
+  "25": {
+   "k": {
+    "absmax": 19.5,
+    "channel_ratio": 3.858823537826538,
+    "head_ratio": 1.2839505672454834,
+    "token_absmax_p50": 11.75,
+    "token_absmax_max": 17.5,
+    "err": {
+     "per_tensor": 0.01972207799553871,
+     "per_head": 0.01739102229475975,
+     "per_channel": 0.00667903758585453,
+     "per_token": 0.013428774662315845,
+     "per_token_head": 0.010531752370297909
+    },
+    "err_per_channel_q999": 0.008585895411670208,
+    "err_visible_per_channel": 0.01009721402078867,
+    "err_visible_per_channel_smooth": 0.009165415540337563,
+    "err_visible_per_token_head": 0.01592164672911167
+   },
+   "v": {
+    "absmax": 12.9375,
+    "channel_ratio": 2.180790901184082,
+    "head_ratio": 1.6428571939468384,
+    "token_absmax_p50": 5.65625,
+    "token_absmax_max": 11.6875,
+    "err": {
+     "per_tensor": 0.021293550729751587,
+     "per_head": 0.018225954845547676,
+     "per_channel": 0.011002877727150917,
+     "per_token": 0.010841848328709602,
+     "per_token_head": 0.007069149520248175
+    },
+    "err_per_channel_q999": 0.018255220726132393
+   },
+   "k_rope_pair_corr": 0.6458685994148254
+  },
+  "26": {
+   "k": {
+    "absmax": 18.375,
+    "channel_ratio": 3.9189188480377197,
+    "head_ratio": 1.336363673210144,
+    "token_absmax_p50": 11.5625,
+    "token_absmax_max": 18.125,
+    "err": {
+     "per_tensor": 0.023509351536631584,
+     "per_head": 0.0208427757024765,
+     "per_channel": 0.007543448358774185,
+     "per_token": 0.015260843560099602,
+     "per_token_head": 0.01082861889153719
+    },
+    "err_per_channel_q999": 0.01002620067447424,
+    "err_visible_per_channel": 0.009940060786902905,
+    "err_visible_per_channel_smooth": 0.009280151687562466,
+    "err_visible_per_token_head": 0.014268957078456879
+   },
+   "v": {
+    "absmax": 21.25,
+    "channel_ratio": 2.5185184478759766,
+    "head_ratio": 2.1118011474609375,
+    "token_absmax_p50": 6.4375,
+    "token_absmax_max": 16.75,
+    "err": {
+     "per_tensor": 0.02489279955625534,
+     "per_head": 0.019554855301976204,
+     "per_channel": 0.01099792867898941,
+     "per_token": 0.009947405196726322,
+     "per_token_head": 0.006875778082758188
+    },
+    "err_per_channel_q999": 0.018647290766239166
+   },
+   "k_rope_pair_corr": 0.7218521237373352
+  },
+  "27": {
+   "k": {
+    "absmax": 20.25,
+    "channel_ratio": 4.115942001342773,
+    "head_ratio": 1.5140186548233032,
+    "token_absmax_p50": 10.0,
+    "token_absmax_max": 17.75,
+    "err": {
+     "per_tensor": 0.024035567417740822,
+     "per_head": 0.019862711429595947,
+     "per_channel": 0.007420841138809919,
+     "per_token": 0.013793970458209515,
+     "per_token_head": 0.010671913623809814
+    },
+    "err_per_channel_q999": 0.009740115143358707,
+    "err_visible_per_channel": 0.01001784484833479,
+    "err_visible_per_channel_smooth": 0.009337194263935089,
+    "err_visible_per_token_head": 0.014406660571694374
+   },
+   "v": {
+    "absmax": 18.625,
+    "channel_ratio": 2.257575750350952,
+    "head_ratio": 1.7028571367263794,
+    "token_absmax_p50": 6.9375,
+    "token_absmax_max": 18.625,
+    "err": {
+     "per_tensor": 0.025192473083734512,
+     "per_head": 0.017765702679753304,
+     "per_channel": 0.010463081300258636,
+     "per_token": 0.010040273889899254,
+     "per_token_head": 0.007054418791085482
+    },
+    "err_per_channel_q999": 0.017339633777737617
+   },
+   "k_rope_pair_corr": 0.6822117567062378
+  },
+  "28": {
+   "k": {
+    "absmax": 20.75,
+    "channel_ratio": 3.816092014312744,
+    "head_ratio": 1.4821428060531616,
+    "token_absmax_p50": 10.5,
+    "token_absmax_max": 15.375,
+    "err": {
+     "per_tensor": 0.019680069759488106,
+     "per_head": 0.018297355622053146,
+     "per_channel": 0.007131573744118214,
+     "per_token": 0.01369886752218008,
+     "per_token_head": 0.010790221393108368
+    },
+    "err_per_channel_q999": 0.009283890016376972,
+    "err_visible_per_channel": 0.00966049823909998,
+    "err_visible_per_channel_smooth": 0.008950007148087025,
+    "err_visible_per_token_head": 0.014616532251238823
+   },
+   "v": {
+    "absmax": 19.5,
+    "channel_ratio": 2.126760482788086,
+    "head_ratio": 1.5072463750839233,
+    "token_absmax_p50": 7.59375,
+    "token_absmax_max": 16.875,
+    "err": {
+     "per_tensor": 0.020995790138840675,
+     "per_head": 0.018527451902627945,
+     "per_channel": 0.010590856894850731,
+     "per_token": 0.009887286461889744,
+     "per_token_head": 0.0070015741512179375
+    },
+    "err_per_channel_q999": 0.01683247648179531
+   },
+   "k_rope_pair_corr": 0.6785513758659363
+  },
+  "29": {
+   "k": {
+    "absmax": 22.125,
+    "channel_ratio": 5.205882549285889,
+    "head_ratio": 1.444898009300232,
+    "token_absmax_p50": 10.5,
+    "token_absmax_max": 22.125,
+    "err": {
+     "per_tensor": 0.02756861224770546,
+     "per_head": 0.02112817019224167,
+     "per_channel": 0.007599045988172293,
+     "per_token": 0.013817721046507359,
+     "per_token_head": 0.010509299114346504
+    },
+    "err_per_channel_q999": 0.009814308024942875,
+    "err_visible_per_channel": 0.009885294362902641,
+    "err_visible_per_channel_smooth": 0.00918785110116005,
+    "err_visible_per_token_head": 0.013671119697391987
+   },
+   "v": {
+    "absmax": 72.0,
+    "channel_ratio": 4.204379558563232,
+    "head_ratio": 4.702040672302246,
+    "token_absmax_p50": 11.0625,
+    "token_absmax_max": 60.0,
+    "err": {
+     "per_tensor": 0.049652691930532455,
+     "per_head": 0.024990903213620186,
+     "per_channel": 0.01222977228462696,
+     "per_token": 0.010168768465518951,
+     "per_token_head": 0.006862660404294729
+    },
+    "err_per_channel_q999": 0.022221291437745094
+   },
+   "k_rope_pair_corr": 0.8501737713813782
+  },
+  "30": {
+   "k": {
+    "absmax": 24.125,
+    "channel_ratio": 4.917197227478027,
+    "head_ratio": 1.6150627136230469,
+    "token_absmax_p50": 15.125,
+    "token_absmax_max": 21.125,
+    "err": {
+     "per_tensor": 0.024412717670202255,
+     "per_head": 0.020230744034051895,
+     "per_channel": 0.006694335490465164,
+     "per_token": 0.01712360419332981,
+     "per_token_head": 0.012143085710704327
+    },
+    "err_per_channel_q999": 0.008713779971003532,
+    "err_visible_per_channel": 0.010362250730395317,
+    "err_visible_per_channel_smooth": 0.009429890662431717,
+    "err_visible_per_token_head": 0.018796423450112343
+   },
+   "v": {
+    "absmax": 39.5,
+    "channel_ratio": 2.7598252296447754,
+    "head_ratio": 2.3065693378448486,
+    "token_absmax_p50": 12.0,
+    "token_absmax_max": 36.25,
+    "err": {
+     "per_tensor": 0.02886350080370903,
+     "per_head": 0.020394057035446167,
+     "per_channel": 0.011574153788387775,
+     "per_token": 0.01015337835997343,
+     "per_token_head": 0.0068794479593634605
+    },
+    "err_per_channel_q999": 0.019892213866114616
+   },
+   "k_rope_pair_corr": 0.6180657148361206
+  },
+  "31": {
+   "k": {
+    "absmax": 23.375,
+    "channel_ratio": 5.5,
+    "head_ratio": 1.4841269254684448,
+    "token_absmax_p50": 11.6875,
+    "token_absmax_max": 23.375,
+    "err": {
+     "per_tensor": 0.028677336871623993,
+     "per_head": 0.021704692393541336,
+     "per_channel": 0.007445832714438438,
+     "per_token": 0.01478349044919014,
+     "per_token_head": 0.01119463611394167
+    },
+    "err_per_channel_q999": 0.009758520871400833,
+    "err_visible_per_channel": 0.01002894714474678,
+    "err_visible_per_channel_smooth": 0.009464439935982227,
+    "err_visible_per_token_head": 0.015078277327120304
+   },
+   "v": {
+    "absmax": 56.5,
+    "channel_ratio": 2.437209367752075,
+    "head_ratio": 2.582857131958008,
+    "token_absmax_p50": 14.0,
+    "token_absmax_max": 56.5,
+    "err": {
+     "per_tensor": 0.03701942041516304,
+     "per_head": 0.022183720022439957,
+     "per_channel": 0.01178708579391241,
+     "per_token": 0.009944823570549488,
+     "per_token_head": 0.00690532336011529
+    },
+    "err_per_channel_q999": 0.020591989159584045
+   },
+   "k_rope_pair_corr": 0.8040239214897156
+  },
+  "32": {
+   "k": {
+    "absmax": 19.125,
+    "channel_ratio": 4.079999923706055,
+    "head_ratio": 1.3539823293685913,
+    "token_absmax_p50": 11.8125,
+    "token_absmax_max": 19.125,
+    "err": {
+     "per_tensor": 0.02390436828136444,
+     "per_head": 0.01887059584259987,
+     "per_channel": 0.006813126150518656,
+     "per_token": 0.014940193854272366,
+     "per_token_head": 0.01141804177314043
+    },
+    "err_per_channel_q999": 0.00871529895812273,
+    "err_visible_per_channel": 0.009908858686685562,
+    "err_visible_per_channel_smooth": 0.009233958087861538,
+    "err_visible_per_token_head": 0.016606135293841362
+   },
+   "v": {
+    "absmax": 60.5,
+    "channel_ratio": 2.360975503921509,
+    "head_ratio": 1.8195488452911377,
+    "token_absmax_p50": 17.375,
+    "token_absmax_max": 54.75,
+    "err": {
+     "per_tensor": 0.029603198170661926,
+     "per_head": 0.021254567429423332,
+     "per_channel": 0.011768199503421783,
+     "per_token": 0.0100855166092515,
+     "per_token_head": 0.00686207739636302
+    },
+    "err_per_channel_q999": 0.020882127806544304
+   },
+   "k_rope_pair_corr": 0.6843463182449341
+  },
+  "33": {
+   "k": {
+    "absmax": 20.5,
+    "channel_ratio": 4.636734485626221,
+    "head_ratio": 1.223880648612976,
+    "token_absmax_p50": 11.0625,
+    "token_absmax_max": 20.5,
+    "err": {
+     "per_tensor": 0.026979031041264534,
+     "per_head": 0.02322678081691265,
+     "per_channel": 0.007711811922490597,
+     "per_token": 0.015043003484606743,
+     "per_token_head": 0.011295698583126068
+    },
+    "err_per_channel_q999": 0.00995459221303463,
+    "err_visible_per_channel": 0.009873227216303349,
+    "err_visible_per_channel_smooth": 0.009274058975279331,
+    "err_visible_per_token_head": 0.014461569488048553
+   },
+   "v": {
+    "absmax": 95.0,
+    "channel_ratio": 2.5333333015441895,
+    "head_ratio": 2.6388888359069824,
+    "token_absmax_p50": 24.125,
+    "token_absmax_max": 95.0,
+    "err": {
+     "per_tensor": 0.035838741809129715,
+     "per_head": 0.023156501352787018,
+     "per_channel": 0.012371146120131016,
+     "per_token": 0.00986857432872057,
+     "per_token_head": 0.006942172534763813
+    },
+    "err_per_channel_q999": 0.023037530481815338
+   },
+   "k_rope_pair_corr": 0.8900807499885559
+  },
+  "34": {
+   "k": {
+    "absmax": 26.625,
+    "channel_ratio": 5.628458499908447,
+    "head_ratio": 1.724696397781372,
+    "token_absmax_p50": 13.5,
+    "token_absmax_max": 20.375,
+    "err": {
+     "per_tensor": 0.02484101988375187,
+     "per_head": 0.02084551565349102,
+     "per_channel": 0.006998341530561447,
+     "per_token": 0.01666894368827343,
+     "per_token_head": 0.011770513840019703
+    },
+    "err_per_channel_q999": 0.008894305676221848,
+    "err_visible_per_channel": 0.009715334512293339,
+    "err_visible_per_channel_smooth": 0.008992278017103672,
+    "err_visible_per_token_head": 0.016340218484401703
+   },
+   "v": {
+    "absmax": 101.0,
+    "channel_ratio": 2.777777671813965,
+    "head_ratio": 2.3085713386535645,
+    "token_absmax_p50": 34.25,
+    "token_absmax_max": 94.0,
+    "err": {
+     "per_tensor": 0.0377439521253109,
+     "per_head": 0.023212231695652008,
+     "per_channel": 0.011564274318516254,
+     "per_token": 0.013989506289362907,
+     "per_token_head": 0.00845415610820055
+    },
+    "err_per_channel_q999": 0.0207822285592556
+   },
+   "k_rope_pair_corr": 0.5965939164161682
+  },
+  "35": {
+   "k": {
+    "absmax": 36.75,
+    "channel_ratio": 8.115107536315918,
+    "head_ratio": 1.3933649063110352,
+    "token_absmax_p50": 22.625,
+    "token_absmax_max": 34.75,
+    "err": {
+     "per_tensor": 0.03391283378005028,
+     "per_head": 0.028363777324557304,
+     "per_channel": 0.006155255250632763,
+     "per_token": 0.022270459681749344,
+     "per_token_head": 0.016393760219216347
+    },
+    "err_per_channel_q999": 0.007658087648451328,
+    "err_visible_per_channel": 0.0105693768709898,
+    "err_visible_per_channel_smooth": 0.009129851125180721,
+    "err_visible_per_token_head": 0.028150204569101334
+   },
+   "v": {
+    "absmax": 104.0,
+    "channel_ratio": 3.200000047683716,
+    "head_ratio": 3.6814160346984863,
+    "token_absmax_p50": 15.625,
+    "token_absmax_max": 73.0,
+    "err": {
+     "per_tensor": 0.042622022330760956,
+     "per_head": 0.023267876356840134,
+     "per_channel": 0.012148953974246979,
+     "per_token": 0.010320210829377174,
+     "per_token_head": 0.00716536957770586
+    },
+    "err_per_channel_q999": 0.020953716710209846
+   },
+   "k_rope_pair_corr": -0.10769560188055038
+  }
+ },
+ "mean_err": {
+  "k": {
+   "per_tensor": 0.02974450345047646,
+   "per_head": 0.023939232911086746,
+   "per_channel": 0.006637578429136839,
+   "per_token": 0.017875980766904023,
+   "per_token_head": 0.013420672518097691,
+   "err_visible_per_channel": 0.010239572833395667,
+   "err_visible_per_channel_smooth": 0.009179658954963088,
+   "err_visible_per_token_head": 0.02333016939357751
+  },
+  "v": {
+   "per_tensor": 0.04461173956385917,
+   "per_head": 0.02780786870668332,
+   "per_channel": 0.011361284621266855,
+   "per_token": 0.01241032960307267,
+   "per_token_head": 0.008093232832228145
+  }
+ }
+}
