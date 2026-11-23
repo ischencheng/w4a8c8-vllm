@@ -1,0 +1,13 @@
+# QDA round-1 recipe of the dense task (rotate R1+R2, gptq clip hmse) applied to Qwen3-30B-A3B, per-channel
+# symmetric W4 everywhere (experts too). Calibration: the dense task's rendered Qwen3 chat rows (same template).
+model: Qwen/Qwen3-30B-A3B
+format: w4a16-sym-pc
+out: out
+steps:
+- rotate: {residual: true, value_heads: true}
+- gptq: {clip: hmse}
+calib:
+  file:
+    path: /lab/work/q3-8b-w4pc-prep/work/q3-8b-w4pc/data/calib.jsonl
+    samples: 128
+    seqlen: 2048
