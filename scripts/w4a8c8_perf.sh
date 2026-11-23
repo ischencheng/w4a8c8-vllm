@@ -15,7 +15,15 @@ run() {  # label model scales llm-json
   KVQ_SCALES=$sc python3 scripts/bench_e2e.py --model $model --label ${label}_cap --points "1024:1" --throughput 512 --llm "$llm"
   KVQ_SCALES=$sc python3 scripts/bench_e2e.py --model $model --label ${label}_short --points "1024:1" --throughput 500 --tp-ctx 1024 --tp-out 256 --llm "$llm"
 }
-run bf16 Qwen/Qwen3-8B $BF '{}'
-run c8 Qwen/Qwen3-8B $BF "{$C8}"
-run w4a8 $W $OWN "{$H}"
-run w4a8c8 $W $OWN "{$H, $C8}"
+K='"kernel_config": {"linear_backend_per_quant": {"mixed_precision": "humming"}}'
+D=/wq/ckpt/qda_w4pc_down8_w4a8
+for arm in ${ARMS:-bf16 c8 w4a8 w4a8c8}; do
+  case $arm in
+    bf16) run bf16 Qwen/Qwen3-8B $BF '{}' ;;
+    c8) run c8 Qwen/Qwen3-8B $BF "{$C8}" ;;
+    w4a8) run w4a8 $W $OWN "{$H}" ;;
+    w4a8c8) run w4a8c8 $W $OWN "{$H, $C8}" ;;
+    down8_w4a8) run down8_w4a8 $D $OWN "{$K}" ;;           # fallback tier: down_proj INT8 W8A8 on CUTLASS
+    down8_w4a8c8) run down8_w4a8c8 $D $OWN "{$K, $C8}" ;;
+  esac
+done
