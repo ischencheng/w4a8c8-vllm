@@ -26,7 +26,8 @@ The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md`
 
 - C8 costs nothing measurable on any weight configuration (C8 against C16 on the same weights: every paired
   p ≥ 0.11). The W/A side carries the loss: 4.3 gsm8k points for plain GPTQ W4A8, 1.29 for the final recipe. The
-  plan's target, within 1 gsm8k point of BF16, is missed by 0.29.
+  same model reads 87.57 at TP2 (0.30 under BF16, p = 0.77): the plan's target, within 1 gsm8k point of BF16, lies
+  inside the run-to-run noise of about a point, and the TP1 reading misses it by 0.29, so it is not claimed.
 - At small batch the weights dominate the bytes read and W4A8 halves the step; at large batch x long context the KV
   dominates and C8 does most of the work (`../wa-quant/docs/tables/decode_bytes.md`).
 
@@ -39,7 +40,7 @@ The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md`
 | 3. W/A on A100 (ladder, Humming path, QDA recipes, fallback tier) | `../wa-quant/docs/LOG.md` steps 25–32, `waq/qda/` | done |
 | 4. dense W4A8C8 (accuracy, capacity, speed) | `docs/ext/w4a8c8.md` | done |
 | 5. MoE (Qwen3-30B-A3B, then 235B) | `docs/ext/moe-w4a8.md` | 30B-A3B gsm8k: BF16 89.31, W8A8 89.99, g128 W4A16 87.34, W4A8 MoE (INT8 expert inputs, Humming) 87.57 / 87.72; whole-model W4A8 and C8 running; 235B waits on the 8-GPU BF16 baseline |
-| 6. parallelism and compatibility | `docs/LOG.md` step 17 | C8 only: prefix caching, chunked prefill, ngram and draft-model spec decode, PD (ExampleConnector; NCCL with page checksums equal on 500/500 requests), TP2 / PP2 / DP2 pass; an int8 target with a BF16 draft fails on vLLM 0.33's V2 runner (its draft speculator swaps the KV dtype but not the attention backend). W4A8C8 TP2 running |
+| 6. parallelism and compatibility | `docs/LOG.md` step 17 | C8 only: prefix caching, chunked prefill, ngram and draft-model spec decode, PD (ExampleConnector; NCCL with page checksums equal on 500/500 requests), TP2 / PP2 / DP2 pass; an int8 target with a BF16 draft passes on the V1 runner and fails on vLLM 0.33's default V2 runner (its draft speculator swaps the KV dtype but not the attention backend). W4A8C8: TP2 passes (paired against TP1 p = 0.16), CUDA graphs on in every run; PD running |
 
 ## C8 alone (first round)
 

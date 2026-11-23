@@ -1,0 +1,28 @@
+{
+ "label": "q3_final_w4a8_tp2",
+ "model": "/wq/ckpt/qda2_w4pc_down8_w4a8",
+ "llm_kwargs": {
+  "kernel_config": {
+   "linear_backend_per_quant": {
+    "mixed_precision": "humming"
+   }
+  },
+  "tensor_parallel_size": 2
+ },
+ "load_s": 160.7,
+ "gsm8k": {
+  "sample_len": 1319,
+  "exact_match,strict-match": 0.8726307808946171,
+  "exact_match,flexible-extract": 0.8771796815769523,
+  "exact_match_stderr,strict-match": 0.009183110326737838,
+  "exact_match_stderr,flexible-extract": 0.009041108602874668
+ },
+ "gsm8k_s": 97.0,
+ "wikitext": {
+  "sample_len": 62,
+  "word_perplexity,none": 12.815911315056923,
+  "byte_perplexity,none": 1.6112194379499694,
+  "bits_per_byte,none": 0.6881529934131868
+ },
+ "wikitext_s": 30.2
+}
