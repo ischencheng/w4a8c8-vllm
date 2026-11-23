@@ -1,0 +1,93 @@
+#!/bin/bash
+# W4A8C8 plan step 6, first part: the vLLM 0.33 port with only C8 on (BF16 weights, Qwen2.5-7B unless noted), each
+# feature tested where it touches the INT8 backend, against BF16 run the same way (the noise floor). Default int8
+# configuration (scripts/kvq_env.sh: RoPE-pair scales, q per 32 channels). CUDA graphs are covered by the regression
+# (results/41-v033-regress: GSM8K under graphs, tests/test_cudagraph.py).
+#   bash scripts/ext_compat033.sh one     (A100-80GB)
+#     cache   prefix caching and chunked prefill: check_cache_paths.py (shared 5-shot prefix, plain / prefix x2 /
+#             256-token chunks, BF16 and int8), and the short teacher-forced NLL with 512-token chunks
+#     spec    ngram on Qwen2.5-7B (k = 4), GSM8K 500, with and without speculation, BF16 and int8; draft_model
+#             (Qwen2.5-1.5B target, 0.5B draft, k = 4: none / BF16+BF16 / int8 target + BF16 draft / int8 + int8)
+#     pd      vLLM's ExampleConnector (producer / consumer / colocated, one GPU), GSM8K 500, BF16 and int8
+#   bash scripts/ext_compat033.sh two     (A100-80GB:2)
+#     TP2 and PP2: short NLL and GSM8K 1319 with flips, BF16 and int8; DP2: GSM8K 1319; PD over NCCL with our
+#     connector (kvq/pd_nccl.py), GSM8K 500
+set -x
+SUITE=$1
+source scripts/kvq_env.sh                 # S, CFG, OURS, INT8: the default (pair scales, q groups)
+R=/cache/refs/qwen2.5-7b
+REFS="$R/eval_fa2_gsm8k.jsonl $R/eval_fa2_aime24.jsonl"
+summ() {  # summ a b: flips of run b against run a (GSM8K jsonl in $OUT)
+  python3 scripts/eval_summary.py $OUT/eval_$1_gsm8k.jsonl $OUT/eval_$2_gsm8k.jsonl > $OUT/summary_$2_vs_$1.json
+  echo "[summary] $2 vs $1: $(grep -E '"(acc_a|acc_b|gained|lost|identical_outputs)"' $OUT/summary_$2_vs_$1.json | tr -d ' \n')"
+}
+
+if [ "$SUITE" = one ]; then
+  # --- prefix caching, chunked prefill
+  for m in plain prefix chunk; do
+    python3 scripts/check_cache_paths.py --label bf16 --mode $m
+    python3 scripts/check_cache_paths.py --label int8 --mode $m $OURS --llm "{$INT8}"
+  done
+  python3 scripts/check_cache_paths.py --compare bf16 int8
+  python3 scripts/eval_nll.py --refs $REFS --label fa2_chunk512 --llm '{"max_num_batched_tokens":512}'
+  python3 scripts/eval_nll.py --refs $REFS --label int8_chunk512 $OURS --llm "{$INT8,\"max_num_batched_tokens\":512}"
+  # --- speculative decoding: ngram on the 7B
+  NG='"speculative_config":{"method":"ngram","num_speculative_tokens":4,"prompt_lookup_max":4,"prompt_lookup_min":2}'
+  python3 scripts/run_eval.py --label fa2_n500 --task gsm8k --n 500
+  python3 scripts/run_eval.py --label ng_fa2 --task gsm8k --n 500 --llm "{$NG}"
+  python3 scripts/run_eval.py --label int8_n500 --task gsm8k --n 500 $OURS --llm "{$INT8}"
+  python3 scripts/run_eval.py --label ng_int8 --task gsm8k --n 500 $OURS --llm "{$INT8,$NG}"
+  summ fa2_n500 ng_fa2; summ int8_n500 ng_int8; summ fa2_n500 int8_n500; summ ng_fa2 ng_int8
+  # --- draft_model: 1.5B target, 0.5B draft (equal vocab sizes); per-channel max scales with q groups (no RoPE-pair
+  #     files for these two; the draft's own cache reads KVQ_DRAFT_SCALES)
+  T=Qwen/Qwen2.5-1.5B-Instruct
+  SD="--env KVQ_SCALES=/cache/scales/qwen2.5-1.5b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 \
+--env KVQ_KERNEL=cuda --env KVQ_DRAFT_SCALES=/cache/scales/qwen2.5-0.5b/math_per_channel_max.safetensors"
+  DRAFT='"method":"draft_model","model":"Qwen/Qwen2.5-0.5B-Instruct","num_speculative_tokens":4'
+  python3 scripts/run_eval.py --model $T --label sd_none_bf16 --task gsm8k --n 500
+  python3 scripts/run_eval.py --model $T --label sd_none_int8 --task gsm8k --n 500 $SD --llm "{$INT8}"
+  python3 scripts/run_eval.py --model $T --label sd_bf16_bf16 --task gsm8k --n 500 --llm "{\"speculative_config\":{$DRAFT}}"
+  python3 scripts/run_eval.py --model $T --label sd_int8_bf16 --task gsm8k --n 500 $SD \
+    --llm "{$INT8,\"speculative_config\":{$DRAFT,\"kv_cache_dtype\":\"auto\"}}"
+  python3 scripts/run_eval.py --model $T --label sd_int8_int8 --task gsm8k --n 500 $SD \
+    --llm "{$INT8,\"speculative_config\":{$DRAFT,\"attention_backend\":\"CUSTOM\"}}"
+  summ sd_none_bf16 sd_bf16_bf16; summ sd_none_int8 sd_int8_bf16; summ sd_none_int8 sd_int8_int8
+  summ sd_none_bf16 sd_none_int8
+  # --- PD with ExampleConnector, one GPU (as ext_pd.sh)
+  for kv in bf16 int8; do
+    rm -rf /tmp/kvstore && mkdir -p /tmp/kvstore
+    if [ $kv = int8 ]; then E="$OURS"; L="{$INT8}"; else E=""; L='{}'; fi
+    python3 scripts/pd_offline.py --role producer --label $kv $E --llm "$L"
+    python3 scripts/pd_offline.py --role consumer --label $kv $E --llm "$L"
+    python3 scripts/pd_offline.py --role colocated --label $kv $E --llm "$L"
+  done
+fi
+
+if [ "$SUITE" = two ]; then
+  for par in tp pp; do
+    P='"tensor_parallel_size":2'; [ $par = pp ] && P='"pipeline_parallel_size":2'
+    python3 scripts/eval_nll.py --refs $REFS --label fa2_${par}2 --llm "{$P}"
+    python3 scripts/eval_nll.py --refs $REFS --label int8_${par}2 $OURS --llm "{$INT8,$P}"
+    python3 scripts/run_eval.py --label fa2_${par}2 --task gsm8k --llm "{$P}"
+    python3 scripts/run_eval.py --label int8_${par}2 --task gsm8k $OURS --llm "{$INT8,$P}"
+    summ fa2_${par}2 int8_${par}2
+  done
+  python3 scripts/run_eval.py --label fa2_dp2 --task gsm8k --dp 2
+  python3 scripts/run_eval.py --label int8_dp2 --task gsm8k --dp 2 $OURS --llm "{$INT8}"
+  summ fa2_dp2 int8_dp2
+  # PD over NCCL with our connector, GPU 0 -> GPU 1 (as ext_pd_nccl.sh, default int8 configuration)
+  port=29611
+  for kv in bf16 int8; do
+    if [ $kv = int8 ]; then E="$OURS"; L="{$INT8}"; else E=""; L='{}'; fi
+    rm -rf /tmp/pd_sync
+    CUDA_VISIBLE_DEVICES=0,1 python3 scripts/pd_nccl.py --role producer --label $kv --n 500 --port $port $E --llm "$L" \
+      > $OUT/producer_$kv.log 2>&1 &
+    PROD=$!
+    CUDA_VISIBLE_DEVICES=1,0 python3 scripts/pd_nccl.py --role consumer --label $kv --n 500 --port $port $E --llm "$L"
+    echo "consumer exit=$?"
+    wait $PROD; echo "producer exit=$?"
+    tail -3 $OUT/producer_$kv.log
+    port=$((port + 1))
+    CUDA_VISIBLE_DEVICES=0 python3 scripts/pd_nccl.py --role colocated --label $kv --n 500 $E --llm "$L"
+  done
+fi
