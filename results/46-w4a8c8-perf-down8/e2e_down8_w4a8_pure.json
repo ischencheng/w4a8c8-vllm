@@ -1,0 +1,155 @@
+{
+ "label": "down8_w4a8",
+ "env": [],
+ "llm": {
+  "max_model_len": 32768,
+  "gpu_memory_utilization": 0.9,
+  "seed": 0,
+  "enable_prefix_caching": false,
+  "max_num_seqs": 256,
+  "disable_log_stats": false,
+  "kernel_config": {
+   "linear_backend_per_quant": {
+    "mixed_precision": "humming"
+   }
+  }
+ },
+ "kv_capacity_tokens": 455920,
+ "tpot": [
+  {
+   "ctx": 1024,
+   "batch": 1,
+   "t_L_s": [
+    0.8361986270000159
+   ],
+   "t_2L_s": [
+    1.6091733510000097
+   ],
+   "tpot_pure_ms": 6.038865031249951,
+   "samples_ms": [
+    6.038865031249951
+   ],
+   "kv_limited": false
+  },
+  {
+   "ctx": 1024,
+   "batch": 16,
+   "t_L_s": [
+    1.6446568459999753
+   ],
+   "t_2L_s": [
+    2.6673045590000015
+   ],
+   "tpot_pure_ms": 7.989435257812705,
+   "samples_ms": [
+    7.989435257812705
+   ],
+   "kv_limited": false
+  },
+  {
+   "ctx": 1024,
+   "batch": 64,
+   "t_L_s": [
+    4.450056563000004
+   ],
+   "t_2L_s": [
+    6.341841815000009
+   ],
+   "tpot_pure_ms": 14.779572281250042,
+   "samples_ms": [
+    14.779572281250042
+   ],
+   "kv_limited": false
+  },
+  {
+   "ctx": 4096,
+   "batch": 1,
+   "t_L_s": [
+    1.0131885079999847
+   ],
+   "t_2L_s": [
+    1.8414294389999952
+   ],
+   "tpot_pure_ms": 6.470632273437582,
+   "samples_ms": [
+    6.470632273437582
+   ],
+   "kv_limited": false
+  },
+  {
+   "ctx": 4096,
+   "batch": 16,
+   "t_L_s": [
+    4.518132338000015
+   ],
+   "t_2L_s": [
+    6.099702717999975
+   ],
+   "tpot_pure_ms": 12.356018593749685,
+   "samples_ms": [
+    12.356018593749685
+   ],
+   "kv_limited": false
+  },
+  {
+   "ctx": 4096,
+   "batch": 64,
+   "t_L_s": [
+    16.768346261999994
+   ],
+   "t_2L_s": [
+    21.101433360000016
+   ],
+   "tpot_pure_ms": 33.85224295312517,
+   "samples_ms": [
+    33.85224295312517
+   ],
+   "kv_limited": false
+  },
+  {
+   "ctx": 4096,
+   "batch": 128,
+   "t_L_s": [
+    35.672435863000004
+   ],
+   "t_2L_s": [
+    44.557285433000004
+   ],
+   "tpot_pure_ms": 69.412887265625,
+   "samples_ms": [
+    69.412887265625
+   ],
+   "kv_limited": true
+  },
+  {
+   "ctx": 16384,
+   "batch": 16,
+   "t_L_s": [
+    21.781631912999956
+   ],
+   "t_2L_s": [
+    25.52917958499995
+   ],
+   "tpot_pure_ms": 29.27771618749997,
+   "samples_ms": [
+    29.27771618749997
+   ],
+   "kv_limited": false
+  },
+  {
+   "ctx": 16384,
+   "batch": 32,
+   "t_L_s": [
+    44.98209102199996
+   ],
+   "t_2L_s": [
+    52.59008333899999
+   ],
+   "tpot_pure_ms": 59.4374399765627,
+   "samples_ms": [
+    59.4374399765627
+   ],
+   "kv_limited": true
+  }
+ ]
+}
