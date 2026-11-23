@@ -96,9 +96,9 @@ if [ "$SUITE" = long ]; then
   python3 scripts/eval_long_nll.py --compare bf16 pair_row pair_g32
 fi
 
-if [ "$SUITE" = aime ]; then   # aime bf16 | aime int8 (one container each: a BF16 run alone can take hours)
-  export KVQ_THINKING=1
-  for task in aime24 aime25; do
+if [ "$SUITE" = aime ]; then   # aime bf16|int8 [tasks]: one container each; one task takes ~92 min on an A100, so two
+  export KVQ_THINKING=1        # tasks in one container run into modal_app's 10500 s limit
+  for task in ${2:-aime24 aime25}; do
     if [ "$1" = bf16 ]; then
       python3 scripts/run_eval.py --model $M --label bf16_think --task $task --temperature 0.6 --samples 8 \
         --max-tokens 32768 --max-model-len 34816
