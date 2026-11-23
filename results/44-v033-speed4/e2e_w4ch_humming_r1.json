@@ -1,0 +1,53 @@
+{
+ "label": "w4ch_humming_r1",
+ "env": [],
+ "llm": {
+  "max_model_len": 32768,
+  "gpu_memory_utilization": 0.9,
+  "seed": 0,
+  "enable_prefix_caching": false,
+  "max_num_seqs": 256,
+  "disable_log_stats": false,
+  "moe_backend": "humming",
+  "linear_backend": "humming"
+ },
+ "kv_capacity_tokens": 594368,
+ "tpot": [
+  {
+   "ctx": 1024,
+   "batch": 1,
+   "prefill_s": 0.05982069100002718,
+   "total_s": 0.8089786750000485,
+   "tpot_ms": 5.898881763779696,
+   "tpot_req_ms": 5.928081291338773,
+   "kv_limited": false
+  },
+  {
+   "ctx": 1024,
+   "batch": 16,
+   "prefill_s": 0.6083195339999747,
+   "total_s": 1.7934886840000672,
+   "tpot_ms": 9.33204055118183,
+   "tpot_req_ms": 10.507363138287202,
+   "kv_limited": false
+  },
+  {
+   "ctx": 1024,
+   "batch": 64,
+   "prefill_s": 2.3131229920001033,
+   "total_s": 4.608351391000042,
+   "tpot_ms": 18.072664559054637,
+   "tpot_req_ms": 24.843638655019877,
+   "kv_limited": false
+  },
+  {
+   "ctx": 1024,
+   "batch": 256,
+   "prefill_s": 9.168580798999983,
+   "total_s": 15.671885381000038,
+   "tpot_ms": 51.20712269291382,
+   "tpot_req_ms": 78.07374507947843,
+   "kv_limited": false
+  }
+ ]
+}

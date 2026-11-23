@@ -26,6 +26,11 @@
 #                                   BF16 + C8, channel W4A8 (whole) + C8; paired flips (flips_wa.py)
 #   bash scripts/ext_moe.sh speed4  the speed table again, two interleaved rounds, plus channel Humming W4A16, the
 #                                   whole-model channel W4A8 and it + C8 (run after acc4: needs its scales)
+#   bash scripts/ext_moe.sh accqda [src]  acc4's procedure on another channelwise W4 checkpoint (default the QDA round-1
+#                                   build of the project 5 session, /wq/ckpt/moe_qda1_w4pc): config-only W4A8 attention
+#                                   variant, C8 scales calibrated on it, gsm8k with per-question results. Its whole-model
+#                                   W4A8 and W4A8C8 twice each (W4 runs move by up to 1.5 points between identical
+#                                   runs, 44-v033-moe4), the GPTQ W4A8C8 once more, Marlin W4A16 of it once
 #   bash scripts/ext_moe.sh prof    where an engine step's time goes (profile_moe.py: prefill steps and 12 decode steps
 #                                   of 64 x 1024-token prompts; profile_moe_analyze.py): BF16, Humming W4A16 (g128),
 #                                   Humming W4A8 MoE only (g128), whole-model channel W4A8
@@ -174,4 +179,33 @@ if [ "$SUITE" = prof ]; then
   restore_assert
   python3 scripts/profile_moe_analyze.py $OUT --json $OUT/profile_moe_summary.json > $OUT/profile_moe_summary.txt
   grep -E "^== |by_category|kernel_sum|gpu_busy|\"steps\"" -A0 $OUT/profile_moe_summary.txt | head -60
+fi
+
+if [ "$SUITE" = accqda ]; then
+  export KVQ_THINKING=0
+  SRC=${2:-/wq/ckpt/moe_qda1_w4pc}
+  NAME=$(basename $SRC)
+  QA8=/cache/ckpt/${NAME}_a8attn
+  TAG=qwen3-30b-a3b-${NAME}-a8
+  [ -f $SRC/config.json ] || { echo "MISSING: $SRC"; exit 1; }
+  drop_assert
+  python3 scripts/make_moe_a8attn.py --src $SRC --dst $QA8 > $OUT/make_a8attn.log 2>&1 || echo "VARIANT FAILED"
+  tail -1 $OUT/make_a8attn.log
+  env "$HUM_INT8" python3 scripts/calibrate.py --model $QA8 --tag $TAG --calib math --n 512 --llm "$HUM_ALL" \
+    > $OUT/calib.log 2>&1 || echo "CALIB FAILED"
+  for f in math_per_channel_rope_pair math_per_channel_max; do
+    python3 scripts/compare_scales.py $SC/qwen3-30b-a3b/$f.safetensors $SC/$TAG/$f.safetensors $f
+  done
+  mkdir -p $OUT/scales && cp -r $SC/$TAG $OUT/scales/
+  run qda_w4a16 $SRC '{}'
+  run qda_a8_r1 $QA8 "$HUM_ALL" "$HUM_INT8"
+  run qda_a8c8_r1 $QA8 "$HUM_ALL_C8" "$HUM_INT8" $(c8env $TAG)
+  run gptq_a8c8_r2 $A8 "$HUM_ALL_C8" "$HUM_INT8" $(c8env qwen3-30b-a3b-w4ch-a8)
+  run qda_a8_r2 $QA8 "$HUM_ALL" "$HUM_INT8"
+  run qda_a8c8_r2 $QA8 "$HUM_ALL_C8" "$HUM_INT8" $(c8env $TAG)
+  restore_assert
+  for p in "qda_a8_r1 qda_a8_r2" "qda_a8c8_r1 qda_a8c8_r2" "qda_a8_r1 qda_a8c8_r1" "qda_w4a16 qda_a8_r1"; do
+    set -- $p
+    echo "[flips] $1 -> $2: $(python3 scripts/flips_wa.py $OUT/$1 $OUT/$2)"
+  done
 fi
