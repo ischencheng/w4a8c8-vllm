@@ -1,0 +1,22 @@
+{
+ "label": "a8c8_r2",
+ "model": "/cache/ckpt/moe235_qda1_w4pc_a8attn",
+ "llm_kwargs": {
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+  "tensor_parallel_size": 2,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "load_s": 109.6,
+ "gsm8k": {
+  "sample_len": 1319,
+  "exact_match,strict-match": 0.8627748294162244,
+  "exact_match,flexible-extract": 0.8809704321455648,
+  "exact_match_stderr,strict-match": 0.009477808244600424,
+  "exact_match_stderr,flexible-extract": 0.008919702911161653
+ },
+ "gsm8k_s": 188.8
+}

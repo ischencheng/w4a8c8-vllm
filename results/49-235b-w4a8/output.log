@@ -1,0 +1,80 @@
++ SUITE=w4
++ M=Qwen/Qwen3-235B-A22B
++ '[' w4 = download ']'
++ '[' w4 = bf16 ']'
++ SRC=/wq/ckpt/moe235_qda1_w4pc
++ QA8=/cache/ckpt/moe235_qda1_w4pc_a8attn
++ '[' w4 = variant ']'
++ '[' w4 = w4 ']'
++ PART=a8
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ TAG=qwen3-235b-a22b-moe235_qda1_w4pc-a8
++ HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
++ TP='"tensor_parallel_size":2'
++ C8LLM='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ C8ENV='KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda'
++ '[' -f /cache/ckpt/moe235_qda1_w4pc_a8attn/DONE ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+++ python3 -c 'import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_wna16 as m; print(m.__file__)'
+W1123 23:14:11.018000 10 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1123 23:14:11.018000 10 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1123 23:14:11.019000 10 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
++ F=/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_235b.sh, test only/' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_235b.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+1
++ '[' a8 = c8 ']'
++ '[' a8 = a8 ']'
++ ev w4a16 /wq/ckpt/moe235_qda1_w4pc '{"tensor_parallel_size":2}'
++ local label=w4a16 ckpt=/wq/ckpt/moe235_qda1_w4pc 'llm={"tensor_parallel_size":2}'
++ shift 3
++ env python3 scripts/eval_wa.py --model /wq/ckpt/moe235_qda1_w4pc --label w4a16 --tasks gsm8k --gpu-mem 0.9 --llm '{"tensor_parallel_size":2}'
++ grep -E 'MoE backend|Using .*Experts|Using Humming|Using AttentionBackend|KV cache size|\[eval\] .*gsm8k|Traceback|Error' /tmp/out/log_w4a16.txt
++ grep -vE 'Processed prompts|Worker_TP1'
++ cut -c1-300
++ tail -12
+(Worker_TP0 pid=154) INFO 11-23 23:15:31 [int_wna16.py:356] Using 'MARLIN' WNA16 MoE backend.
+(Worker_TP0 pid=154) INFO 11-23 23:19:15 [int_wna16.py:472] Using MarlinExperts
+(Worker_TP0 pid=154) INFO 11-23 23:21:14 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8846 without CUDA graph memory profiling. To maintain the same effective KV cache size 
+(EngineCore pid=147) INFO 11-23 23:21:15 [kv_cache_utils.py:1147] GPU KV cache size: 136,768 tokens, Maximum concurrency for 4,096 tokens per request: 33.39x
+[eval] w4a16 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.8627748294162244), 'exact_match,flexible-extract': np.float64(0.868081880212282), 'exact_match_stderr,strict-match': 0.009477808244600427, 'exact_match_stderr,flexible-extract': 0.009321265253857514} (456.2s)
+[eval] SUMMARY {"label": "w4a16", "model": "/wq/ckpt/moe235_qda1_w4pc", "llm_kwargs": {"tensor_parallel_size": 2}, "load_s": 419.3, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.8627748294162244, "exact_match,flexible-extract": 0.868081880212282, "exact_match_stderr,strict-match": 0.00
++ ev a8_r1 /cache/ckpt/moe235_qda1_w4pc_a8attn '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=a8_r1 ckpt=/cache/ckpt/moe235_qda1_w4pc_a8attn 'llm={"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2}'
++ shift 3
++ env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' python3 scripts/eval_wa.py --model /cache/ckpt/moe235_qda1_w4pc_a8attn --label a8_r1 --tasks gsm8k --gpu-mem 0.9 --llm '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2}'
++ grep -E 'MoE backend|Using .*Experts|Using Humming|Using AttentionBackend|KV cache size|\[eval\] .*gsm8k|Traceback|Error' /tmp/out/log_a8_r1.txt
++ grep -vE 'Processed prompts|Worker_TP1'
++ cut -c1-300
++ tail -12
+(Worker_TP0 pid=527) INFO 11-23 23:30:15 [__init__.py:945] Using HummingLinearKernel for mixed-precision linear
+(Worker_TP0 pid=527) INFO 11-23 23:30:15 [compressed_tensors_wNa8.py:165] Using HummingLinearKernel for CompressedTensorsWNA8Int
+(Worker_TP0 pid=527) INFO 11-23 23:30:16 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(Worker_TP0 pid=527) INFO 11-23 23:31:02 [int_wna16.py:472] Using HummingIndexedExperts
+(Worker_TP0 pid=527) INFO 11-23 23:33:34 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8840 without CUDA graph memory profiling. To maintain the same effective KV cache size 
+(EngineCore pid=519) INFO 11-23 23:33:34 [kv_cache_utils.py:1147] GPU KV cache size: 140,928 tokens, Maximum concurrency for 4,096 tokens per request: 34.41x
+[eval] a8_r1 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.8635329795299469), 'exact_match,flexible-extract': np.float64(0.8824867323730099), 'exact_match_stderr,strict-match': 0.009455741998815537, 'exact_match_stderr,flexible-extract': 0.008870331256489965} (322.0s)
+[eval] SUMMARY {"label": "a8_r1", "model": "/cache/ckpt/moe235_qda1_w4pc_a8attn", "llm_kwargs": {"moe_backend": "humming", "linear_backend": "humming", "tensor_parallel_size": 2}, "load_s": 263.6, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.8635329795299469, "exact_match,flexible-ext
++ ev a8_r2 /cache/ckpt/moe235_qda1_w4pc_a8attn '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=a8_r2 ckpt=/cache/ckpt/moe235_qda1_w4pc_a8attn 'llm={"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2}'
++ shift 3
++ env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' python3 scripts/eval_wa.py --model /cache/ckpt/moe235_qda1_w4pc_a8attn --label a8_r2 --tasks gsm8k --gpu-mem 0.9 --llm '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2}'
++ grep -E 'MoE backend|Using .*Experts|Using Humming|Using AttentionBackend|KV cache size|\[eval\] .*gsm8k|Traceback|Error' /tmp/out/log_a8_r2.txt
++ grep -vE 'Processed prompts|Worker_TP1'
++ cut -c1-300
++ tail -12
+(Worker_TP0 pid=1062) INFO 11-23 23:40:30 [__init__.py:945] Using HummingLinearKernel for mixed-precision linear
+(Worker_TP0 pid=1062) INFO 11-23 23:40:30 [compressed_tensors_wNa8.py:165] Using HummingLinearKernel for CompressedTensorsWNA8Int
+(Worker_TP0 pid=1062) INFO 11-23 23:40:30 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(Worker_TP0 pid=1062) INFO 11-23 23:41:03 [int_wna16.py:472] Using HummingIndexedExperts
+(Worker_TP0 pid=1062) INFO 11-23 23:41:49 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8840 without CUDA graph memory profiling. To maintain the same effective KV cache size
+(EngineCore pid=1055) INFO 11-23 23:41:49 [kv_cache_utils.py:1147] GPU KV cache size: 140,928 tokens, Maximum concurrency for 4,096 tokens per request: 34.41x
+[eval] a8_r2 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.868081880212282), 'exact_match,flexible-extract': np.float64(0.8779378316906747), 'exact_match_stderr,strict-match': 0.009321265253857514, 'exact_match_stderr,flexible-extract': 0.009017054965766514} (322.6s)
+[eval] SUMMARY {"label": "a8_r2", "model": "/cache/ckpt/moe235_qda1_w4pc_a8attn", "llm_kwargs": {"moe_backend": "humming", "linear_backend": "humming", "tensor_parallel_size": 2}, "load_s": 142.7, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.868081880212282, "exact_match,flexible-extr
+
+[modal_app] exit=0 wall=2042s
