@@ -22,6 +22,8 @@
 #   bash scripts/ext_compat033.sh pdw4b   (A100-80GB:2)  44-v033-pdw4 gave W4A8C8 consumer 91.6 vs colocated 94.4
 #             (+4 / -18, p ~ 0.004) while W4A8 with a BF16 cache was +14 / -11: the C8 round once more, and Qwen3-8B with
 #             BF16 weights, BF16 cache and C8 (its own BF16 scales), to see whether a gap repeats and whether it needs W4A8
+#   bash scripts/ext_compat033.sh batchinv (A100-80GB)  batch invariance of the Linear layers (scripts/batch_invariance.py):
+#             the final W4A8 checkpoint (Humming W4A8 + CUTLASS W8A8 down_proj) and Qwen3-8B BF16 as the control
 #   bash scripts/ext_compat033.sh sdmixed1 (A100-80GB)  the same on the V1 model runner (VLLM_USE_V2_MODEL_RUNNER=0):
 #             43-v033-sdmixed showed the V2 runner's draft_model speculator (standalone_ar/speculator.py) applies
 #             speculative_config.kv_cache_dtype but not attention_backend; the V1 proposer applies both
@@ -192,4 +194,13 @@ if [ "$SUITE" = pdw4b ]; then
   pd_arm q3bf16_c16 Qwen/Qwen3-8B 29662 --llm '{}'
   pd_arm q3bf16_c8 Qwen/Qwen3-8B 29663 --env KVQ_SCALES=/cache/scales/qwen3-8b/math_per_channel_rope_pair.safetensors \
     $QK --llm "{$INT8}"
+fi
+
+if [ "$SUITE" = batchinv ]; then
+  Q=/wq/ckpt/qda2_w4pc_down8_w4a8
+  python3 scripts/batch_invariance.py --model $Q --label w4a8 \
+    --llm '{"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}}}' > $OUT/bi_w4a8.log 2>&1 \
+    || echo "FAILED: w4a8"
+  python3 scripts/batch_invariance.py --model Qwen/Qwen3-8B --label bf16 > $OUT/bi_bf16.log 2>&1 || echo "FAILED: bf16"
+  grep -h "^\[bi\]\|Traceback\|Error" $OUT/bi_w4a8.log $OUT/bi_bf16.log | cut -c1-300
 fi
