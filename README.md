@@ -40,7 +40,7 @@ The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md`
 | 3. W/A on A100 (ladder, Humming path, QDA recipes, fallback tier) | `../wa-quant/docs/LOG.md` steps 25–32, `waq/qda/` | done |
 | 4. dense W4A8C8 (accuracy, capacity, speed) | `docs/ext/w4a8c8.md` | done |
 | 5. MoE (Qwen3-30B-A3B, then 235B) | `docs/ext/moe-w4a8.md` | 30B-A3B gsm8k: BF16 89.31, W8A8 89.99, g128 W4A16 87.34, W4A8 MoE (INT8 expert inputs, Humming) 87.57 / 87.72; whole-model W4A8 and C8 running; 235B waits on the 8-GPU BF16 baseline |
-| 6. parallelism and compatibility | `docs/LOG.md` step 17 | C8 only: prefix caching, chunked prefill, ngram and draft-model spec decode, PD (ExampleConnector; NCCL with page checksums equal on 500/500 requests), TP2 / PP2 / DP2 pass; an int8 target with a BF16 draft passes on the V1 runner and fails on vLLM 0.33's default V2 runner (its draft speculator swaps the KV dtype but not the attention backend). W4A8C8: TP2 passes (paired against TP1 p = 0.16), CUDA graphs on in every run; PD running |
+| 6. parallelism and compatibility | `docs/LOG.md` step 17 | C8 only: prefix caching, chunked prefill, ngram and draft-model spec decode, PD (ExampleConnector; NCCL with page checksums equal on 500/500 requests), TP2 / PP2 / DP2 pass; an int8 target with a BF16 draft passes on the V1 runner and fails on vLLM 0.33's default V2 runner (its draft speculator swaps the KV dtype but not the attention backend). W4A8C8: TP2 passes (paired against TP1 p = 0.16), CUDA graphs on in every run; PD transfer checksums equal on 500/500 requests, accuracy under re-check (one run read consumer vs colocated +4 / −18) |
 
 ## C8 alone (first round)
 
