@@ -35,11 +35,11 @@ The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md`
 | step | write-up | state |
 |---|---|---|
 | 1. port to vLLM 0.33 (`register_kv_cache_dtype` instead of a source patch) | `docs/ext/vllm-033.md` | done; Qwen2.5-7B regression passes |
-| 2. C8 on Qwen3 (KV distribution to 32k, calibration, q groups, 32k NLL) | `docs/ext/qwen3-c8.md` | done; thinking-mode AIME running |
+| 2. C8 on Qwen3 (KV distribution to 32k, calibration, q groups, 32k NLL, thinking-mode AIME) | `docs/ext/qwen3-c8.md` | done: AIME24 avg@8 75.42 BF16 / 73.75 int8 (paired 95% CI [−6.25, +2.92]), AIME25 66.25 / 66.25; KV-bound generation about 2x faster |
 | 3. W/A on A100 (ladder, Humming path, QDA recipes, fallback tier) | `../wa-quant/docs/LOG.md` steps 25–32, `waq/qda/` | done |
 | 4. dense W4A8C8 (accuracy, capacity, speed) | `docs/ext/w4a8c8.md` | done |
-| 5. MoE (Qwen3-30B-A3B, then 235B) | `docs/ext/moe-w4a8.md` | in progress |
-| 6. parallelism and compatibility | `docs/LOG.md` step 17 | C8 only: done; W4A8 / W4A8C8 parts open |
+| 5. MoE (Qwen3-30B-A3B, then 235B) | `docs/ext/moe-w4a8.md` | 30B-A3B gsm8k: BF16 89.31, W8A8 89.99, g128 W4A16 87.34, W4A8 MoE (INT8 expert inputs, Humming) 87.57 / 87.72; whole-model W4A8 and C8 running; 235B waits on the 8-GPU BF16 baseline |
+| 6. parallelism and compatibility | `docs/LOG.md` step 17 | C8 only: prefix caching, chunked prefill, ngram and draft-model spec decode, PD (ExampleConnector; NCCL with page checksums equal on 500/500 requests), TP2 / PP2 / DP2 pass; an int8 target with a BF16 draft fails on vLLM 0.33's V2 runner (its draft speculator swaps the KV dtype but not the attention backend). W4A8C8 TP2 running |
 
 ## C8 alone (first round)
 
