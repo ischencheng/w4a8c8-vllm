@@ -1,0 +1,13 @@
+# QDA round-1 recipe of the dense task (rotate R1+R2, gptq clip hmse) on Qwen3-235B-A22B: the configuration settled on
+# 30B-A3B (waq/qda/moe_round1_w4pc.yaml), per-channel symmetric W4 everywhere (experts too), same calibration rows.
+model: Qwen/Qwen3-235B-A22B
+format: w4a16-sym-pc
+out: out
+steps:
+- rotate: {residual: true, value_heads: true}
+- gptq: {clip: hmse}
+calib:
+  file:
+    path: /lab/work/q3-8b-w4pc-prep/work/q3-8b-w4pc/data/calib.jsonl
+    samples: 128
+    seqlen: 2048
