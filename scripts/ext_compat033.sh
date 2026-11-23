@@ -19,6 +19,9 @@
 #   bash scripts/ext_compat033.sh pdw4    (A100-80GB:2)  step 6 for the final dense W4A8C8 (Qwen3-8B, QDA round 2 +
 #             down_proj W8A8, project 5's checkpoint and its own C8 scales): the NCCL PD round with checksums, W4A8 with
 #             a BF16 cache (c16) and with C8 (c8); consumer vs colocated flips on the same weights
+#   bash scripts/ext_compat033.sh pdw4b   (A100-80GB:2)  44-v033-pdw4 gave W4A8C8 consumer 91.6 vs colocated 94.4
+#             (+4 / -18, p ~ 0.004) while W4A8 with a BF16 cache was +14 / -11: the C8 round once more, and Qwen3-8B with
+#             BF16 weights, BF16 cache and C8 (its own BF16 scales), to see whether a gap repeats and whether it needs W4A8
 #   bash scripts/ext_compat033.sh sdmixed1 (A100-80GB)  the same on the V1 model runner (VLLM_USE_V2_MODEL_RUNNER=0):
 #             43-v033-sdmixed showed the V2 runner's draft_model speculator (standalone_ar/speculator.py) applies
 #             speculative_config.kv_cache_dtype but not attention_backend; the V1 proposer applies both
@@ -163,4 +166,30 @@ if [ "$SUITE" = pdw4 ]; then
     CUDA_VISIBLE_DEVICES=0 python3 scripts/pd_nccl.py --model $Q --role colocated --label w4a8_$kv --n 500 $E --llm "$L"
     python3 scripts/pd_nccl.py --role check --label w4a8_$kv
   done
+fi
+
+pd_arm() {  # label model port [pd_nccl args...]: producer + consumer over NCCL, colocated, check
+  local label=$1 model=$2 port=$3; shift 3
+  rm -rf /tmp/pd_sync
+  CUDA_VISIBLE_DEVICES=0,1 python3 scripts/pd_nccl.py --model $model --role producer --label $label --n 500 --port $port \
+    "$@" > $OUT/producer_$label.log 2>&1 &
+  local prod=$!
+  CUDA_VISIBLE_DEVICES=1,0 python3 scripts/pd_nccl.py --model $model --role consumer --label $label --n 500 --port $port \
+    "$@" > $OUT/consumer_$label.log 2>&1
+  echo "consumer exit=$?"
+  wait $prod; echo "producer exit=$? (1 at engine teardown after all sends is known, 43-v033-pdcheck)"
+  CUDA_VISIBLE_DEVICES=0 python3 scripts/pd_nccl.py --model $model --role colocated --label $label --n 500 "$@" \
+    > $OUT/colocated_$label.log 2>&1
+  python3 scripts/pd_nccl.py --role check --label $label
+}
+if [ "$SUITE" = pdw4b ]; then
+  export KVQ_PD_CHECKSUM=1 KVQ_THINKING=0
+  Q=/wq/ckpt/qda2_w4pc_down8_w4a8
+  KC='"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}}'
+  QK="--env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda"
+  pd_arm w4a8_c8_r2 $Q 29661 --env KVQ_SCALES=/cache/scales/qwen3-8b-qda2-w4a8/math_per_channel_rope_pair.safetensors \
+    $QK --llm "{$KC,$INT8}"
+  pd_arm q3bf16_c16 Qwen/Qwen3-8B 29662 --llm '{}'
+  pd_arm q3bf16_c8 Qwen/Qwen3-8B 29663 --env KVQ_SCALES=/cache/scales/qwen3-8b/math_per_channel_rope_pair.safetensors \
+    $QK --llm "{$INT8}"
 fi
