@@ -52,7 +52,8 @@ def engine_records(dp_rank, dp_size, args):
     if args.tp == args.pp == dp_size == 1:
         os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"  # no IPC for the sampled rows
     llm = LLM(args.model, enforce_eager=True, max_model_len=4096, gpu_memory_utilization=0.85, seed=0,
-              tensor_parallel_size=args.tp, pipeline_parallel_size=args.pp, enable_expert_parallel=args.ep)
+              tensor_parallel_size=args.tp, pipeline_parallel_size=args.pp, enable_expert_parallel=args.ep,
+              **json.loads(args.llm))
     llm.chat(msgs, SamplingParams(temperature=0, max_tokens=max_tokens), chat_template_kwargs=data.chat_kwargs())
     # The replica index comes from here: independent engines (dense DP) all see DP rank 0 in vLLM.
     rope_rt = llm.collective_rpc(rope.runtime_layout)[0]  # what vLLM rotates, to check the config-derived pairing
@@ -69,6 +70,8 @@ def main():
     ap.add_argument("--pp", type=int, default=1)
     ap.add_argument("--dp", type=int, default=1, help="offline data parallel engines (kvq/dp.py)")
     ap.add_argument("--ep", action="store_true", help="expert parallelism for MoE models")
+    ap.add_argument("--llm", default="{}", help="extra LLM(...) kwargs as JSON, e.g. a quantized model's "
+                    '\'{"linear_backend": "humming"}\' so calibration sees the served kernel path')
     args = ap.parse_args()
 
     if args.dp > 1:

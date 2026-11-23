@@ -1,4 +1,4 @@
-"""Static INT8 KV cache backend for vLLM 0.32.0 (registered as AttentionBackendEnum.CUSTOM).
+"""Static INT8 KV cache backend for vLLM 0.33.0 (registered as AttentionBackendEnum.CUSTOM).
 
 Run with  kv_cache_dtype="int8_static", attention_config={"backend": "CUSTOM"}  and
   KVQ_SCALES  calibrated scales (safetensors, see kvq/scales.py)
@@ -9,7 +9,7 @@ Run with  kv_cache_dtype="int8_static", attention_config={"backend": "CUSTOM"}  
   KVQ_KERNEL  "cuda" (default, kvq/cuda_kernels.py) or "torch" (the stage-6 PyTorch path)
 
 What changes compared with vLLM's Triton backend, whose metadata it reuses (the stage-6 list):
-  (a) the cache is allocated as int8 (patch: CacheDType "int8_static" -> torch.int8), so the
+  (a) the cache is allocated as int8 (kvq.vllm_plugin registers "int8_static" -> torch.int8), so the
       same memory holds twice the blocks;
   (b)/(e) do_kv_cache_update quantizes the new K/V with the static scales before writing,
       for prefill and decode alike (with smooth-K configs, K first has its mean removed);
@@ -160,6 +160,9 @@ class Int8StaticImpl(TritonAttentionImpl):
 
     def fused_output_quant_supported(self, quant_key):
         return False  # our kernels write bf16 output only
+
+    def fused_rope_kvcache_supported(self):
+        return False  # a fused RoPE + cache write would store unquantized K/V
 
     def set_static(self, static):
         assert static["k_scale"].shape[0] == self.num_kv_heads, (static["k_scale"].shape, self.num_kv_heads)
