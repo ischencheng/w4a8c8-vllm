@@ -1,0 +1,32 @@
+{
+ "label": "pair_g32_think",
+ "task": "aime25",
+ "model": "Qwen/Qwen3-8B",
+ "n_prompts": 30,
+ "n_samples": 240,
+ "accuracy": 0.6625,
+ "wall_s": 3960.3483169078827,
+ "dp": 1,
+ "gen_tokens": 4310468,
+ "truncated": 31,
+ "sampling": {
+  "temperature": 0.6,
+  "samples": 8,
+  "max_tokens": 32768
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen3-8b/math_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda"
+ ],
+ "llm": {
+  "max_model_len": 34816,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ }
+}

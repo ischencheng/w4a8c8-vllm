@@ -1,0 +1,24 @@
+{
+ "label": "bf16_think",
+ "task": "aime25",
+ "model": "Qwen/Qwen3-8B",
+ "n_prompts": 30,
+ "n_samples": 240,
+ "accuracy": 0.6625,
+ "wall_s": 7618.763555049896,
+ "dp": 1,
+ "gen_tokens": 4221342,
+ "truncated": 28,
+ "sampling": {
+  "temperature": 0.6,
+  "samples": 8,
+  "max_tokens": 32768
+ },
+ "env": [],
+ "llm": {
+  "max_model_len": 34816,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false
+ }
+}
