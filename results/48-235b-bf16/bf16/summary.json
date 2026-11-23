@@ -1,0 +1,16 @@
+{
+ "label": "bf16",
+ "model": "/__modal/volumes/vo-1EOmN56eze05kBOrMTjx7k/hf/hub/models--Qwen--Qwen3-235B-A22B/snapshots/8efa61729e24bd65b1d152b5ab5409052aa80e65",
+ "llm_kwargs": {
+  "tensor_parallel_size": 8
+ },
+ "load_s": 958.2,
+ "gsm8k": {
+  "sample_len": 1319,
+  "exact_match,strict-match": 0.865049279757392,
+  "exact_match,flexible-extract": 0.8749052312357847,
+  "exact_match_stderr,strict-match": 0.009411315282571161,
+  "exact_match_stderr,flexible-extract": 0.009112601439849655
+ },
+ "gsm8k_s": 205.0
+}

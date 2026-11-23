@@ -1,0 +1,34 @@
++ SUITE=bf16
++ M=Qwen/Qwen3-235B-A22B
++ '[' bf16 = download ']'
++ '[' bf16 = bf16 ']'
+++ python3 -c 'from huggingface_hub import snapshot_download; print(snapshot_download('\''Qwen/Qwen3-235B-A22B'\'', local_files_only=True))'
++ P=/__modal/volumes/vo-1EOmN56eze05kBOrMTjx7k/hf/hub/models--Qwen--Qwen3-235B-A22B/snapshots/8efa61729e24bd65b1d152b5ab5409052aa80e65
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
++ python3 scripts/eval_wa.py --model /__modal/volumes/vo-1EOmN56eze05kBOrMTjx7k/hf/hub/models--Qwen--Qwen3-235B-A22B/snapshots/8efa61729e24bd65b1d152b5ab5409052aa80e65 --label bf16 --tasks gsm8k --gpu-mem 0.9 --llm '{"tensor_parallel_size":8}'
++ grep -E '\[eval\]|Traceback|Error|KV cache size' /tmp/out/log_bf16.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -12
+(Worker_TP5 pid=85) INFO 11-23 21:40:27 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8855 without CUDA graph memory profiling. To maintain the same effective KV cache size a
+(Worker_TP3 pid=82) INFO 11-23 21:40:27 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8855 without CUDA graph memory profiling. To maintain the same effective KV cache size a
+(Worker_TP7 pid=89) INFO 11-23 21:40:27 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8855 without CUDA graph memory profiling. To maintain the same effective KV cache size a
+(Worker_TP1 pid=80) INFO 11-23 21:40:27 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8855 without CUDA graph memory profiling. To maintain the same effective KV cache size a
+(Worker_TP2 pid=81) INFO 11-23 21:40:27 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8855 without CUDA graph memory profiling. To maintain the same effective KV cache size a
+(Worker_TP6 pid=87) INFO 11-23 21:40:27 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8855 without CUDA graph memory profiling. To maintain the same effective KV cache size a
+(Worker_TP4 pid=83) INFO 11-23 21:40:27 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8855 without CUDA graph memory profiling. To maintain the same effective KV cache size a
+(Worker_TP0 pid=79) INFO 11-23 21:40:27 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8855 without CUDA graph memory profiling. To maintain the same effective KV cache size a
+(EngineCore pid=72) INFO 11-23 21:40:27 [kv_cache_utils.py:1147] GPU KV cache size: 297,680 tokens, Maximum concurrency for 4,096 tokens per request: 72.68x
+[eval] bf16 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.865049279757392), 'exact_match,flexible-extract': np.float64(0.8749052312357847), 'exact_match_stderr,strict-match': 0.009411315282571161, 'exact_match_stderr,flexible-extract': 0.009112601439849655} (205.0s)
+[eval] SUMMARY {"label": "bf16", "model": "/__modal/volumes/vo-1EOmN56eze05kBOrMTjx7k/hf/hub/models--Qwen--Qwen3-235B-A22B/snapshots/8efa61729e24bd65b1d152b5ab5409052aa80e65", "llm_kwargs": {"tensor_parallel_size": 8}, "load_s": 958.2, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.8650
+
+[modal_app] exit=0 wall=1210s
