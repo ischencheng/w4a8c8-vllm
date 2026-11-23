@@ -53,6 +53,17 @@ _LOCK = threading.Lock()
 _WORKER_READY = threading.Event()
 _LOADED: set[str] = set()  # loaded once and freed: a preempted request recomputes its prompt
 WAIT_LIMIT_S = 900.0  # a request whose KV never arrives is prefilled locally after this
+# KVQ_PD_CHECKSUM=1 (debug, adds syncs): the producer logs a checksum of each request's gathered pages, the consumer
+# one of the same pages read back from its own cache after loading them, so scripts/pd_nccl.py --role check can
+# confirm gather + transfer + scatter end to end.
+CHECKSUM = os.environ.get("KVQ_PD_CHECKSUM") == "1"
+
+
+def checksum(t: torch.Tensor) -> int:
+    """Position-weighted sum of the raw bytes: a byte moved to another place changes it, unlike a plain sum."""
+    b = t.contiguous().view(torch.uint8).flatten().to(torch.int64)
+    w = torch.arange(b.numel(), device=b.device, dtype=torch.int64) % 65521 + 1
+    return int((b * w).sum().item())
 
 
 def prompt_key(token_ids) -> str:
@@ -140,6 +151,8 @@ class NcclPdConnector(KVConnectorBase_V1):
         while True:
             key, buf, ready, n = self._q.get()
             ready.synchronize()  # the pages are gathered; the receiver only spins once data can flow
+            if CHECKSUM:
+                self._log(role="sent_checksum", key=key, n=n, checksum=checksum(buf))
             t_host = time.time()
             self._group.send_obj({"key": key, "shape": list(buf.shape), "dtype": str(buf.dtype).split(".")[-1],
                                   "n": n}, dst=1)
@@ -196,6 +209,9 @@ class NcclPdConnector(KVConnectorBase_V1):
                 kv = forward_context.no_compile_layers[name].kv_cache
                 kv[blk, :, off] = buf[i, : r.n]
             del buf
+            if CHECKSUM:
+                back = torch.stack([forward_context.no_compile_layers[name].kv_cache[blk, :, off] for name in self._layers])
+                self._log(role="loaded_checksum", key=r.key, n=r.n, checksum=checksum(back))
 
     def wait_for_layer_load(self, layer_name: str) -> None:
         return

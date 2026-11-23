@@ -12,6 +12,10 @@
 #   bash scripts/ext_compat033.sh two     (A100-80GB:2)
 #     TP2 and PP2: short NLL and GSM8K 1319 with flips, BF16 and int8; DP2: GSM8K 1319; PD over NCCL with our
 #     connector (kvq/pd_nccl.py), GSM8K 500
+#   bash scripts/ext_compat033.sh pdcheck  (A100-80GB:2)  the NCCL PD round again with KVQ_PD_CHECKSUM=1: every request's
+#             pages gathered on P against the same pages read back from D's cache, and consumer vs colocated flips
+#   bash scripts/ext_compat033.sh sdmixed  (A100-80GB)  int8 target + BF16 draft (0.33: the draft inherits the target's
+#             CUSTOM backend unless speculative_config names one, and CUSTOM only takes int8_static)
 set -x
 SUITE=$1
 source scripts/kvq_env.sh                 # S, CFG, OURS, INT8: the default (pair scales, q groups)
@@ -48,7 +52,7 @@ if [ "$SUITE" = one ]; then
   python3 scripts/run_eval.py --model $T --label sd_none_int8 --task gsm8k --n 500 $SD --llm "{$INT8}"
   python3 scripts/run_eval.py --model $T --label sd_bf16_bf16 --task gsm8k --n 500 --llm "{\"speculative_config\":{$DRAFT}}"
   python3 scripts/run_eval.py --model $T --label sd_int8_bf16 --task gsm8k --n 500 $SD \
-    --llm "{$INT8,\"speculative_config\":{$DRAFT,\"kv_cache_dtype\":\"auto\"}}"
+    --llm "{$INT8,\"speculative_config\":{$DRAFT,\"kv_cache_dtype\":\"auto\",\"attention_backend\":\"FLASH_ATTN\"}}"
   python3 scripts/run_eval.py --model $T --label sd_int8_int8 --task gsm8k --n 500 $SD \
     --llm "{$INT8,\"speculative_config\":{$DRAFT,\"attention_backend\":\"CUSTOM\"}}"
   summ sd_none_bf16 sd_bf16_bf16; summ sd_none_int8 sd_int8_bf16; summ sd_none_int8 sd_int8_int8
@@ -89,5 +93,34 @@ if [ "$SUITE" = two ]; then
     tail -3 $OUT/producer_$kv.log
     port=$((port + 1))
     CUDA_VISIBLE_DEVICES=0 python3 scripts/pd_nccl.py --role colocated --label $kv --n 500 $E --llm "$L"
+  done
+fi
+
+if [ "$SUITE" = sdmixed ]; then
+  T=Qwen/Qwen2.5-1.5B-Instruct
+  SD="--env KVQ_SCALES=/cache/scales/qwen2.5-1.5b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 \
+--env KVQ_KERNEL=cuda"
+  DRAFT='"method":"draft_model","model":"Qwen/Qwen2.5-0.5B-Instruct","num_speculative_tokens":4'
+  python3 scripts/run_eval.py --model $T --label sd_none_int8 --task gsm8k --n 500 $SD --llm "{$INT8}"
+  python3 scripts/run_eval.py --model $T --label sd_int8_bf16 --task gsm8k --n 500 $SD \
+    --llm "{$INT8,\"speculative_config\":{$DRAFT,\"kv_cache_dtype\":\"auto\",\"attention_backend\":\"FLASH_ATTN\"}}"
+  summ sd_none_int8 sd_int8_bf16
+fi
+
+if [ "$SUITE" = pdcheck ]; then
+  export KVQ_PD_CHECKSUM=1
+  port=29631
+  for kv in bf16 int8; do
+    if [ $kv = int8 ]; then E="$OURS"; L="{$INT8}"; else E=""; L='{}'; fi
+    rm -rf /tmp/pd_sync
+    CUDA_VISIBLE_DEVICES=0,1 python3 scripts/pd_nccl.py --role producer --label $kv --n 500 --port $port $E --llm "$L" \
+      > $OUT/producer_$kv.log 2>&1 &
+    PROD=$!
+    CUDA_VISIBLE_DEVICES=1,0 python3 scripts/pd_nccl.py --role consumer --label $kv --n 500 --port $port $E --llm "$L"
+    echo "consumer exit=$?"
+    wait $PROD; echo "producer exit=$?"
+    port=$((port + 1))
+    CUDA_VISIBLE_DEVICES=0 python3 scripts/pd_nccl.py --role colocated --label $kv --n 500 $E --llm "$L"
+    python3 scripts/pd_nccl.py --role check --label $kv
   done
 fi
