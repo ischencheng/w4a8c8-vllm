@@ -1,0 +1,38 @@
+{
+ "tokens": 188951,
+ "layers": 36,
+ "variants": [
+  "math_per_channel_max.safetensors",
+  "math_per_channel_max_smooth.safetensors",
+  "math_per_channel_q0.999_smooth.safetensors",
+  "math_per_channel_q0.9999_smooth.safetensors",
+  "math_per_head_max.safetensors",
+  "math_per_head_max_smooth.safetensors",
+  "math_per_channel_rope_pair.safetensors"
+ ],
+ "ranks": [
+  {
+   "tp_rank": 0,
+   "tp_size": 1,
+   "pp_rank": 0,
+   "pp_size": 1,
+   "dp_rank": 0,
+   "dp_size": 1,
+   "layers": 36,
+   "tokens": 188951
+  }
+ ],
+ "rope": {
+  "config": {
+   "style": "neox",
+   "rotary_dim": 128,
+   "head_dim": 128
+  },
+  "runtime": {
+   "style": "neox",
+   "rotary_dim": 128,
+   "head_dim": 128,
+   "class": "RotaryEmbedding"
+  }
+ }
+}
