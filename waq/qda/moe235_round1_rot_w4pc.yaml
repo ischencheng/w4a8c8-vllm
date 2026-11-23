@@ -1,0 +1,15 @@
+# The 235B round-1 build in two parts (moe235_round1_w4pc.yaml cannot run: its rotate keeps the 437.9 GiB BF16 model in
+# host memory, over Modal's 336 GiB per container). rotate_stream.py writes the R1+R2 rotated checkpoint (seed 0, QDA's
+# own matrices, bit-equal to QDA's rotate on 30B-A3B); this recipe runs the remaining layer step on it, one layer at a
+# time from disk. Same weights as the one-step recipe; build.json does not list rotate.
+model: /lab/work/q3-235b-rotate/rot
+format: w4a16-sym-pc
+out: out
+residency: disk
+steps:
+- gptq: {clip: hmse}
+calib:
+  file:
+    path: /lab/work/q3-8b-w4pc-prep/work/q3-8b-w4pc/data/calib.jsonl
+    samples: 128
+    seqlen: 2048
