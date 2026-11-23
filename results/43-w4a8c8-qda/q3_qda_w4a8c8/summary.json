@@ -1,0 +1,32 @@
+{
+ "label": "q3_qda_w4a8c8",
+ "model": "/wq/ckpt/qda_w4pc_w4a8",
+ "llm_kwargs": {
+  "linear_backend": "humming",
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "load_s": 205.6,
+ "gsm8k": {
+  "sample_len": 1319,
+  "exact_match,strict-match": 0.8506444275966641,
+  "exact_match,flexible-extract": 0.8551933282789992,
+  "exact_match_stderr,strict-match": 0.009818090723727283,
+  "exact_match_stderr,flexible-extract": 0.00969323479905272
+ },
+ "gsm8k_s": 100.2,
+ "mmlu": {
+  "acc": 0.7310924369747899,
+  "n": 14042
+ },
+ "mmlu_s": 341.9,
+ "wikitext": {
+  "sample_len": 62,
+  "word_perplexity,none": 13.06877959404763,
+  "byte_perplexity,none": 1.6171173290596614,
+  "bits_per_byte,none": 0.6934243565553776
+ },
+ "wikitext_s": 32.1
+}
