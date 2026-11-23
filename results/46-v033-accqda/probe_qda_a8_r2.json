@@ -1,0 +1,352 @@
+{
+ "label": "qda_a8_r2",
+ "model": "/cache/ckpt/moe_qda1_w4pc_a8attn",
+ "llm": {
+  "moe_backend": "humming",
+  "linear_backend": "humming"
+ },
+ "env": [
+  "VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}"
+ ],
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "moe": {
+  "layer": "model.layers.0.mlp.experts.routed_experts",
+  "layer_class": "RoutedExperts",
+  "quant_method": "CompressedTensorsWNA16MoEMethod",
+  "qm.wna16_backend": "WNA16MoEBackend.HUMMING",
+  "qm.input_dtype": "torch.bfloat16",
+  "qm.is_marlin": "False",
+  "qm.group_size": "-1",
+  "moe_kernel": "FusedMoEKernel",
+  "experts": "HummingIndexedExperts",
+  "humming": {
+   "w13": {
+    "from": "experts",
+    "input_quant_mode": "InputQuantizationMode.DynamicToken",
+    "should_quantize": true,
+    "a_dtype": "int8",
+    "b_dtype": "uint4"
+   },
+   "w2": {
+    "from": "experts",
+    "input_quant_mode": "InputQuantizationMode.DynamicToken",
+    "should_quantize": true,
+    "a_dtype": "int8",
+    "b_dtype": "uint4"
+   }
+  },
+  "layer.input_schemas": {
+   "w13": "HummingInputSchema(quant_method='humming', a_dtype=int8, input_scale_group_size=0, input_scale_dtype=None, input_quant_mode=None)",
+   "w2": "HummingInputSchema(quant_method='humming', a_dtype=int8, input_scale_group_size=0, input_scale_dtype=None, input_quant_mode=None)"
+  },
+  "quant_config": {
+   "quant_dtype": "int8",
+   "weight_quant_dtype": "uint4",
+   "per_act_token_quant": "True",
+   "per_out_ch_quant": "False",
+   "block_shape": "None"
+  },
+  "tensors": {
+   "w13_weight": [
+    "torch.int32",
+    [
+     128,
+     1536,
+     256
+    ]
+   ],
+   "w13_weight_scale": [
+    "torch.bfloat16",
+    [
+     128,
+     1,
+     1536
+    ]
+   ]
+  }
+ },
+ "dense_layer0": {
+  "model.layers.0.self_attn.qkv_proj": {
+   "scheme": "CompressedTensorsWNA8Int",
+   "kernel": "HummingLinearKernel",
+   "humming_input_quant": "InputQuantizationMode.DynamicToken"
+  },
+  "model.layers.0.self_attn.o_proj": {
+   "scheme": "CompressedTensorsWNA8Int",
+   "kernel": "HummingLinearKernel",
+   "humming_input_quant": "InputQuantizationMode.DynamicToken"
+  }
+ },
+ "python_calls_generate_8_tokens": {
+  "may_process_input": 768
+ },
+ "cuda_kernels_generate_8_tokens": [
+  [
+   "void humming<MmaOpClass, Shape<0u, 1536u, 2048u>, Shape<16u, 128u, 128u>, Shape<16u, 32u, 64u>, Shape<0u, 0u, 0u>, IntegerType<true, 8u>, IntegerType<false, 4u>",
+   336,
+   5666.2
+  ],
+  [
+   "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0>(void const*, void*, float const*, void*, float*, void const*, void const*, voi",
+   1536,
+   4632.6
+  ],
+  [
+   "void humming<MmaOpClass, Shape<0u, 2048u, 4096u>, Shape<16u, 64u, 256u>, Shape<16u, 32u, 64u>, Shape<0u, 0u, 0u>, IntegerType<true, 8u>, IntegerType<false, 4u>,",
+   336,
+   4616.4
+  ],
+  [
+   "void humming<MmaOpClass, Shape<0u, 5120u, 2048u>, Shape<16u, 64u, 256u>, Shape<16u, 32u, 64u>, Shape<0u, 0u, 0u>, IntegerType<true, 8u>, IntegerType<false, 4u>,",
+   336,
+   4411.5
+  ],
+  [
+   "void humming<MmaOpClass, Shape<0u, 1536u, 2048u>, Shape<16u, 256u, 128u>, Shape<16u, 32u, 128u>, Shape<0u, 0u, 0u>, IntegerType<true, 8u>, IntegerType<false, 4u",
+   48,
+   4332.6
+  ],
+  [
+   "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 64, 4, cutlass::bfl",
+   336,
+   3414.8
+  ],
+  [
+   "void humming<MmaOpClass, Shape<0u, 2048u, 768u>, Shape<16u, 256u, 64u>, Shape<16u, 32u, 64u>, Shape<0u, 0u, 0u>, IntegerType<true, 8u>, IntegerType<false, 4u>, ",
+   336,
+   3329.0
+  ],
+  [
+   "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::type vllm::fused_add_rms_norm_kernel<c10::BFloat16, 8, true>(c10::BFloat16*, long,",
+   768,
+   2977.7
+  ],
+  [
+   "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int",
+   768,
+   2931.3
+  ],
+  [
+   "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0>(__nv_bfloat16 const*, bool const*, float*, int, int*, int*, int, in",
+   384,
+   2760.8
+  ],
+  [
+   "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+   8,
+   2733.0
+  ],
+  [
+   "void humming<MmaOpClass, Shape<0u, 2048u, 768u>, Shape<16u, 256u, 128u>, Shape<16u, 32u, 128u>, Shape<0u, 0u, 0u>, IntegerType<true, 8u>, IntegerType<false, 4u>",
+   48,
+   2643.6
+  ],
+  [
+   "void vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",
+   384,
+   2128.1
+  ],
+  [
+   "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long,",
+   384,
+   1924.9
+  ],
+  [
+   "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 7, false, c",
+   336,
+   1890.6
+  ],
+  [
+   "void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*,",
+   384,
+   1437.9
+  ],
+  [
+   "moe_fused_mul_sum_kernel",
+   384,
+   1302.7
+  ],
+  [
+   "void humming<MmaOpClass, Shape<0u, 5120u, 2048u>, Shape<64u, 64u, 256u>, Shape<64u, 32u, 64u>, Shape<0u, 0u, 0u>, IntegerType<true, 8u>, IntegerType<false, 4u>,",
+   48,
+   1078.1
+  ],
+  [
+   "void humming<MmaOpClass, Shape<0u, 2048u, 4096u>, Shape<64u, 64u, 256u>, Shape<64u, 32u, 64u>, Shape<0u, 0u, 0u>, IntegerType<true, 8u>, IntegerType<false, 4u>,",
+   48,
+   1028.8
+  ],
+  [
+   "void vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",
+   384,
+   931.3
+  ],
+  [
+   "Memcpy DtoD (Device -> Device)",
+   336,
+   753.7
+  ],
+  [
+   "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::b",
+   48,
+   638.8
+  ],
+  [
+   "void cutlass::Kernel2<cutlass_80_wmma_tensorop_s161616gemm_bf16_32x32_128x1_tn_align8>(cutlass_80_wmma_tensorop_s161616gemm_bf16_32x32_128x1_tn_align8::Params)",
+   48,
+   330.3
+  ],
+  [
+   "void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, true, false, fal",
+   48,
+   195.9
+  ],
+  [
+   "_gumbel_sample_kernel",
+   8,
+   113.0
+  ],
+  [
+   "_gather_block_tables_kernel",
+   8,
+   57.2
+  ],
+  [
+   "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<2> >(at::TensorIteratorBase&",
+   8,
+   55.6
+  ],
+  [
+   "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::ArgMaxOps<float>, unsigned int, long, 4, 4> >(at::native::ReduceOp<float, at::nat",
+   8,
+   53.6
+  ],
+  [
+   "_post_update_kernel",
+   8,
+   53.1
+  ],
+  [
+   "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&",
+   8,
+   47.6
+  ],
+  [
+   "_get_num_sampled_and_rejected_kernel",
+   8,
+   47.3
+  ],
+  [
+   "_combine_sampled_and_draft_tokens_kernel",
+   8,
+   47.1
+  ],
+  [
+   "Memcpy DtoH (Device -> Pinned)",
+   16,
+   41.3
+  ],
+  [
+   "_compute_slot_mappings_kernel",
+   8,
+   36.5
+  ],
+  [
+   "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&",
+   8,
+   36.5
+  ],
+  [
+   "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned ",
+   7,
+   30.7
+  ],
+  [
+   "void at::native::_scatter_gather_elementwise_kernel<128, 8, at::native::_cuda_scatter_gather_internal_kernel<false, at::native::OpaqueType<8>, long>::operator()",
+   8,
+   29.9
+  ],
+  [
+   "_apply_write_kernel",
+   5,
+   29.4
+  ],
+  [
+   "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<int>, std::array<cha",
+   16,
+   28.4
+  ],
+  [
+   "void vllm::rms_norm_kernel<c10::BFloat16, 8, 2, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int",
+   8,
+   27.6
+  ]
+ ],
+ "text": " The answer is 391.",
+ "prompt_logprob_sum": -90.82481510444961,
+ "prompt_logprobs": [
+  null,
+  -9.332094192504883,
+  -2.513580799102783,
+  -0.012506745755672455,
+  -0.011067785322666168,
+  -0.0007818264421075583,
+  -0.004188099876046181,
+  -0.04398820921778679,
+  -0.0005819296347908676,
+  -1.9041519165039062,
+  -4.114701271057129,
+  -4.393552780151367,
+  -0.6522250771522522,
+  -0.37701931595802307,
+  -3.0345051288604736,
+  -2.681600570678711,
+  -8.410341262817383,
+  -0.06489133089780807,
+  -0.44609230756759644,
+  -2.24068546295166,
+  -1.5103150606155396,
+  -0.8329780101776123,
+  -2.9504330158233643,
+  -2.081205368041992,
+  -4.038857460021973,
+  -3.6261415481567383,
+  -0.012868340127170086,
+  -0.007516081444919109,
+  -0.0022245917934924364,
+  -0.0009136793087236583,
+  -0.14190569519996643,
+  -0.6405372023582458,
+  -0.00012051333033014089,
+  -0.00595793966203928,
+  -0.0036548261996358633,
+  -0.349327951669693,
+  -0.0023135582450777292,
+  -8.344646857949556e-07,
+  -0.09611421823501587,
+  -0.000876638398040086,
+  -3.1699650287628174,
+  -0.36081385612487793,
+  -0.007475971709936857,
+  -0.2986217737197876,
+  -7.818157196044922,
+  -0.11650514602661133,
+  -2.8817739486694336,
+  -0.48814505338668823,
+  -3.710573434829712,
+  -1.051048755645752,
+  -3.7546725273132324,
+  -2.9618544578552246,
+  -0.0030687404796481133,
+  -2.6578731536865234,
+  -1.6624287366867065,
+  -0.5200923681259155,
+  -2.1649343967437744,
+  -0.08914098888635635,
+  -0.06590098887681961,
+  -0.03289569169282913,
+  -0.00010168035078095272,
+  -5.495397272170521e-05,
+  -0.46589770913124084
+ ]
+}
