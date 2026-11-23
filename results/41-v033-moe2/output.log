@@ -1,0 +1,148 @@
++ SUITE=paths
++ C=/wq/ckpt
++ HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ MAR_INT8=VLLM_MARLIN_INPUT_DTYPE=int8
++ '[' paths = paths ']'
++ run w4ch /wq/ckpt/moe_w4ch '{}'
++ local label=w4ch ckpt=/wq/ckpt/moe_w4ch 'llm={}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/probe_moe.py --model /wq/ckpt/moe_w4ch --label w4ch --llm '{}'
++ grep '^\[probe\]' /tmp/out/probe_w4ch.log
+[probe] {"label": "w4ch", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "CompressedTensorsWNA16MoEMethod", "qm.wna16_backend": "WNA16MoEBackend.MARLIN", "qm.input_dtype": "None", "qm.is_marlin": "True", "qm.group_size": "-1", "moe_kernel": "FusedMoEKernel", "experts": "MarlinExperts", "experts.input_dtype": "None", "quant_config": {"quant_dtype": "None", "weight_quant_dtype": "int4", "per_act_token_quant": "False", "per_out_ch_quant": "False", "block_shape": "[0, -1]"}, "tensors": {"w13_weight_packed": ["torch.int32", [128, 128, 3072]], "w13_weight_scale": ["torch.bfloat16", [128, 1, 1536]], "w13_weight_shape": ["torch.bfloat16", [128, 2]]}}, "python_calls_generate_8_tokens": {}, "text": " The answer is 391.", "prompt_logprob_sum": -90.06377357183374, "top_kernels": ["void marlin_moe_wna16::Marlin<1125899906909960l, 1125899907892224l, 112589990690", "void marlin_moe_wna16::Marlin<1125899906909960l, 1125899907892224l, 112589990690", "void marlin::Marlin<1125899906909960l, 1125899907892224l, 1125899906909960l, 112", "void marlin::Marlin<1125899906909960l, 1125899907892224l, 1125899906909960l, 112", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, fal", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "void marlin::Marlin<1125899906909960l, 1125899907892224l, 1125899906909960l, 112", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "void vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, i", "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long cons"]}
++ env python3 scripts/eval_wa.py --model /wq/ckpt/moe_w4ch --label w4ch --tasks gsm8k --llm '{}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_w4ch.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=236) INFO 11-23 09:21:31 [int_wna16.py:356] Using 'MARLIN' WNA16 MoE backend.
+(EngineCore pid=236) INFO 11-23 09:21:43 [int_wna16.py:472] Using MarlinExperts
+[eval] w4ch gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.8749052312357847), 'exact_match,flexible-extract': np.float64(0.8703563305534496), 'exact_match_stderr,strict-match': 0.009112601439849646, 'exact_match_stderr,flexible-extract': 0.009252657757825555} (175.5s)
+[eval] SUMMARY {"label": "w4ch", "model": "/wq/ckpt/moe_w4ch", "llm_kwargs": {}, "load_s": 146.7, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.8749052312357847, "exact_match,flexible-extract": 0.8703563305534496, "exact_match_stderr,strict-match": 0.009112601439849646, "exact_match_st
++ run w4ch_marlin_int8 /wq/ckpt/moe_w4ch '{"moe_backend":"marlin"}' VLLM_MARLIN_INPUT_DTYPE=int8
++ local label=w4ch_marlin_int8 ckpt=/wq/ckpt/moe_w4ch 'llm={"moe_backend":"marlin"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/probe_moe.py --model /wq/ckpt/moe_w4ch --label w4ch_marlin_int8 --llm '{"moe_backend":"marlin"}' --env VLLM_MARLIN_INPUT_DTYPE=int8
++ echo 'PROBE FAILED: w4ch_marlin_int8'
+PROBE FAILED: w4ch_marlin_int8
++ grep -E 'Error|error|assert|Traceback' /tmp/out/probe_w4ch_marlin_int8.log
++ grep -v 'Processed prompts'
++ tail -15
+[rank0]: Traceback (most recent call last):
+[rank0]: TypeError: unsupported operand type(s) for *: 'Tensor' and 'NoneType'
++ return
++ run w4ch_humming_int8 /wq/ckpt/moe_w4ch '{"quantization":"humming"}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=w4ch_humming_int8 ckpt=/wq/ckpt/moe_w4ch 'llm={"quantization":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/probe_moe.py --model /wq/ckpt/moe_w4ch --label w4ch_humming_int8 --llm '{"quantization":"humming"}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ echo 'PROBE FAILED: w4ch_humming_int8'
+PROBE FAILED: w4ch_humming_int8
++ grep -E 'Error|error|assert|Traceback' /tmp/out/probe_w4ch_humming_int8.log
++ grep -v 'Processed prompts'
++ tail -15
+[rank0]: Traceback (most recent call last):
+[rank0]: TypeError: RowvLLMParameter.__init__() missing 1 required positional argument: 'input_dim'
++ return
++ python3 scripts/make_moe_proxy.py --src /wq/ckpt/moe_w4ch --dst /cache/ckpt/moe_w4ch_int8proxy --like /wq/ckpt/moe_w8a8
++ tail -3 /tmp/out/make_proxy.log
+[proxy] wrote model-00007.safetensors: 5373 tensors, 4.00 GiB
+[proxy] wrote model-00008.safetensors: 1423 tensors, 1.06 GiB
+[proxy] {"src": "/wq/ckpt/moe_w4ch", "like": "/wq/ckpt/moe_w8a8", "tensors": 37491, "checked_against_like": 37491, "converted": "pack-quantized W4 channel -> int-quantized int8 values in [-8, 7] + W8A8 config"}
++ run w4ch_int8proxy /cache/ckpt/moe_w4ch_int8proxy '{}'
++ local label=w4ch_int8proxy ckpt=/cache/ckpt/moe_w4ch_int8proxy 'llm={}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/probe_moe.py --model /cache/ckpt/moe_w4ch_int8proxy --label w4ch_int8proxy --llm '{}'
++ grep '^\[probe\]' /tmp/out/probe_w4ch_int8proxy.log
+[probe] {"label": "w4ch_int8proxy", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "CompressedTensorsW8A8Int8MoEMethod", "moe_kernel": "FusedMoEKernel", "experts": "TritonExperts", "quant_config": {"quant_dtype": "torch.int8", "weight_quant_dtype": "torch.int8", "per_act_token_quant": "True", "per_out_ch_quant": "False", "block_shape": "None"}, "tensors": {"w13_weight": ["torch.int8", [128, 1536, 2048]], "w13_weight_scale": ["torch.float32", [128, 1536, 1]]}}, "python_calls_generate_8_tokens": {}, "text": " The answer is 391.", "prompt_logprob_sum": -100.08218932480668, "top_kernels": ["fused_moe_kernel", "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, fal", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 ", "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith", "_per_token_quant_int8", "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bflo", "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long cons"]}
++ env python3 scripts/eval_wa.py --model /cache/ckpt/moe_w4ch_int8proxy --label w4ch_int8proxy --tasks gsm8k --llm '{}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_w4ch_int8proxy.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=827) INFO 11-23 09:31:56 [int8.py:166] Using TRITON Int8 MoE backend out of potential backends: ['TRITON', 'HUMMING', 'CPU'].
+[eval] w4ch_int8proxy gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.8786959818043972), 'exact_match,flexible-extract': np.float64(0.8597422289613343), 'exact_match_stderr,strict-match': 0.008992888497275585, 'exact_match_stderr,flexible-extract': 0.009565108281428664} (183.6s)
+[eval] SUMMARY {"label": "w4ch_int8proxy", "model": "/cache/ckpt/moe_w4ch_int8proxy", "llm_kwargs": {}, "load_s": 145.4, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.8786959818043972, "exact_match,flexible-extract": 0.8597422289613343, "exact_match_stderr,strict-match": 0.008992888497
++ run w8a8 /wq/ckpt/moe_w8a8 '{}'
++ local label=w8a8 ckpt=/wq/ckpt/moe_w8a8 'llm={}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/probe_moe.py --model /wq/ckpt/moe_w8a8 --label w8a8 --llm '{}'
++ grep '^\[probe\]' /tmp/out/probe_w8a8.log
+[probe] {"label": "w8a8", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "CompressedTensorsW8A8Int8MoEMethod", "moe_kernel": "FusedMoEKernel", "experts": "TritonExperts", "quant_config": {"quant_dtype": "torch.int8", "weight_quant_dtype": "torch.int8", "per_act_token_quant": "True", "per_out_ch_quant": "False", "block_shape": "None"}, "tensors": {"w13_weight": ["torch.int8", [128, 1536, 2048]], "w13_weight_scale": ["torch.float32", [128, 1536, 1]]}}, "python_calls_generate_8_tokens": {}, "text": " The answer is 391.", "prompt_logprob_sum": -108.31312622511723, "top_kernels": ["fused_moe_kernel", "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, fal", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 ", "void cutlass::Kernel2<enable_sm80_to_sm89<cutlass::gemm::kernel::DefaultGemmWith", "_per_token_quant_int8", "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bflo", "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long cons"]}
++ env python3 scripts/eval_wa.py --model /wq/ckpt/moe_w8a8 --label w8a8 --tasks gsm8k --llm '{}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_w8a8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=1183) INFO 11-23 09:39:14 [int8.py:166] Using TRITON Int8 MoE backend out of potential backends: ['TRITON', 'HUMMING', 'CPU'].
+[eval] w8a8 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.8999241849886277), 'exact_match,flexible-extract': np.float64(0.8605003790750568), 'exact_match_stderr,strict-match': 0.008266274528685629, 'exact_match_stderr,flexible-extract': 0.00954342668719127} (190.5s)
+[eval] SUMMARY {"label": "w8a8", "model": "/wq/ckpt/moe_w8a8", "llm_kwargs": {}, "load_s": 150.7, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.8999241849886277, "exact_match,flexible-extract": 0.8605003790750568, "exact_match_stderr,strict-match": 0.008266274528685629, "exact_match_st
++ run w4a16 /wq/ckpt/moe_w4a16 '{}'
++ local label=w4a16 ckpt=/wq/ckpt/moe_w4a16 'llm={}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/probe_moe.py --model /wq/ckpt/moe_w4a16 --label w4a16 --llm '{}'
++ grep '^\[probe\]' /tmp/out/probe_w4a16.log
+[probe] {"label": "w4a16", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "CompressedTensorsWNA16MoEMethod", "qm.wna16_backend": "WNA16MoEBackend.MARLIN", "qm.input_dtype": "None", "qm.is_marlin": "True", "qm.group_size": "128", "moe_kernel": "FusedMoEKernel", "experts": "MarlinExperts", "experts.input_dtype": "None", "quant_config": {"quant_dtype": "None", "weight_quant_dtype": "int4", "per_act_token_quant": "False", "per_out_ch_quant": "False", "block_shape": "[0, 128]"}, "tensors": {"w13_weight_packed": ["torch.int32", [128, 128, 3072]], "w13_weight_scale": ["torch.bfloat16", [128, 16, 1536]], "w13_weight_shape": ["torch.bfloat16", [128, 2]]}}, "python_calls_generate_8_tokens": {}, "text": " The answer is 391.", "prompt_logprob_sum": -92.34166031188943, "top_kernels": ["void marlin_moe_wna16::Marlin<1125899906909960l, 1125899907892224l, 112589990690", "void marlin::Marlin<1125899906909960l, 1125899907892224l, 1125899906909960l, 112", "void marlin::Marlin<1125899906909960l, 1125899907892224l, 1125899906909960l, 112", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, fal", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "void marlin::Marlin<1125899906909960l, 1125899907892224l, 1125899906909960l, 112", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "void vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, i", "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long cons", "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bflo"]}
++ env python3 scripts/eval_wa.py --model /wq/ckpt/moe_w4a16 --label w4a16 --tasks gsm8k --llm '{}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_w4a16.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=1539) INFO 11-23 09:46:50 [int_wna16.py:356] Using 'MARLIN' WNA16 MoE backend.
+(EngineCore pid=1539) INFO 11-23 09:47:03 [int_wna16.py:472] Using MarlinExperts
+[eval] w4a16 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.8733889310083397), 'exact_match,flexible-extract': np.float64(0.8741470811220622), 'exact_match_stderr,strict-match': 0.009159715283081089, 'exact_match_stderr,flexible-extract': 0.009136212598406317} (172.2s)
+[eval] SUMMARY {"label": "w4a16", "model": "/wq/ckpt/moe_w4a16", "llm_kwargs": {}, "load_s": 141.2, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.8733889310083397, "exact_match,flexible-extract": 0.8741470811220622, "exact_match_stderr,strict-match": 0.009159715283081089, "exact_match_
++ run w4a16_marlin_int8 /wq/ckpt/moe_w4a16 '{"moe_backend":"marlin"}' VLLM_MARLIN_INPUT_DTYPE=int8
++ local label=w4a16_marlin_int8 ckpt=/wq/ckpt/moe_w4a16 'llm={"moe_backend":"marlin"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/probe_moe.py --model /wq/ckpt/moe_w4a16 --label w4a16_marlin_int8 --llm '{"moe_backend":"marlin"}' --env VLLM_MARLIN_INPUT_DTYPE=int8
++ grep '^\[probe\]' /tmp/out/probe_w4a16_marlin_int8.log
+[probe] {"label": "w4a16_marlin_int8", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "CompressedTensorsWNA16MoEMethod", "qm.wna16_backend": "WNA16MoEBackend.MARLIN", "qm.input_dtype": "torch.int8", "qm.is_marlin": "True", "qm.group_size": "128", "moe_kernel": "FusedMoEKernel", "experts": "MarlinExperts", "experts.input_dtype": "torch.int8", "quant_config": {"quant_dtype": "None", "weight_quant_dtype": "int4", "per_act_token_quant": "False", "per_out_ch_quant": "False", "block_shape": "[0, 128]"}, "tensors": {"w13_weight_packed": ["torch.int32", [128, 128, 3072]], "w13_weight_scale": ["torch.bfloat16", [128, 16, 1536]], "w13_weight_shape": ["torch.bfloat16", [128, 2]], "w13_input_global_scale": ["torch.float32", []]}}, "python_calls_generate_8_tokens": {"marlin_quant_input[torch.int8]": 768}, "text": " Th\u1ea3o//{{)\u0623\u0647\u062f [...]\n\n\u0623\u0647\u062f ...\n###", "prompt_logprob_sum": -1099.6921672821045, "top_kernels": ["void marlin_moe_wna16::Marlin<1125899906909952l, 1125899907892224l, 112589990690", "void marlin_moe_wna16::Marlin<1125899906909952l, 1125899907892224l, 112589990690", "void marlin::Marlin<1125899906909952l, 1125899907892224l, 1125899906909960l, 112", "void marlin::Marlin<1125899906909952l, 1125899907892224l, 1125899906909960l, 112", "_per_token_quant_int8", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, fal", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "void vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, i", "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vll"]}
++ env VLLM_MARLIN_INPUT_DTYPE=int8 python3 scripts/eval_wa.py --model /wq/ckpt/moe_w4a16 --label w4a16_marlin_int8 --tasks gsm8k --llm '{"moe_backend":"marlin"}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_w4a16_marlin_int8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=1876) INFO 11-23 09:53:44 [int_wna16.py:313] Using 'MARLIN' WNA16 MoE backend.
+(EngineCore pid=1876) INFO 11-23 09:53:57 [int_wna16.py:472] Using MarlinExperts
+[eval] w4a16_marlin_int8 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.0), 'exact_match,flexible-extract': np.float64(0.000758150113722517), 'exact_match_stderr,strict-match': 0.0, 'exact_match_stderr,flexible-extract': 0.0007581501137225419} (146.7s)
+[eval] SUMMARY {"label": "w4a16_marlin_int8", "model": "/wq/ckpt/moe_w4a16", "llm_kwargs": {"moe_backend": "marlin"}, "load_s": 199.1, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.0, "exact_match,flexible-extract": 0.000758150113722517, "exact_match_stderr,strict-match": 0.0, "exact_m
++ run w4a16_humming_int8 /wq/ckpt/moe_w4a16 '{"moe_backend":"humming"}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=w4a16_humming_int8 ckpt=/wq/ckpt/moe_w4a16 'llm={"moe_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/probe_moe.py --model /wq/ckpt/moe_w4a16 --label w4a16_humming_int8 --llm '{"moe_backend":"humming"}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ grep '^\[probe\]' /tmp/out/probe_w4a16_humming_int8.log
+[probe] {"label": "w4a16_humming_int8", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "CompressedTensorsWNA16MoEMethod", "qm.wna16_backend": "WNA16MoEBackend.HUMMING", "qm.input_dtype": "torch.bfloat16", "qm.is_marlin": "False", "qm.group_size": "128", "moe_kernel": "FusedMoEKernel", "experts": "HummingIndexedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}, "w2": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}}, "layer.input_schemas": {"w13": "HummingInputSchema(quant_method='humming', a_dtype=int8, input_scale_group_size=0, input_scale_dtype=None, input_quant_mode=None)", "w2": "HummingInputSchema(quant_method='humming', a_dtype=int8, input_scale_group_size=0, input_scale_dtype=None, input_quant_mode=None)"}, "quant_config": {"quant_dtype": "int8", "weight_quant_dtype": "uint4", "per_act_token_quant": "True", "per_out_ch_quant": "False", "block_shape": "None"}, "tensors": {"w13_weight": ["torch.int32", [128, 1536, 256]], "w13_weight_scale": ["torch.bfloat16", [128, 16, 1536]]}}, "python_calls_generate_8_tokens": {"may_process_input": 768}, "text": " The answer is 391.", "prompt_logprob_sum": -102.46450829097012, "top_kernels": ["void humming<MmaOpClass, Shape<0u, 2048u, 768u>, Shape<16u, 128u, 64u>, Shape<16", "void humming<MmaOpClass, Shape<0u, 1536u, 2048u>, Shape<16u, 64u, 128u>, Shape<1", "void humming<MmaOpClass, Shape<0u, 1536u, 2048u>, Shape<16u, 128u, 64u>, Shape<1", "void marlin::Marlin<1125899906909960l, 1125899907892224l, 1125899906909960l, 112", "void marlin::Marlin<1125899906909960l, 1125899907892224l, 1125899906909960l, 112", "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn", "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, fal", "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::ty", "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloa", "void marlin::Marlin<1125899906909960l, 1125899907892224l, 1125899906909960l, 112", "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::Sc", "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0"]}
++ env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' python3 scripts/eval_wa.py --model /wq/ckpt/moe_w4a16 --label w4a16_humming_int8 --tasks gsm8k --llm '{"moe_backend":"humming"}'
++ grep -E 'MoE backend|Using .*Experts|Humming|\[eval\]|Traceback|Error' /tmp/out/log_w4a16_humming_int8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -20
+(EngineCore pid=2281) INFO 11-23 10:01:24 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(EngineCore pid=2281) INFO 11-23 10:01:37 [int_wna16.py:472] Using HummingIndexedExperts
+[eval] w4a16_humming_int8 gsm8k: {'sample_len': 1319, 'exact_match,strict-match': np.float64(0.8756633813495072), 'exact_match,flexible-extract': np.float64(0.8756633813495072), 'exact_match_stderr,strict-match': 0.00908888096202847, 'exact_match_stderr,flexible-extract': 0.00908888096202847} (161.4
+[eval] SUMMARY {"label": "w4a16_humming_int8", "model": "/wq/ckpt/moe_w4a16", "llm_kwargs": {"moe_backend": "humming"}, "load_s": 154.2, "gsm8k": {"sample_len": 1319, "exact_match,strict-match": 0.8756633813495072, "exact_match,flexible-extract": 0.8756633813495072, "exact_match_stderr,strict-match"
+
+[modal_app] exit=0 wall=2860s
