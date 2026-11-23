@@ -33,6 +33,27 @@ The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md`
 - At small batch the weights dominate the bytes read and W4A8 halves the step; at large batch x long context the KV
   dominates and C8 does most of the work (`../wa-quant/docs/tables/decode_bytes.md`).
 
+## MoE W4A8C8 (Qwen3-235B-A22B, A100-SXM4-80GB; `docs/ext/moe-w4a8.md` sections 10–11)
+
+Whole-model channelwise W4 from QDA's round-1 recipe (rotation + GPTQ hmse; the 235B rotation runs shard by shard,
+`waq/qda/README.md`), attention on Humming W4A8, experts on Humming with INT8 inputs, C8 recalibrated on the
+rotated model. gsm8k 5-shot strict on all 1319 questions, each run paired per question with the BF16 run; runs of
+one configuration averaged per question, 95% interval from a bootstrap over questions.
+
+| | GPUs | weights per GPU | KV tokens | gsm8k strict | vs BF16 (95% CI) |
+|---|---|---|---|---|---|
+| BF16 | 8 (TP8) | 54.92 GiB | 297,680 | 86.50 | |
+| W4A16 (Marlin) | 2 (TP2) | 55.92 GiB | 136,768 | 86.28 | −0.23 [−2.12, +1.67] |
+| W4A8 | 2 (TP2) | 55.92 GiB | 140,928 | 86.35, 86.81 | +0.08 [−1.67, +1.82] |
+| **W4A8C8** | 2 (TP2) | 55.92 GiB | 282,000 | 85.97, 86.28 | **−0.38 [−2.12, +1.36]** |
+
+- W4A8C8 serves the 235B on a quarter of the GPUs with about the same KV room, and its gsm8k cannot be told apart
+  from BF16; C8 on top of W4A8 is −0.45 [−1.71, +0.76]. The same configuration run twice flips 68–72 questions each
+  way, against 160–175 for any configuration against BF16.
+- On 30B-A3B the same layout is −1.16 [−2.27, −0.02] (four runs over two QDA recipes; plain GPTQ −2.08). The two
+  intervals overlap, so this does not show the 235B tolerates quantization better.
+- Only gsm8k was read on the 235B, and no speed was measured on it.
+
 ## Steps of the plan
 
 | step | write-up | state |
@@ -41,7 +62,7 @@ The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md`
 | 2. C8 on Qwen3 (KV distribution to 32k, calibration, q groups, 32k NLL, thinking-mode AIME) | `docs/ext/qwen3-c8.md` | done: AIME24 avg@8 75.42 BF16 / 73.75 int8 (paired 95% CI [−6.25, +2.92]), AIME25 66.25 / 66.25; KV-bound generation about 2x faster |
 | 3. W/A on A100 (ladder, Humming path, QDA recipes, fallback tier) | `../wa-quant/docs/LOG.md` steps 25–32, `waq/qda/` | done |
 | 4. dense W4A8C8 (accuracy, capacity, speed) | `docs/ext/w4a8c8.md` | done |
-| 5. MoE (Qwen3-30B-A3B, then 235B) | `docs/ext/moe-w4a8.md` | 30B-A3B whole-model channelwise W4A8C8 (attention and experts on Humming with INT8 inputs) with QDA weights: gsm8k about 1.1 points under BF16 89.31 (four readings over two QDA recipes, −1.16 [−2.27, −0.02]; plain GPTQ −2.08 [−3.45, −0.76]); C8's cost inside the noise; weights 56.88 → 15.21 GiB, KV 8.7x, prefill time −31% (2.35 → 1.62 s, about 1.45x), decode step time at batch 64 −55% (29.3 → 13.2 ms, about 2.2x). 235B (Qwen3-235B-A22B): BF16 baseline measured on 8x A100-80GB, TP8 (gsm8k strict 86.50, stderr 0.94; flexible 87.49; 54.92 GiB weights and 297,680 KV tokens per card at 0.9 memory, 4k context), kept as the paired baseline for its W4A8C8, which is next |
+| 5. MoE (Qwen3-30B-A3B, then 235B) | `docs/ext/moe-w4a8.md` | done. 30B-A3B whole-model channelwise W4A8C8 (attention and experts on Humming with INT8 inputs) with QDA weights: gsm8k about 1.1 points under BF16 89.31 (four readings over two QDA recipes, −1.16 [−2.27, −0.02]; plain GPTQ −2.08 [−3.45, −0.76]); C8's cost inside the noise; weights 56.88 → 15.21 GiB, KV 8.7x, prefill time −31% (2.35 → 1.62 s, about 1.45x), decode step time at batch 64 −55% (29.3 → 13.2 ms, about 2.2x). 235B (Qwen3-235B-A22B): W4A8C8 on 2x A100 against BF16 on 8x, gsm8k strict 86.13 (two runs) vs 86.50, −0.38 [−2.12, +1.36]; KV 282,000 vs 297,680 tokens (table above) |
 | 6. parallelism and compatibility | `docs/LOG.md` step 17 | C8 only: prefix caching, chunked prefill, ngram and draft-model spec decode, PD (ExampleConnector; NCCL with page checksums equal on 500/500 requests), TP2 / PP2 / DP2 pass; an int8 target with a BF16 draft passes on the V1 runner and fails on vLLM 0.33's default V2 runner (its draft speculator swaps the KV dtype but not the attention backend). W4A8C8: TP2 passes (paired against TP1 p = 0.16), CUDA graphs on in every run; PD passes (page checksums equal on 1000/1000 requests over two runs; consumer vs colocated +18 / −25 combined, inside the flips of one configuration run twice) |
 
 ## C8 alone (first round)
