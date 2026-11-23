@@ -26,6 +26,9 @@
 #                                   BF16 + C8, channel W4A8 (whole) + C8; paired flips (flips_wa.py)
 #   bash scripts/ext_moe.sh speed4  the speed table again, two interleaved rounds, plus channel Humming W4A16, the
 #                                   whole-model channel W4A8 and it + C8 (run after acc4: needs its scales)
+#   bash scripts/ext_moe.sh prof    where an engine step's time goes (profile_moe.py: prefill steps and 12 decode steps
+#                                   of 64 x 1024-token prompts; profile_moe_analyze.py): BF16, Humming W4A16 (g128),
+#                                   Humming W4A8 MoE only (g128), whole-model channel W4A8
 set -x
 SUITE=$1
 C=/wq/ckpt
@@ -152,4 +155,23 @@ if [ "$SUITE" = speed4 ]; then
     bench w4ch_a8_c8_r$r $A8 "$HUM_ALL_C8" "$HUM_INT8" $(c8env qwen3-30b-a3b-w4ch-a8)
   done
   restore_assert
+fi
+
+if [ "$SUITE" = prof ]; then
+  drop_assert; make_a8
+  prof() {  # label checkpoint llm-json [ENV=value ...]
+    local label=$1 ckpt=$2 llm=$3; shift 3
+    local envs=()
+    for kv in "$@"; do envs+=(--env "$kv"); done
+    python3 scripts/profile_moe.py --model $ckpt --label $label --llm "$llm" \
+      "${envs[@]}" > $OUT/prof_$label.log 2>&1 || echo "PROFILE FAILED: $label"
+    grep -E "^\[profile_moe\]|Traceback|Error" $OUT/prof_$label.log | cut -c1-400 | tail -4
+  }
+  prof bf16 $BF16 '{}'
+  prof w4a16_humming $C/moe_w4a16 "$HUM_ALL"
+  prof w4a16_humming_int8 $C/moe_w4a16 "$HUM_ALL" "$HUM_INT8"
+  prof w4ch_a8 $A8 "$HUM_ALL" "$HUM_INT8"
+  restore_assert
+  python3 scripts/profile_moe_analyze.py $OUT --json $OUT/profile_moe_summary.json > $OUT/profile_moe_summary.txt
+  grep -E "^== |by_category|kernel_sum|gpu_busy|\"steps\"" -A0 $OUT/profile_moe_summary.txt | head -60
 fi
