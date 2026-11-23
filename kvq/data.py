@@ -1,4 +1,10 @@
-"""Datasets and chat prompts shared by capture, calibration and evaluation."""
+"""Datasets and chat prompts shared by capture, calibration and evaluation.
+
+KVQ_THINKING=0 / 1 sets the chat template's enable_thinking (Qwen3: the template thinks by default, and a
+thinking answer does not fit the 512 / 1024-token budgets of calibration and GSM8K); unset leaves the
+template's default, and templates without the variable (Qwen2.5) ignore it.
+"""
+import os
 import random
 
 from datasets import load_dataset
@@ -18,6 +24,12 @@ def gsm8k(n=None, seed=0):
     if n is not None:
         rows = random.Random(seed).sample(rows, n)
     return rows
+
+
+def chat_kwargs():
+    """chat_template_kwargs for LLM.chat / apply_chat_template (see the module docstring)."""
+    v = os.environ.get("KVQ_THINKING")
+    return {} if v is None else {"enable_thinking": v == "1"}
 
 
 def math_messages(question):

@@ -30,7 +30,7 @@ def main():
     # replays the kernels without calling back into Python.
     llm = LLM(args.model, enforce_eager=True, max_model_len=4096, gpu_memory_utilization=0.85, seed=0)
     outs = llm.chat([data.math_messages(r["question"]) for r in rows],
-                    SamplingParams(temperature=0, max_tokens=args.max_tokens))
+                    SamplingParams(temperature=0, max_tokens=args.max_tokens), chat_template_kwargs=data.chat_kwargs())
     cap = llm.collective_rpc(capture.collect)[0]
 
     root = f"/cache/kv_capture/{args.tag}"

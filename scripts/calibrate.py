@@ -53,7 +53,7 @@ def engine_records(dp_rank, dp_size, args):
         os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"  # no IPC for the sampled rows
     llm = LLM(args.model, enforce_eager=True, max_model_len=4096, gpu_memory_utilization=0.85, seed=0,
               tensor_parallel_size=args.tp, pipeline_parallel_size=args.pp, enable_expert_parallel=args.ep)
-    llm.chat(msgs, SamplingParams(temperature=0, max_tokens=max_tokens))
+    llm.chat(msgs, SamplingParams(temperature=0, max_tokens=max_tokens), chat_template_kwargs=data.chat_kwargs())
     # The replica index comes from here: independent engines (dense DP) all see DP rank 0 in vLLM.
     rope_rt = llm.collective_rpc(rope.runtime_layout)[0]  # what vLLM rotates, to check the config-derived pairing
     return [{**r, "dp_rank": dp_rank, "dp_size": dp_size, "rope": rope_rt} for r in llm.collective_rpc(capture.collect)]
