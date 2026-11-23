@@ -1,0 +1,31 @@
+{
+ "label": "q3_c8",
+ "model": "Qwen/Qwen3-8B",
+ "llm_kwargs": {
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "load_s": 245.1,
+ "gsm8k": {
+  "sample_len": 1319,
+  "exact_match,strict-match": 0.8718726307808946,
+  "exact_match,flexible-extract": 0.8749052312357847,
+  "exact_match_stderr,strict-match": 0.009206398549980031,
+  "exact_match_stderr,flexible-extract": 0.00911260143984965
+ },
+ "gsm8k_s": 130.8,
+ "mmlu": {
+  "acc": 0.7479703745905142,
+  "n": 14042
+ },
+ "mmlu_s": 456.1,
+ "wikitext": {
+  "sample_len": 62,
+  "word_perplexity,none": 12.726049565282056,
+  "byte_perplexity,none": 1.6091007127610155,
+  "bits_per_byte,none": 0.6862546264054987
+ },
+ "wikitext_s": 43.2
+}
