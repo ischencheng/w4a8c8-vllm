@@ -1,0 +1,24 @@
+{
+ "label": "fa2_n500",
+ "task": "gsm8k",
+ "model": "Qwen/Qwen2.5-7B-Instruct",
+ "n_prompts": 500,
+ "n_samples": 500,
+ "accuracy": 0.93,
+ "wall_s": 72.3191397190094,
+ "dp": 1,
+ "gen_tokens": 146736,
+ "truncated": 0,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false
+ }
+}

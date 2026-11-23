@@ -1,0 +1,20 @@
+{
+ "label": "int8_chunk512",
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel_qgroup32"
+ ],
+ "nll": {
+  "gsm8k": 0.07137568344836102,
+  "aime24": 0.06323927729442531
+ },
+ "tokens": {
+  "gsm8k": 57864,
+  "aime24": 31140
+ },
+ "ppl": {
+  "gsm8k": 1.0739846283364578,
+  "aime24": 1.0652817064626419
+ }
+}
