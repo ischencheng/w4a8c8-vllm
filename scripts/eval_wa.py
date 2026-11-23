@@ -66,7 +66,8 @@ def main():
             continue
         res = simple_evaluate(model=lm, tasks=["mmlu" if task == "mmlu_lmeval" else task],
                               num_fewshot=TASKS[task], limit=a.limit,
-                              log_samples=task == "mmlu_lmeval", bootstrap_iters=1000 if task == "gsm8k" else 0)
+                              log_samples=task in ("mmlu_lmeval", "gsm8k"),
+                              bootstrap_iters=1000 if task == "gsm8k" else 0)
         summary[task] = pick(res, "mmlu" if task == "mmlu_lmeval" else task)
         if task == "mmlu_lmeval":  # per-doc predictions, to check waq/mmlu_fast.py against
             preds = []
@@ -76,6 +77,11 @@ def main():
                     preds.append([sub, smp["doc_id"], max(range(len(ll)), key=lambda i: float(ll[i])),
                                   int(smp["target"])])
             json.dump(preds, open(out_dir / "mmlu_lmeval_preds.json", "w"))
+        if task == "gsm8k":  # per-question correctness, for paired flip counts (scripts/flips_wa.py)
+            per_q = {}
+            for smp in res["samples"]["gsm8k"]:
+                per_q.setdefault(smp["doc_id"], {})[smp["filter"]] = smp["exact_match"]
+            json.dump(per_q, open(out_dir / "gsm8k_per_question.json", "w"))
         summary[f"{task}_s"] = round(time.time() - t1, 1)
         print(f"[eval] {a.label} {task}: {summary[task]} ({summary[f'{task}_s']}s)", flush=True)
         json.dump(res["results"], open(out_dir / f"{task}.json", "w"), indent=1, default=str)
