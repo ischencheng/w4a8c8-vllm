@@ -1,0 +1,261 @@
++ SUITE=speed4
++ C=/wq/ckpt
++ HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ MAR_INT8=VLLM_MARLIN_INPUT_DTYPE=int8
++ '[' speed4 = paths ']'
++ BF16=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ HUM_ALL='{"moe_backend":"humming","linear_backend":"humming"}'
++ '[' speed4 = full ']'
++ '[' speed4 = speed ']'
++ A8=/cache/ckpt/moe_w4ch_a8attn
++ SC=/cache/scales
++ C8LLM='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ HUM_ALL_C8='{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ '[' speed4 = acc4 ']'
++ '[' speed4 = speed4 ']'
++ drop_assert
+++ python3 -c 'import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_wna16 as m; print(m.__file__)'
+W1123 17:31:58.921000 8 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1123 17:31:58.922000 8 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1123 17:31:58.922000 8 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
++ F=/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ cp /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py /tmp/wna16_orig.py
++ sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_moe.sh, test only/' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_moe.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+1
++ make_a8
++ '[' -f /cache/ckpt/moe_w4ch_a8attn/DONE ']'
++ tail -1 /tmp/out/make_a8attn.log
++ for r in 1 2
++ bench bf16_r1 /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 '{}'
++ local label=bf16_r1 ckpt=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 'llm={}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/bench_e2e.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16_r1 --points 1024:1,16,64,256 --out-len 128 --llm '{}'
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_bf16_r1.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.07954694299999687, "total_s": 1.0411346239999943, "tpot_ms": 7.571556543307067, "tpot_req_ms": 7.636956535433041, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.6205491240000072, "total_s": 2.728614979000014, "tpot_ms": 16.598943740157534, "tpot_req_ms": 17.710756777559038, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 2.3453186410000058, "total_s": 6.066887026000018, "tpot_ms": 29.303688070866237, "tpot_req_ms": 36.31690067322836, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 9.248329545000018, "total_s": 22.954874249, "tpot_ms": 107.92554885039355, "tpot_req_ms": 69.72143435642224, "kv_limited": true}
++ bench w4a16_marlin_r1 /wq/ckpt/moe_w4a16 '{}'
++ local label=w4a16_marlin_r1 ckpt=/wq/ckpt/moe_w4a16 'llm={}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/bench_e2e.py --model /wq/ckpt/moe_w4a16 --label w4a16_marlin_r1 --points 1024:1,16,64,256 --out-len 128 --llm '{}'
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_w4a16_marlin_r1.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.07433930000001965, "total_s": 0.8391864150000288, "tpot_ms": 6.022418228346528, "tpot_req_ms": 6.117010716535354, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.7184516050000411, "total_s": 1.9141656399999647, "tpot_ms": 9.415071141731682, "tpot_req_ms": 10.621892089074754, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 2.7894020890000206, "total_s": 5.218036506999965, "tpot_ms": 19.123105653542872, "tpot_req_ms": 27.293381587106378, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 11.070661059000031, "total_s": 17.740843780999967, "tpot_ms": 52.52112379527509, "tpot_req_ms": 86.19581395318649, "kv_limited": false}
++ bench w4a16_humming_r1 /wq/ckpt/moe_w4a16 '{"moe_backend":"humming","linear_backend":"humming"}'
++ local label=w4a16_humming_r1 ckpt=/wq/ckpt/moe_w4a16 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/bench_e2e.py --model /wq/ckpt/moe_w4a16 --label w4a16_humming_r1 --points 1024:1,16,64,256 --out-len 128 --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_w4a16_humming_r1.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.06881130899995469, "total_s": 0.8209974690000195, "tpot_ms": 5.922725669291848, "tpot_req_ms": 6.011789149606396, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.6342238000000293, "total_s": 1.8873798540000166, "tpot_ms": 9.867370503936908, "tpot_req_ms": 11.099586425196708, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 2.4615274860000227, "total_s": 4.853520305000018, "tpot_ms": 18.834589125984213, "tpot_req_ms": 26.00341306446855, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 9.831563861000006, "total_s": 16.422930863000033, "tpot_ms": 51.900527574803355, "tpot_req_ms": 81.1572161829786, "kv_limited": false}
++ bench w4a16_humming_int8_r1 /wq/ckpt/moe_w4a16 '{"moe_backend":"humming","linear_backend":"humming"}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=w4a16_humming_int8_r1 ckpt=/wq/ckpt/moe_w4a16 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/bench_e2e.py --model /wq/ckpt/moe_w4a16 --label w4a16_humming_int8_r1 --points 1024:1,16,64,256 --out-len 128 --llm '{"moe_backend":"humming","linear_backend":"humming"}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_w4a16_humming_int8_r1.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.06540198100003636, "total_s": 0.8266942430000199, "tpot_ms": 5.99442725984239, "tpot_req_ms": 6.003683417322184, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.6079143079999767, "total_s": 1.7626734619999525, "tpot_ms": 9.092591763779337, "tpot_req_ms": 10.191229334645174, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 2.328345175000095, "total_s": 4.520094084999982, "tpot_ms": 17.25786543306998, "tpot_req_ms": 24.14785771604322, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 9.194806164999932, "total_s": 15.432323550000092, "tpot_ms": 49.1143101181115, "tpot_req_ms": 76.20444033855183, "kv_limited": false}
++ bench w4ch_humming_r1 /wq/ckpt/moe_w4ch '{"moe_backend":"humming","linear_backend":"humming"}'
++ local label=w4ch_humming_r1 ckpt=/wq/ckpt/moe_w4ch 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/bench_e2e.py --model /wq/ckpt/moe_w4ch --label w4ch_humming_r1 --points 1024:1,16,64,256 --out-len 128 --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_w4ch_humming_r1.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.05982069100002718, "total_s": 0.8089786750000485, "tpot_ms": 5.898881763779696, "tpot_req_ms": 5.928081291338773, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.6083195339999747, "total_s": 1.7934886840000672, "tpot_ms": 9.33204055118183, "tpot_req_ms": 10.507363138287202, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 2.3131229920001033, "total_s": 4.608351391000042, "tpot_ms": 18.072664559054637, "tpot_req_ms": 24.843638655019877, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 9.168580798999983, "total_s": 15.671885381000038, "tpot_ms": 51.20712269291382, "tpot_req_ms": 78.07374507947843, "kv_limited": false}
++ bench w4ch_a8_r1 /cache/ckpt/moe_w4ch_a8attn '{"moe_backend":"humming","linear_backend":"humming"}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=w4ch_a8_r1 ckpt=/cache/ckpt/moe_w4ch_a8attn 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/bench_e2e.py --model /cache/ckpt/moe_w4ch_a8attn --label w4ch_a8_r1 --points 1024:1,16,64,256 --out-len 128 --llm '{"moe_backend":"humming","linear_backend":"humming"}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_w4ch_a8_r1.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.06840802399995027, "total_s": 0.8221040910000283, "tpot_ms": 5.934614700788016, "tpot_req_ms": 5.941875370079138, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.4261533110000073, "total_s": 1.644708193999918, "tpot_ms": 9.594920338581973, "tpot_req_ms": 10.16037844045236, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 1.6094920499999716, "total_s": 3.7855187929999374, "tpot_ms": 17.134068842519415, "tpot_req_ms": 21.579414507874095, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 6.371914496000045, "total_s": 12.343146830999899, "tpot_ms": 47.01757744094373, "tpot_req_ms": 63.54005344518943, "kv_limited": false}
+++ c8env qwen3-30b-a3b-w4ch-a8
+++ echo 'KVQ_SCALES=/cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda'
++ bench w4ch_a8_c8_r1 /cache/ckpt/moe_w4ch_a8attn '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' KVQ_SCALES=/cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ local label=w4ch_a8_c8_r1 ckpt=/cache/ckpt/moe_w4ch_a8attn 'llm={"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ for kv in "$@"
++ envs+=(--env "$kv")
++ for kv in "$@"
++ envs+=(--env "$kv")
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/bench_e2e.py --model /cache/ckpt/moe_w4ch_a8attn --label w4ch_a8_c8_r1 --points 1024:1,16,64,256 --out-len 128 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_w4ch_a8_c8_r1.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.06238063300020258, "total_s": 0.7323631409999507, "tpot_ms": 5.275452818895655, "tpot_req_ms": 5.277680212598206, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.4553687349998654, "total_s": 1.6220180359998722, "tpot_ms": 9.18621496850399, "tpot_req_ms": 9.950620890747489, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 1.6701203439999972, "total_s": 3.354956783000034, "tpot_ms": 13.2664286535436, "tpot_req_ms": 18.10452370177156, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 6.539865352000106, "total_s": 9.792611941999894, "tpot_ms": 25.612177874014076, "tpot_req_ms": 47.71205806523742, "kv_limited": false}
++ for r in 1 2
++ bench bf16_r2 /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 '{}'
++ local label=bf16_r2 ckpt=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 'llm={}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/bench_e2e.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16_r2 --points 1024:1,16,64,256 --out-len 128 --llm '{}'
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_bf16_r2.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.07810978299994531, "total_s": 1.0400177510000503, "tpot_ms": 7.574078488189803, "tpot_req_ms": 7.619353858269357, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.6192242370000258, "total_s": 2.725828981999939, "tpot_ms": 16.587438937007192, "tpot_req_ms": 17.69630467519644, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 2.3458540159999757, "total_s": 6.061670202999949, "tpot_ms": 29.258395173228134, "tpot_req_ms": 36.28067297846992, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 9.235837814999968, "total_s": 22.816115788999923, "tpot_ms": 106.9313226299209, "tpot_req_ms": 69.36089988038256, "kv_limited": true}
++ bench w4a16_marlin_r2 /wq/ckpt/moe_w4a16 '{}'
++ local label=w4a16_marlin_r2 ckpt=/wq/ckpt/moe_w4a16 'llm={}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/bench_e2e.py --model /wq/ckpt/moe_w4a16 --label w4a16_marlin_r2 --points 1024:1,16,64,256 --out-len 128 --llm '{}'
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_w4a16_marlin_r2.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.06821064399991883, "total_s": 0.8494527739999285, "tpot_ms": 6.151512834645745, "tpot_req_ms": 6.164827251968458, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.7189103959999557, "total_s": 1.9175332519998847, "tpot_ms": 9.437975244093929, "tpot_req_ms": 10.64374193553102, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 2.788517361000004, "total_s": 5.2088282109998545, "tpot_ms": 19.05756574803032, "tpot_req_ms": 27.2810293191438, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 11.073845580999887, "total_s": 17.746885507999878, "tpot_ms": 52.54362147244087, "tpot_req_ms": 86.24099255050425, "kv_limited": false}
++ bench w4a16_humming_r2 /wq/ckpt/moe_w4a16 '{"moe_backend":"humming","linear_backend":"humming"}'
++ local label=w4a16_humming_r2 ckpt=/wq/ckpt/moe_w4a16 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/bench_e2e.py --model /wq/ckpt/moe_w4a16 --label w4a16_humming_r2 --points 1024:1,16,64,256 --out-len 128 --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_w4a16_humming_r2.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.059114231999956246, "total_s": 0.8200808249998772, "tpot_ms": 5.991862937007252, "tpot_req_ms": 6.001808952756677, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.6352098579998255, "total_s": 1.8251004459998512, "tpot_ms": 9.36921722834666, "tpot_req_ms": 10.583060222440793, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 2.460765360999858, "total_s": 4.8695979480000915, "tpot_ms": 18.967185724411287, "tpot_req_ms": 26.140567640009774, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 9.83474667900009, "total_s": 16.43033057400021, "tpot_ms": 51.93373145669384, "tpot_req_ms": 81.17329722751587, "kv_limited": false}
++ bench w4a16_humming_int8_r2 /wq/ckpt/moe_w4a16 '{"moe_backend":"humming","linear_backend":"humming"}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=w4a16_humming_int8_r2 ckpt=/wq/ckpt/moe_w4a16 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/bench_e2e.py --model /wq/ckpt/moe_w4a16 --label w4a16_humming_int8_r2 --points 1024:1,16,64,256 --out-len 128 --llm '{"moe_backend":"humming","linear_backend":"humming"}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_w4a16_humming_int8_r2.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.057590852999965136, "total_s": 0.8137214549999499, "tpot_ms": 5.953784267716415, "tpot_req_ms": 5.972312779526981, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.6068989929999589, "total_s": 1.7680328930000542, "tpot_ms": 9.142786614173978, "tpot_req_ms": 10.271687021162235, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 2.3239951200000633, "total_s": 4.530424916999891, "tpot_ms": 17.373462968502583, "tpot_req_ms": 24.18950317544264, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 9.206327989000101, "total_s": 15.427353425000092, "tpot_ms": 48.984452251968435, "tpot_req_ms": 76.2073045670829, "kv_limited": false}
++ bench w4ch_humming_r2 /wq/ckpt/moe_w4ch '{"moe_backend":"humming","linear_backend":"humming"}'
++ local label=w4ch_humming_r2 ckpt=/wq/ckpt/moe_w4ch 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ python3 scripts/bench_e2e.py --model /wq/ckpt/moe_w4ch --label w4ch_humming_r2 --points 1024:1,16,64,256 --out-len 128 --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_w4ch_humming_r2.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.0582615270000133, "total_s": 0.8123855849999018, "tpot_ms": 5.937984708660539, "tpot_req_ms": 5.947506897637427, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.6073262780000732, "total_s": 1.7831005639998239, "tpot_ms": 9.258065244092524, "tpot_req_ms": 10.434495952264509, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 2.3068617889998677, "total_s": 4.59068881799999, "tpot_ms": 17.982889992126943, "tpot_req_ms": 24.707621750614972, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 9.165160842999967, "total_s": 15.631143049999991, "tpot_ms": 50.91324572440964, "tpot_req_ms": 77.83043480819393, "kv_limited": false}
++ bench w4ch_a8_r2 /cache/ckpt/moe_w4ch_a8attn '{"moe_backend":"humming","linear_backend":"humming"}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=w4ch_a8_r2 ckpt=/cache/ckpt/moe_w4ch_a8attn 'llm={"moe_backend":"humming","linear_backend":"humming"}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/bench_e2e.py --model /cache/ckpt/moe_w4ch_a8attn --label w4ch_a8_r2 --points 1024:1,16,64,256 --out-len 128 --llm '{"moe_backend":"humming","linear_backend":"humming"}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_w4ch_a8_r2.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.06306223599995064, "total_s": 0.8157900640001117, "tpot_ms": 5.926990771654811, "tpot_req_ms": 5.925584456692349, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.4466420219998781, "total_s": 1.587581746000069, "tpot_ms": 8.983777354332211, "tpot_req_ms": 9.723506390748197, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 1.6279915869999968, "total_s": 3.8128374719999556, "tpot_ms": 17.203510905511486, "tpot_req_ms": 21.641895409941178, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 6.358132296000122, "total_s": 12.36884264199989, "tpot_ms": 47.32842792125802, "tpot_req_ms": 63.75159669488197, "kv_limited": false}
+++ c8env qwen3-30b-a3b-w4ch-a8
+++ echo 'KVQ_SCALES=/cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda'
++ bench w4ch_a8_c8_r2 /cache/ckpt/moe_w4ch_a8attn '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' KVQ_SCALES=/cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ local label=w4ch_a8_c8_r2 ckpt=/cache/ckpt/moe_w4ch_a8attn 'llm={"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ shift 3
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ for kv in "$@"
++ envs+=(--env "$kv")
++ for kv in "$@"
++ envs+=(--env "$kv")
++ for kv in "$@"
++ envs+=(--env "$kv")
++ python3 scripts/bench_e2e.py --model /cache/ckpt/moe_w4ch_a8attn --label w4ch_a8_c8_r2 --points 1024:1,16,64,256 --out-len 128 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-w4ch-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ grep -E '^\{|Traceback|Error' /tmp/out/bench_w4ch_a8_c8_r2.log
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -8
+{"ctx": 1024, "batch": 1, "prefill_s": 0.06317712700001721, "total_s": 0.7334047920001012, "tpot_ms": 5.27738318897704, "tpot_req_ms": 5.286087448817265, "kv_limited": false}
+{"ctx": 1024, "batch": 16, "prefill_s": 0.4595619890001217, "total_s": 1.6507411179998144, "tpot_ms": 9.37936322047002, "tpot_req_ms": 10.177609165846725, "kv_limited": false}
+{"ctx": 1024, "batch": 64, "prefill_s": 1.6729187099999763, "total_s": 3.3457078259998525, "tpot_ms": 13.17156784251871, "tpot_req_ms": 18.20214860912862, "kv_limited": false}
+{"ctx": 1024, "batch": 256, "prefill_s": 6.545105722000017, "total_s": 9.80379799299999, "tpot_ms": 25.658994259842306, "tpot_req_ms": 47.619340483913426, "kv_limited": false}
++ restore_assert
++ cp /tmp/wna16_orig.py /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_moe.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+0
++ '[' speed4 = prof ']'
+
+[modal_app] exit=0 wall=1892s
