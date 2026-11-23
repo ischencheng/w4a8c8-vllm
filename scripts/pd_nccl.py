@@ -70,10 +70,37 @@ def bandwidth(args):
             json.dump(rows, f, indent=1)
 
 
+def check(args):
+    """After a producer / consumer / colocated round with KVQ_PD_CHECKSUM=1: every request's pages as gathered on P
+    against the same pages read back from D's cache after loading, and the consumer's answers against the colocated
+    run's (flips, identical outputs)."""
+    out = Path(os.environ["OUT"])
+    base = f"pd_nccl_{args.label}_{args.workload.replace(':', '')}"
+
+    def rows(role, kind):
+        p = out / f"{base}_{role}_{kind}.jsonl"
+        return [json.loads(x) for x in p.read_text().splitlines()] if p.exists() else []
+
+    sent = {r["key"]: r["checksum"] for r in rows("producer", "transfers") if r["role"] == "sent_checksum"}
+    loaded = {r["key"]: r["checksum"] for r in rows("consumer", "transfers") if r["role"] == "loaded_checksum"}
+    both = sent.keys() & loaded.keys()
+    res = {"label": args.label, "sent": len(sent), "loaded": len(loaded), "matched_keys": len(both),
+           "checksum_equal": sum(sent[k] == loaded[k] for k in both)}
+    pd, co = rows("consumer", "outputs"), rows("colocated", "outputs")
+    if pd and co:
+        res.update(consumer_acc=sum(r["correct"] for r in pd) / len(pd), colocated_acc=sum(r["correct"] for r in co) / len(co),
+                   gained=sum(a["correct"] and not b["correct"] for a, b in zip(pd, co)),
+                   lost=sum(b["correct"] and not a["correct"] for a, b in zip(pd, co)),
+                   identical_outputs=sum(a["text"] == b["text"] for a, b in zip(pd, co)) / len(pd))
+    print("[pd_check] " + json.dumps(res), flush=True)
+    with open(out / f"{base}_check.json", "w") as f:
+        json.dump(res, f, indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
-    ap.add_argument("--role", required=True, choices=["producer", "consumer", "colocated", "bw"])
+    ap.add_argument("--role", required=True, choices=["producer", "consumer", "colocated", "bw", "check"])
     ap.add_argument("--label", default="")
     ap.add_argument("--workload", default="gsm8k")
     ap.add_argument("--n", type=int, default=500)
@@ -89,6 +116,8 @@ def main():
         os.environ[k] = v
     if args.role == "bw":
         return bandwidth(args)
+    if args.role == "check":
+        return check(args)
 
     from vllm import LLM, SamplingParams
     from vllm.inputs import TokensPrompt
@@ -176,8 +205,12 @@ def main():
         if rows is not None:
             res["accuracy"] = sum(evaluate.math_correct(o.outputs[0].text, r["answer"])
                                   for o, r in zip(outs, rows)) / len(rows)
+            with open(out / f"pd_nccl_{tag}_outputs.jsonl", "w") as f:  # for flips between roles (--role check)
+                f.writelines(json.dumps({"i": i, "text": o.outputs[0].text,
+                                         "correct": evaluate.math_correct(o.outputs[0].text, r["answer"])}) + "\n"
+                             for i, (o, r) in enumerate(zip(outs, rows)))
         if args.role == "consumer" and stats.exists():
-            recv = [json.loads(line) for line in stats.read_text().splitlines()]
+            recv = [r for r in map(json.loads, stats.read_text().splitlines()) if r["role"] == "recv"]
             ms = [r["ms"] for r in recv]
             nb = sum(r["bytes"] for r in recv)
             res.update(received=len(recv), recv_bytes=nb, recv_tokens=sum(r["n"] for r in recv),

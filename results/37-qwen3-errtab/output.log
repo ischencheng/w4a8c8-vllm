@@ -1,0 +1,34 @@
++ SUITE=errtab
++ shift
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ M=Qwen/Qwen3-8B
++ T=qwen3-8b
++ S=/cache/scales/qwen3-8b
++ R=/cache/refs/qwen3-8b
++ INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ REFS='/cache/refs/qwen3-8b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-8b/eval_fa2_aime24.jsonl'
++ '[' errtab = refs ']'
++ '[' errtab = capture ']'
++ '[' errtab = calib ']'
++ '[' errtab = longkv ']'
++ '[' errtab = errtab ']'
++ python3 scripts/static_error_table.py --tag qwen3-8b
+{"layer": 0, "max_A": 0.10855, "max_B_row": 0.10846, "max_B_g32": 0.10835, "smooth_A": 0.14871, "smooth_B_row": 0.14858, "smooth_B_g32": 0.14839, "pair_A": 0.04466, "pair_B_row": 0.07558, "pair_B_g32": 0.05337}
+{"layer": 9, "max_A": 0.03698, "max_B_row": 0.04602, "max_B_g32": 0.03956, "smooth_A": 0.12283, "smooth_B_row": 0.12567, "smooth_B_g32": 0.12458, "pair_A": 0.03113, "pair_B_row": 0.04023, "pair_B_g32": 0.03502}
+{"layer": 18, "max_A": 0.01879, "max_B_row": 0.02598, "max_B_g32": 0.02333, "smooth_A": 0.13317, "smooth_B_row": 0.13501, "smooth_B_g32": 0.13463, "pair_A": 0.02136, "pair_B_row": 0.03582, "pair_B_g32": 0.02821}
+{"layer": 27, "max_A": 0.08007, "max_B_row": 0.08269, "max_B_g32": 0.08117, "smooth_A": 0.12952, "smooth_B_row": 0.12903, "smooth_B_g32": 0.12895, "pair_A": 0.03547, "pair_B_row": 0.0484, "pair_B_g32": 0.03985}
+{"layer": 35, "max_A": 0.03869, "max_B_row": 0.0404, "max_B_g32": 0.03902, "smooth_A": 0.05812, "smooth_B_row": 0.05868, "smooth_B_g32": 0.05805, "pair_A": 0.03125, "pair_B_row": 0.0498, "pair_B_g32": 0.03776}
+| layer | max_A | max_B_row | max_B_g32 | smooth_A | smooth_B_row | smooth_B_g32 | pair_A | pair_B_row | pair_B_g32 |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 10.85% | 10.85% | 10.83% | 14.87% | 14.86% | 14.84% | 4.47% | 7.56% | 5.34% |
+| 9 | 3.70% | 4.60% | 3.96% | 12.28% | 12.57% | 12.46% | 3.11% | 4.02% | 3.50% |
+| 18 | 1.88% | 2.60% | 2.33% | 13.32% | 13.50% | 13.46% | 2.14% | 3.58% | 2.82% |
+| 27 | 8.01% | 8.27% | 8.12% | 12.95% | 12.90% | 12.89% | 3.55% | 4.84% | 3.98% |
+| 35 | 3.87% | 4.04% | 3.90% | 5.81% | 5.87% | 5.80% | 3.13% | 4.98% | 3.78% |
+| **mean** | **5.66%** | **6.07%** | **5.83%** | **11.85%** | **11.94%** | **11.89%** | **3.28%** | **5.00%** | **3.88%** |
+| worst | 10.85% | 10.85% | 10.83% | 14.87% | 14.86% | 14.84% | 4.47% | 7.56% | 5.34% |
++ '[' errtab = nll ']'
++ '[' errtab = gsm8k ']'
+
+[modal_app] exit=0 wall=5s

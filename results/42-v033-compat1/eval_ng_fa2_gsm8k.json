@@ -1,0 +1,41 @@
+{
+ "label": "ng_fa2",
+ "task": "gsm8k",
+ "model": "Qwen/Qwen2.5-7B-Instruct",
+ "n_prompts": 500,
+ "n_samples": 500,
+ "accuracy": 0.918,
+ "wall_s": 142.1138014793396,
+ "dp": 1,
+ "gen_tokens": 146307,
+ "truncated": 0,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "speculative_config": {
+   "method": "ngram",
+   "num_speculative_tokens": 4,
+   "prompt_lookup_max": 4,
+   "prompt_lookup_min": 2
+  }
+ },
+ "spec_decode": {
+  "vllm:spec_decode_num_drafts": 101241,
+  "vllm:spec_decode_num_draft_tokens": 404964,
+  "vllm:spec_decode_num_accepted_tokens": 44566,
+  "vllm:spec_decode_num_accepted_tokens_per_pos": [
+   20316,
+   11990,
+   7395,
+   4865
+  ]
+ }
+}
