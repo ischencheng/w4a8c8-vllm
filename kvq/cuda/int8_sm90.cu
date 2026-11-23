@@ -816,6 +816,9 @@ void int8_decode_attention_sm90(torch::Tensor q, torch::Tensor kc, torch::Tensor
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   namespace py = pybind11;
   m.def("int8_decode_attention", &int8_decode_attention_sm90,
-        "INT8 paged attention for short queries on Hopper (TMA + warp specialization)", py::arg("q"), py::arg("kc"), py::arg("vc"), py::arg("out"), py::arg("cu_q"), py::arg("seq_lens"), py::arg("block_table"), py::arg("ks"), py::arg("vs"), py::arg("softmax_scale"), py::arg("segm_out"), py::arg("segm_max"), py::arg("segm_sum"), py::arg("max_query_len"), py::arg("qmax"), py::arg("cfg"), py::arg("min_ch"),
+        "INT8 paged attention for short queries on Hopper (TMA + warp specialization)", py::arg("q"), py::arg("kc"),
+        py::arg("vc"), py::arg("out"), py::arg("cu_q"), py::arg("seq_lens"), py::arg("block_table"), py::arg("ks"),
+        py::arg("vs"), py::arg("softmax_scale"), py::arg("segm_out"), py::arg("segm_max"), py::arg("segm_sum"),
+        py::arg("max_query_len"), py::arg("qmax"), py::arg("cfg"), py::arg("min_ch"),
         py::arg("q_group") = 0);
 }

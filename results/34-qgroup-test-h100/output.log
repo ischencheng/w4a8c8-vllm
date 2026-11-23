@@ -1,0 +1,43 @@
++ SUITE=test
++ shift
++ source scripts/kvq_env.sh
+++ TAG=qwen2.5-7b
+++ '[' pair = smooth ']'
+++ S=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors
+++ CFG=B_channel
+++ INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+++ OURS='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel'
++ R=/cache/refs/qwen2.5-7b
++ REFS='/cache/refs/qwen2.5-7b/eval_fa2_gsm8k.jsonl /cache/refs/qwen2.5-7b/eval_fa2_aime24.jsonl'
++ '[' test = ref ']'
++ '[' test = test ']'
++ SRCS='kvq/cuda/int8_kv.cu kvq/cuda/int8_prefill.cu'
++ python3 -c 'import torch,sys; sys.exit(torch.cuda.get_device_capability() != (9, 0))'
++ SRCS='kvq/cuda/int8_kv.cu kvq/cuda/int8_prefill.cu kvq/cuda/int8_sm90.cu'
++ for f in $SRCS
++ KVQ_CUDA_SRC=kvq/cuda/int8_kv.cu
++ python3 scripts/bench_tune_ptxas.py
+++ basename kvq/cuda/int8_kv.cu .cu
++ for f in $SRCS
++ KVQ_CUDA_SRC=kvq/cuda/int8_prefill.cu
++ python3 scripts/bench_tune_ptxas.py
+++ basename kvq/cuda/int8_prefill.cu .cu
++ for f in $SRCS
++ KVQ_CUDA_SRC=kvq/cuda/int8_sm90.cu
++ python3 scripts/bench_tune_ptxas.py
+++ basename kvq/cuda/int8_sm90.cu .cu
++ python3 -m pytest -q -p no:cacheprovider tests/test_sm90.py tests/test_cuda_kernels.py tests/test_cudagraph.py
++ tail -40
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 40%]
+........................................................................ [ 50%]
+........................................................................ [ 60%]
+........................................................................ [ 70%]
+........................................................................ [ 80%]
+........................................................................ [ 90%]
+.......................................................................  [100%]
+719 passed in 212.52s (0:03:32)
+
+[modal_app] exit=0 wall=375s

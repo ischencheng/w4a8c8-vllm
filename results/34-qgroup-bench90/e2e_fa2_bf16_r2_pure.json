@@ -1,0 +1,30 @@
+{
+ "label": "fa2_bf16_r2",
+ "env": [],
+ "llm": {
+  "max_model_len": 32768,
+  "gpu_memory_utilization": 0.9,
+  "seed": 0,
+  "enable_prefix_caching": false,
+  "max_num_seqs": 256,
+  "disable_log_stats": false
+ },
+ "kv_capacity_tokens": 1007808,
+ "tpot": [
+  {
+   "ctx": 4096,
+   "batch": 128,
+   "t_L_s": [
+    13.931040364000012
+   ],
+   "t_2L_s": [
+    16.072769978999986
+   ],
+   "tpot_pure_ms": 16.7322626171873,
+   "samples_ms": [
+    16.7322626171873
+   ],
+   "kv_limited": false
+  }
+ ]
+}

@@ -1,0 +1,62 @@
++ SUITE=test
++ shift
++ source scripts/kvq_env.sh
+++ TAG=qwen2.5-7b
+++ '[' pair = smooth ']'
+++ S=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors
+++ CFG=B_channel
+++ INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+++ OURS='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel'
++ PAIR='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel'
++ G32='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel --env KVQ_CFG=B_channel_qgroup32'
++ R=/cache/refs/qwen2.5-7b
++ REFS='/cache/refs/qwen2.5-7b/eval_fa2_gsm8k.jsonl /cache/refs/qwen2.5-7b/eval_fa2_aime24.jsonl'
++ '[' test = ref ']'
++ '[' test = test ']'
++ SRCS='kvq/cuda/int8_kv.cu kvq/cuda/int8_prefill.cu'
++ python3 -c 'import torch,sys; sys.exit(torch.cuda.get_device_capability() != (9, 0))'
++ SRCS='kvq/cuda/int8_kv.cu kvq/cuda/int8_prefill.cu kvq/cuda/int8_sm90.cu'
++ for f in $SRCS
++ KVQ_CUDA_SRC=kvq/cuda/int8_kv.cu
++ python3 scripts/bench_tune_ptxas.py
+++ basename kvq/cuda/int8_kv.cu .cu
++ for f in $SRCS
++ KVQ_CUDA_SRC=kvq/cuda/int8_prefill.cu
++ python3 scripts/bench_tune_ptxas.py
+++ basename kvq/cuda/int8_prefill.cu .cu
++ for f in $SRCS
++ KVQ_CUDA_SRC=kvq/cuda/int8_sm90.cu
++ python3 scripts/bench_tune_ptxas.py
+++ basename kvq/cuda/int8_sm90.cu .cu
++ python3 -m pytest -q -p no:cacheprovider tests/test_sm90.py -k q_group
++ tail -40
+........................................................................ [ 59%]
+.................................................                        [100%]
+121 passed, 385 deselected in 158.97s (0:02:38)
++ '[' test = nll ']'
++ '[' test = long ']'
++ '[' test = acc ']'
++ '[' test = r1 ']'
++ '[' test = noise ']'
++ '[' test = bench ']'
++ '[' test = prefill ']'
++ '[' test = bench90 ']'
+{"batch": 1, "ctx": 1024, "q_len": 1, "sm80": 16.3, "sm80_g32": 16.6, "sm90_c100_m4": 21.3, "sm90_c100_m4_g32": 20.0, "sm90_c100_m4_s64": 21.7, "fa3_fp8": 19.6, "fa3_bf16": 18.2, "kv_bytes_int8": 1048576}
+{"batch": 1, "ctx": 4096, "q_len": 1, "sm80": 18.3, "sm80_g32": 19.5, "sm90_c100_m4": 23.5, "sm90_c100_m4_g32": 22.4, "sm90_c100_m4_s64": 23.2, "fa3_fp8": 22.3, "fa3_bf16": 20.2, "kv_bytes_int8": 4194304}
+{"batch": 1, "ctx": 32768, "q_len": 1, "sm80": 40.7, "sm80_g32": 40.8, "sm90_c100_m4": 44.1, "sm90_c100_m4_g32": 43.6, "sm90_c100_m4_s64": 38.0, "fa3_fp8": 38.9, "fa3_bf16": 47.0, "kv_bytes_int8": 33554432}
+{"batch": 32, "ctx": 1024, "q_len": 1, "sm80": 39.0, "sm80_g32": 44.9, "sm90_c100_m4": 38.7, "sm90_c100_m4_g32": 37.8, "sm90_c100_m4_s64": 48.3, "fa3_fp8": 35.1, "fa3_bf16": 44.3, "kv_bytes_int8": 33554432}
+{"batch": 32, "ctx": 4096, "q_len": 1, "sm80": 80.9, "sm80_g32": 87.4, "sm90_c100_m4": 76.7, "sm90_c100_m4_g32": 78.8, "sm90_c100_m4_s64": 86.3, "fa3_fp8": 78.6, "fa3_bf16": 112.3, "kv_bytes_int8": 134217728}
+{"batch": 32, "ctx": 32768, "q_len": 1, "sm80": 434.5, "sm80_g32": 441.4, "sm90_c100_m4": 410.8, "sm90_c100_m4_g32": 429.8, "sm90_c100_m4_s64": 410.3, "fa3_fp8": 430.2, "fa3_bf16": 729.5, "kv_bytes_int8": 1073741824}
+{"batch": 128, "ctx": 1024, "q_len": 1, "sm80": 79.2, "sm80_g32": 74.2, "sm90_c100_m4": 79.3, "sm90_c100_m4_g32": 80.9, "fa3_fp8": 86.7, "fa3_bf16": 118.5, "kv_bytes_int8": 134217728}
+{"batch": 128, "ctx": 4096, "q_len": 1, "sm80": 245.6, "sm80_g32": 217.8, "sm90_c100_m4": 221.9, "sm90_c100_m4_g32": 226.6, "fa3_fp8": 241.0, "fa3_bf16": 380.4, "kv_bytes_int8": 536870912}
+{"batch": 128, "ctx": 32768, "q_len": 1, "sm80": 1749.7, "sm80_g32": 1547.8, "sm90_c100_m4": 1529.4, "sm90_c100_m4_g32": 1593.7, "fa3_fp8": 1642.0, "fa3_bf16": 2836.4, "kv_bytes_int8": 4294967296}
+{"batch": 1, "ctx": 4096, "q_len": 4, "sm80": 19.5, "sm80_g32": 20.0, "sm90_c100_m4": 25.8, "sm90_c100_m4_g32": 24.6, "sm90_c100_m4_s64": 28.3, "fa3_fp8": 21.7, "fa3_bf16": 20.1, "kv_bytes_int8": 4194304}
+{"batch": 1, "ctx": 32768, "q_len": 4, "sm80": 41.9, "sm80_g32": 42.0, "sm90_c100_m4": 45.8, "sm90_c100_m4_g32": 45.2, "sm90_c100_m4_s64": 43.9, "fa3_fp8": 38.5, "fa3_bf16": 47.7, "kv_bytes_int8": 33554432}
+{"batch": 32, "ctx": 4096, "q_len": 4, "sm80": 133.0, "sm80_g32": 137.0, "sm90_c100_m4": 93.1, "sm90_c100_m4_g32": 98.1, "sm90_c100_m4_s64": 99.4, "fa3_fp8": 78.8, "fa3_bf16": 112.5, "kv_bytes_int8": 134217728}
+{"batch": 32, "ctx": 32768, "q_len": 4, "sm80": 797.1, "sm80_g32": 810.4, "sm90_c100_m4": 484.5, "sm90_c100_m4_g32": 532.8, "sm90_c100_m4_s64": 484.3, "fa3_fp8": 428.5, "fa3_bf16": 727.1, "kv_bytes_int8": 1073741824}
+{"batch": 1, "ctx": 4096, "q_len": 8, "sm80": 23.3, "sm80_g32": 23.7, "sm90_c100_m4": 28.9, "sm90_c100_m4_g32": 28.6, "sm90_c100_m4_s64": 36.3, "fa3_fp8": 22.6, "fa3_bf16": 20.8, "kv_bytes_int8": 4194304}
+{"batch": 1, "ctx": 32768, "q_len": 8, "sm80": 48.4, "sm80_g32": 48.9, "sm90_c100_m4": 53.8, "sm90_c100_m4_g32": 55.0, "sm90_c100_m4_s64": 60.1, "fa3_fp8": 39.0, "fa3_bf16": 47.7, "kv_bytes_int8": 33554432}
+{"batch": 32, "ctx": 4096, "q_len": 8, "sm80": 209.3, "sm80_g32": 237.1, "sm90_c100_m4": 162.9, "sm90_c100_m4_g32": 171.3, "sm90_c100_m4_s64": 163.6, "fa3_fp8": 79.5, "fa3_bf16": 112.6, "kv_bytes_int8": 134217728}
+{"batch": 32, "ctx": 32768, "q_len": 8, "sm80": 1501.8, "sm80_g32": 1570.9, "sm90_c100_m4": 914.3, "sm90_c100_m4_g32": 994.0, "sm90_c100_m4_s64": 896.3, "fa3_fp8": 427.9, "fa3_bf16": 727.2, "kv_bytes_int8": 1073741824}
+
+[modal_app] exit=0 wall=387s

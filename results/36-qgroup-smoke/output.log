@@ -1,0 +1,9 @@
+........................................................................ [ 62%]
+...........................................                              [100%]
+115 passed, 449 deselected in 162.32s (0:02:42)
+CFG=B_channel_qgroup32
+(EngineCore pid=139) INFO 11-23 04:24:13 [backend.py:115] kvq: static INT8 scales for 28 layers from /cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel_qgroup32, kernel cuda)
+(EngineCore pid=139) INFO 11-23 04:24:17 [backend.py:115] kvq: static INT8 scales for 28 layers from /cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel_qgroup32, kernel cuda)
+ "accuracy": 0.94,
+
+[modal_app] exit=0 wall=258s

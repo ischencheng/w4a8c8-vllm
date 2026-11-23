@@ -820,6 +820,8 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("quant_q", &quant_q, "fold k scale into q and quantize");
   namespace py = pybind11;
   m.def("int8_decode_attention", &int8_decode_attention, "INT8 tensor-core paged attention for short queries",
-        py::arg("q"), py::arg("kc"), py::arg("vc"), py::arg("out"), py::arg("cu_q"), py::arg("seq_lens"), py::arg("block_table"), py::arg("ks"), py::arg("vs"), py::arg("softmax_scale"), py::arg("segm_out"), py::arg("segm_max"), py::arg("segm_sum"), py::arg("max_query_len"), py::arg("qmax"), py::arg("q_group") = 0);
+        py::arg("q"), py::arg("kc"), py::arg("vc"), py::arg("out"), py::arg("cu_q"), py::arg("seq_lens"),
+        py::arg("block_table"), py::arg("ks"), py::arg("vs"), py::arg("softmax_scale"), py::arg("segm_out"),
+        py::arg("segm_max"), py::arg("segm_sum"), py::arg("max_query_len"), py::arg("qmax"), py::arg("q_group") = 0);
   m.def("dequant_pages", &dequant_pages, "dequantize pages of the INT8 cache into a bf16 paged cache");
 }

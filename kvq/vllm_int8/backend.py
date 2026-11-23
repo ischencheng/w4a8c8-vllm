@@ -2,9 +2,10 @@
 
 Run with  kv_cache_dtype="int8_static", attention_config={"backend": "CUSTOM"}  and
   KVQ_SCALES  calibrated scales (safetensors, see kvq/scales.py)
-  KVQ_CFG     numerics of the INT8 path, a name from kvq.int8_ref.CONFIGS (default B_channel: per-channel
-              K / V scales without smooth-K, which the RoPE-pair scales need; B_channel_smooth goes with
-              the *_max_smooth scale files)
+  KVQ_CFG     numerics of the INT8 path, a name from kvq.int8_ref.CONFIGS (default B_channel_qgroup32:
+              per-channel K / V scales without smooth-K, which the RoPE-pair scales need, and q quantized per
+              32-channel group; B_channel keeps one q scale per row, B_channel_smooth goes with the
+              *_max_smooth scale files)
   KVQ_KERNEL  "cuda" (default, kvq/cuda_kernels.py) or "torch" (the stage-6 PyTorch path)
 
 What changes compared with vLLM's Triton backend, whose metadata it reuses (the stage-6 list):
@@ -36,7 +37,7 @@ from vllm.v1.attention.backends.triton_attn import (
 from kvq import cuda_kernels, quant, scales
 from kvq.int8_ref import CONFIGS, paged_static_attention
 
-DEFAULT_CFG = "B_channel"  # pairs with calibrate.py's *_per_channel_rope_pair scales (the default)
+DEFAULT_CFG = "B_channel_qgroup32"  # pairs with calibrate.py's *_per_channel_rope_pair scales (the default)
 logger = init_logger("vllm.kvq")  # under "vllm" so vLLM's log handler prints it
 _SCALES_CACHE = {}
 
@@ -146,7 +147,8 @@ class Int8StaticImpl(TritonAttentionImpl):
         if self.kernel == "cuda":
             c = self.cfg
             assert (c.impl == "B" and c.q_gran in ("token_head", "group32") and c.p_quant == "tile"
-                    and c.p_norm == "quant"), f"the CUDA kernels implement B with per-row or per-32-channel q and per-tile P, not {c}"
+                    and c.p_norm == "quant"), (
+                f"the CUDA kernels implement B with per-row or per-32-channel q and per-tile P, not {c}")
             self.q_group = cuda_kernels.q_group_of(c)
             cuda_kernels.ext()  # JIT-compile at model build time, long before any CUDA graph capture
             if cuda_kernels.use_sm90(torch.cuda.current_device()):
@@ -162,6 +164,11 @@ class Int8StaticImpl(TritonAttentionImpl):
     def set_static(self, static):
         assert static["k_scale"].shape[0] == self.num_kv_heads, (static["k_scale"].shape, self.num_kv_heads)
         assert ("k_mu" in static) == self.cfg.smooth_k, "smooth-K config and scales file disagree"
+        per_head = static["k_scale"].shape[-1] == 1 or static["v_scale"].shape[-1] == 1
+        if self.kernel == "cuda" and self.q_group and per_head:
+            name = os.environ.get("KVQ_CFG", DEFAULT_CFG)
+            raise ValueError(f"KVQ_CFG {name} quantizes q per 32 channels, which the kernels implement for "
+                             "per-channel K and V scales only; per-head scale files go with KVQ_CFG=B_head")
         static = {k: v.float().contiguous() for k, v in static.items()}
         if "k_mu" not in static:
             static["k_mu"] = torch.zeros_like(static["k_scale"].expand(-1, self.head_size)).contiguous()

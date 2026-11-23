@@ -1,0 +1,21 @@
+{
+ "label": "torch_B_channel_qgroup32",
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors",
+  "KVQ_KERNEL=torch",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_TORCH_SHORT_Q=1000000"
+ ],
+ "nll": {
+  "gsm8k": 0.07149859143983242,
+  "aime24": 0.06423981495398438
+ },
+ "tokens": {
+  "gsm8k": 57864,
+  "aime24": 31140
+ },
+ "ppl": {
+  "gsm8k": 1.074116637742337,
+  "aime24": 1.066348094319641
+ }
+}

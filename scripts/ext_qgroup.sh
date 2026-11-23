@@ -20,9 +20,9 @@
 set -x
 SUITE=$1
 shift
-source scripts/kvq_env.sh                 # S, CFG, OURS, INT8: the default (pair, one q scale per row)
-PAIR="$OURS"
-G32="$OURS --env KVQ_CFG=B_channel_qgroup32"   # later --env wins
+source scripts/kvq_env.sh                 # S, CFG, OURS, INT8: the default (pair scales, q groups)
+PAIR="$OURS --env KVQ_CFG=B_channel"           # one q scale per row (later --env wins)
+G32="$OURS --env KVQ_CFG=B_channel_qgroup32"
 R=/cache/refs/qwen2.5-7b
 REFS="$R/eval_fa2_gsm8k.jsonl $R/eval_fa2_aime24.jsonl"
 
@@ -117,6 +117,18 @@ if [ "$SUITE" = prefill ]; then
   KVQ_PREFILL_ALT_SRC=/root/repo/scripts/_prev_kernel/int8_prefill_qg_exact.cu python3 scripts/bench_prefill.py --label abel \
     --methods i8_nw8_mt2,i8g_nw8_mt2,alt0-i8g_nw8_mt2,f16_nw8_mt2,fa2_bf16 \
     --points "1024:1024,4096:4096,16384:16384,32768:32768,8192:16384,2048:2048x8"
+fi
+
+#   e2e           A100, one container: prefill points and capacity-bound throughput for FA2 bf16, pair (one q scale
+#                 per row) and pair + q groups
+if [ "$SUITE" = e2e ]; then
+  PTS="4096:64,128;16384:16,32"
+  python3 scripts/bench_e2e.py --label fa2_bf16 --points "$PTS" --out-len 16
+  python3 scripts/bench_e2e.py --label pair_prefill --points "$PTS" --out-len 16 $PAIR --llm "{$INT8}"
+  python3 scripts/bench_e2e.py --label pair_g32_prefill --points "$PTS" --out-len 16 $G32 --llm "{$INT8}"
+  python3 scripts/bench_e2e.py --label fa2_bf16_tput --throughput 512 --llm '{"max_num_seqs":512}'
+  python3 scripts/bench_e2e.py --label pair_tput --throughput 512 $PAIR --llm "{$INT8,\"max_num_seqs\":512}"
+  python3 scripts/bench_e2e.py --label pair_g32_tput --throughput 512 $G32 --llm "{$INT8,\"max_num_seqs\":512}"
 fi
 
 if [ "$SUITE" = bench90 ]; then

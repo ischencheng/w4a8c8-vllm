@@ -1,0 +1,59 @@
+{
+ "label": "pair_prefill",
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors",
+  "KVQ_KERNEL=cuda",
+  "KVQ_CFG=B_channel"
+ ],
+ "llm": {
+  "max_model_len": 32768,
+  "gpu_memory_utilization": 0.9,
+  "seed": 0,
+  "enable_prefix_caching": false,
+  "max_num_seqs": 256,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "kv_capacity_tokens": 2071680,
+ "tpot": [
+  {
+   "ctx": 4096,
+   "batch": 64,
+   "prefill_s": 14.593523989999994,
+   "total_s": 14.968154321999918,
+   "tpot_ms": 24.975355466661615,
+   "tpot_req_ms": 342.79978095937554,
+   "kv_limited": false
+  },
+  {
+   "ctx": 4096,
+   "batch": 128,
+   "prefill_s": 29.391720044000067,
+   "total_s": 29.902488188000007,
+   "tpot_ms": 34.05120959999598,
+   "tpot_req_ms": 404.3490237057291,
+   "kv_limited": false
+  },
+  {
+   "ctx": 16384,
+   "batch": 16,
+   "prefill_s": 17.957356408999885,
+   "total_s": 18.387703287000022,
+   "tpot_ms": 28.68979186667578,
+   "tpot_req_ms": 408.1869606291671,
+   "kv_limited": false
+  },
+  {
+   "ctx": 16384,
+   "batch": 32,
+   "prefill_s": 35.873779713999966,
+   "total_s": 36.51785550900013,
+   "tpot_ms": 42.93838633334417,
+   "tpot_req_ms": 489.66858225208415,
+   "kv_limited": false
+  }
+ ]
+}

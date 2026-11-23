@@ -1,6 +1,7 @@
 #!/bin/bash
-# Re-validation of the default int8 configuration (RoPE-pair K scales, KVQ_CFG=B_channel) on the merged
-# kernels, next to the earlier smooth-K default.   bash scripts/ext_default_validate.sh <suite>
+# Re-validation of the default int8 configuration (scripts/kvq_env.sh: RoPE-pair K scales; results/26-default-*
+# ran it with KVQ_CFG=B_channel, before q groups) on the merged kernels, next to the earlier smooth-K default.
+#   bash scripts/ext_default_validate.sh <suite>
 #   acc    Qwen2.5-7B GSM8K 1319 + teacher-forced NLL (GSM8K / AIME24 refs), pair and smooth-K;
 #          then HumanEval, MMLU and GPQA (8 samples) with pair
 #   long   Qwen2.5-7B teacher-forced NLL along 32k-token sequences: bf16, smooth-K, pair; then

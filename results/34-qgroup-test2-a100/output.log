@@ -1,0 +1,41 @@
++ SUITE=test
++ shift
++ source scripts/kvq_env.sh
+++ TAG=qwen2.5-7b
+++ '[' pair = smooth ']'
+++ S=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors
+++ CFG=B_channel
+++ INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+++ OURS='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel'
++ PAIR='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel'
++ G32='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel --env KVQ_CFG=B_channel_qgroup32'
++ R=/cache/refs/qwen2.5-7b
++ REFS='/cache/refs/qwen2.5-7b/eval_fa2_gsm8k.jsonl /cache/refs/qwen2.5-7b/eval_fa2_aime24.jsonl'
++ '[' test = ref ']'
++ '[' test = test ']'
++ SRCS='kvq/cuda/int8_kv.cu kvq/cuda/int8_prefill.cu'
++ python3 -c 'import torch,sys; sys.exit(torch.cuda.get_device_capability() != (9, 0))'
++ for f in $SRCS
++ KVQ_CUDA_SRC=kvq/cuda/int8_kv.cu
++ python3 scripts/bench_tune_ptxas.py
+++ basename kvq/cuda/int8_kv.cu .cu
++ for f in $SRCS
++ KVQ_CUDA_SRC=kvq/cuda/int8_prefill.cu
++ python3 scripts/bench_tune_ptxas.py
+++ basename kvq/cuda/int8_prefill.cu .cu
++ python3 -m pytest -q -p no:cacheprovider tests/test_prefill_kernel.py
++ tail -40
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+........................................................................ [100%]
+360 passed in 89.23s (0:01:29)
++ '[' test = nll ']'
++ '[' test = long ']'
++ '[' test = acc ']'
++ '[' test = r1 ']'
++ '[' test = bench ']'
++ '[' test = bench90 ']'
+
+[modal_app] exit=0 wall=243s

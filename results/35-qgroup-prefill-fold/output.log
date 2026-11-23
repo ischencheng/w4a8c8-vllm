@@ -1,0 +1,42 @@
++ SUITE=prefill
++ shift
++ source scripts/kvq_env.sh
+++ TAG=qwen2.5-7b
+++ '[' pair = smooth ']'
+++ S=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors
+++ CFG=B_channel
+++ INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+++ OURS='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel'
++ PAIR='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel'
++ G32='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel --env KVQ_CFG=B_channel_qgroup32'
++ R=/cache/refs/qwen2.5-7b
++ REFS='/cache/refs/qwen2.5-7b/eval_fa2_gsm8k.jsonl /cache/refs/qwen2.5-7b/eval_fa2_aime24.jsonl'
++ '[' prefill = ref ']'
++ '[' prefill = test ']'
++ '[' prefill = nll ']'
++ '[' prefill = long ']'
++ '[' prefill = acc ']'
++ '[' prefill = r1 ']'
++ '[' prefill = noise ']'
++ '[' prefill = bench ']'
++ '[' prefill = prefill ']'
++ KVQ_CUDA_SRC=kvq/cuda/int8_prefill.cu
++ python3 scripts/bench_tune_ptxas.py
++ python3 -m pytest -q -p no:cacheprovider tests/test_prefill_kernel.py tests/test_cuda_kernels.py -k 'prefill or mixed'
++ tail -5
+........................................................................ [ 66%]
+........................................................................ [ 82%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+434 passed, 130 deselected in 191.03s (0:03:11)
++ KVQ_PREFILL_ALT_SRC=/root/repo/scripts/_prev_kernel/int8_prefill_qg_exact.cu
++ python3 scripts/bench_prefill.py --label abel --methods i8_nw8_mt2,i8g_nw8_mt2,alt0-i8g_nw8_mt2,f16_nw8_mt2,fa2_bf16 --points 1024:1024,4096:4096,16384:16384,32768:32768,8192:16384,2048:2048x8
+{"q_len": 1024, "L": 1024, "B": 1, "tflop": 0.0075235328, "i8_nw8_mt2": {"ms": 0.12595200538635254, "tflops": 59.73333077883021, "rel_l2_vs_fa2_bf16": 0.012325102463364601}, "i8g_nw8_mt2": {"ms": 0.14847999811172485, "tflops": 50.67034547197975, "rel_l2_vs_fa2_bf16": 0.011865606531500816}, "alt0-i8g_nw8_mt2": {"ms": 0.15564799308776855, "tflops": 48.33684425187253, "rel_l2_vs_fa2_bf16": 0.011865993030369282}, "f16_nw8_mt2": {"ms": 0.1454080045223236, "tflops": 51.740843461234334, "rel_l2_vs_fa2_bf16": 0.010834483429789543}, "fa2_bf16": {"ms": 0.131071999669075, "tflops": 57.400000144921066, "rel_l2_vs_fa2_bf16": 0.0}}
+{"q_len": 4096, "L": 4096, "B": 1, "tflop": 0.120288444416, "i8_nw8_mt2": {"ms": 0.8857600092887878, "tflops": 135.80252343135746, "rel_l2_vs_fa2_bf16": 0.013174000196158886}, "i8g_nw8_mt2": {"ms": 1.0670080184936523, "tflops": 112.73433969673172, "rel_l2_vs_fa2_bf16": 0.012753289192914963}, "alt0-i8g_nw8_mt2": {"ms": 1.1376639604568481, "tflops": 105.73284255897158, "rel_l2_vs_fa2_bf16": 0.012753148563206196}, "f16_nw8_mt2": {"ms": 1.0936319828033447, "tflops": 109.9898743886956, "rel_l2_vs_fa2_bf16": 0.011802318505942822}, "fa2_bf16": {"ms": 0.7674880027770996, "tflops": 156.73006480980158, "rel_l2_vs_fa2_bf16": 0.0}}
+{"q_len": 16384, "L": 16384, "B": 1, "tflop": 1.92426278912, "i8_nw8_mt2": {"ms": 9.867775917053223, "tflops": 195.00471081781876, "rel_l2_vs_fa2_bf16": 0.014516450464725494}, "i8g_nw8_mt2": {"ms": 12.233216285705566, "tflops": 157.29819077657348, "rel_l2_vs_fa2_bf16": 0.01408898551017046}, "alt0-i8g_nw8_mt2": {"ms": 13.137920379638672, "tflops": 146.46631533117286, "rel_l2_vs_fa2_bf16": 0.014088655821979046}, "f16_nw8_mt2": {"ms": 12.917759895324707, "tflops": 148.96257591971838, "rel_l2_vs_fa2_bf16": 0.013168882578611374}, "fa2_bf16": {"ms": 10.74124813079834, "tflops": 179.14703819219747, "rel_l2_vs_fa2_bf16": 0.0}}
+{"q_len": 32768, "L": 32768, "B": 1, "tflop": 7.696816275456, "i8_nw8_mt2": {"ms": 38.54643249511719, "tflops": 199.676488256883, "rel_l2_vs_fa2_bf16": 0.015085491351783276}, "i8g_nw8_mt2": {"ms": 48.0819206237793, "tflops": 160.07713867506112, "rel_l2_vs_fa2_bf16": 0.014653097838163376}, "alt0-i8g_nw8_mt2": {"ms": 51.66080093383789, "tflops": 148.987552192877, "rel_l2_vs_fa2_bf16": 0.014653230085968971}, "f16_nw8_mt2": {"ms": 50.96345520019531, "tflops": 151.02618621954232, "rel_l2_vs_fa2_bf16": 0.013771452009677887}, "fa2_bf16": {"ms": 42.243072509765625, "tflops": 182.20304107085659, "rel_l2_vs_fa2_bf16": 0.0}}
+{"q_len": 8192, "L": 16384, "B": 1, "tflop": 1.443167731712, "i8_nw8_mt2": {"ms": 7.813632011413574, "tflops": 184.6987072854119, "rel_l2_vs_fa2_bf16": 0.015270567499101162}, "i8g_nw8_mt2": {"ms": 9.578495979309082, "tflops": 150.66746750527935, "rel_l2_vs_fa2_bf16": 0.014785331673920155}, "alt0-i8g_nw8_mt2": {"ms": 10.297344207763672, "tflops": 140.14950870768456, "rel_l2_vs_fa2_bf16": 0.014785191044211388}, "f16_nw8_mt2": {"ms": 10.144256114959717, "tflops": 142.26452046924987, "rel_l2_vs_fa2_bf16": 0.013715323060750961}, "fa2_bf16": {"ms": 8.122879981994629, "tflops": 177.6670017174894, "rel_l2_vs_fa2_bf16": 0.0}}
+{"q_len": 2048, "L": 2048, "B": 8, "tflop": 0.240635609088, "i8_nw8_mt2": {"ms": 1.6650240421295166, "tflops": 144.5238044612462, "rel_l2_vs_fa2_bf16": 0.014202323742210865}, "i8g_nw8_mt2": {"ms": 1.926144003868103, "tflops": 124.93126609679909, "rel_l2_vs_fa2_bf16": 0.0137968510389328}, "alt0-i8g_nw8_mt2": {"ms": 2.0398080348968506, "tflops": 117.96973292154354, "rel_l2_vs_fa2_bf16": 0.01379674393683672}, "f16_nw8_mt2": {"ms": 1.918463945388794, "tflops": 125.43139508375438, "rel_l2_vs_fa2_bf16": 0.012927626259624958}, "fa2_bf16": {"ms": 1.49862402677536, "tflops": 160.5710336873377, "rel_l2_vs_fa2_bf16": 0.0}}
++ '[' prefill = bench90 ']'
+
+[modal_app] exit=0 wall=376s

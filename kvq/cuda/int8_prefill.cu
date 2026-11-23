@@ -622,5 +622,7 @@ void int8_prefill_attention(torch::Tensor q, torch::Tensor kc, torch::Tensor vc,
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   namespace py = pybind11;
   m.def("int8_prefill_attention", &int8_prefill_attention, "long-query attention on the INT8 paged cache",
-        py::arg("q"), py::arg("kc"), py::arg("vc"), py::arg("out"), py::arg("cu_q"), py::arg("seq_lens"), py::arg("block_table"), py::arg("work"), py::arg("ks"), py::arg("vs"), py::arg("softmax_scale"), py::arg("qmin"), py::arg("qk_i8"), py::arg("nw"), py::arg("mt"), py::arg("q_group") = 0);
+        py::arg("q"), py::arg("kc"), py::arg("vc"), py::arg("out"), py::arg("cu_q"), py::arg("seq_lens"),
+        py::arg("block_table"), py::arg("work"), py::arg("ks"), py::arg("vs"), py::arg("softmax_scale"),
+        py::arg("qmin"), py::arg("qk_i8"), py::arg("nw"), py::arg("mt"), py::arg("q_group") = 0);
 }

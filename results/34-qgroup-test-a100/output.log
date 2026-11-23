@@ -1,0 +1,67 @@
++ SUITE=test
++ shift
++ source scripts/kvq_env.sh
+++ TAG=qwen2.5-7b
+++ '[' pair = smooth ']'
+++ S=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors
+++ CFG=B_channel
+++ INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+++ OURS='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel'
++ R=/cache/refs/qwen2.5-7b
++ REFS='/cache/refs/qwen2.5-7b/eval_fa2_gsm8k.jsonl /cache/refs/qwen2.5-7b/eval_fa2_aime24.jsonl'
++ '[' test = ref ']'
++ '[' test = test ']'
++ SRCS='kvq/cuda/int8_kv.cu kvq/cuda/int8_prefill.cu'
++ python3 -c 'import torch,sys; sys.exit(torch.cuda.get_device_capability() != (9, 0))'
++ for f in $SRCS
++ KVQ_CUDA_SRC=kvq/cuda/int8_kv.cu
++ python3 scripts/bench_tune_ptxas.py
+++ basename kvq/cuda/int8_kv.cu .cu
++ for f in $SRCS
++ KVQ_CUDA_SRC=kvq/cuda/int8_prefill.cu
++ python3 scripts/bench_tune_ptxas.py
+++ basename kvq/cuda/int8_prefill.cu .cu
++ python3 -m pytest -q -p no:cacheprovider tests/test_cuda_kernels.py tests/test_prefill_kernel.py tests/test_cudagraph.py tests/test_int8_ref.py
++ tail -40
+    @pytest.mark.parametrize("shape", [(28, 4, 128), (16, 1, 128), (14, 2, 64)])
+    @pytest.mark.parametrize("case", ["prefill", "chunked"])
+    @pytest.mark.parametrize("nw,mt", [(4, 1), (8, 2)])
+    def test_prefill_q_group_outliers(shape, case, nw, mt):
+        """Outlier K channels: with q_group=32 the kernel follows the group32 reference, not the per-row one,
+        and lands much closer to the dequantized (implementation A) attention than one q scale per row."""
+        hq, hkv, d = shape
+        q, k, v, cu, sl, bt = random_paged_case(hq, hkv, *CASES_LONG[case], head_dim=d, scale=3.0, seed=hq + d)
+        k = outlier_channels(k)
+        st = make_static(k, v)
+        kq, vq = to_int8(k, v, st)
+        lr = long_rows(cu)
+        out_g = run(q, kq, vq, cu, sl, bt, st, "i8g", nw, mt=mt)[lr]
+        out_r = run(q, kq, vq, cu, sl, bt, st, "i8", nw, mt=mt)[lr]
+        ref_g = ref_long(st, "i8g")(q, kq, vq, cu, sl, bt, d ** -0.5)[lr]
+        ref_r = ref_long(st, "i8")(q, kq, vq, cu, sl, bt, d ** -0.5)[lr]
+        deq = ref_dequant(st)(q, kq, vq, cu, sl, bt, d ** -0.5)[lr]
+        res = {"vs_group_ref": compare(ref_g, out_g)["rel_l2"], "vs_row_ref": compare(ref_r, out_g)["rel_l2"],
+               "row_vs_row_ref": compare(ref_r, out_r)["rel_l2"], "group_vs_dequant": compare(deq, out_g)["rel_l2"],
+               "row_vs_dequant": compare(deq, out_r)["rel_l2"]}
+        record("prefill_q_group", heads=shape, case=case, nw=nw, mt=mt, **res)
+        assert res["vs_group_ref"] < 3e-3 and res["row_vs_row_ref"] < 3e-3
+>       assert res["vs_row_ref"] > 4 * res["vs_group_ref"] and res["group_vs_dequant"] < 0.5 * res["row_vs_dequant"]
+E       assert (0.06548041105270386 > (4 * 0.0004557370557449758) and 0.06858067214488983 < (0.5 * 0.08381833136081696))
+
+tests/test_prefill_kernel.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_prefill_kernel.py::test_prefill_q_group_outliers[4-1-prefill-shape0]
+FAILED tests/test_prefill_kernel.py::test_prefill_q_group_outliers[4-1-prefill-shape1]
+FAILED tests/test_prefill_kernel.py::test_prefill_q_group_outliers[4-1-prefill-shape2]
+FAILED tests/test_prefill_kernel.py::test_prefill_q_group_outliers[4-1-chunked-shape0]
+FAILED tests/test_prefill_kernel.py::test_prefill_q_group_outliers[4-1-chunked-shape1]
+FAILED tests/test_prefill_kernel.py::test_prefill_q_group_outliers[4-1-chunked-shape2]
+FAILED tests/test_prefill_kernel.py::test_prefill_q_group_outliers[8-2-prefill-shape0]
+FAILED tests/test_prefill_kernel.py::test_prefill_q_group_outliers[8-2-prefill-shape1]
+FAILED tests/test_prefill_kernel.py::test_prefill_q_group_outliers[8-2-prefill-shape2]
+FAILED tests/test_prefill_kernel.py::test_prefill_q_group_outliers[8-2-chunked-shape0]
+FAILED tests/test_prefill_kernel.py::test_prefill_q_group_outliers[8-2-chunked-shape1]
+FAILED tests/test_prefill_kernel.py::test_prefill_q_group_outliers[8-2-chunked-shape2]
+12 failed, 591 passed in 244.93s (0:04:04)
+
+[modal_app] exit=0 wall=449s

@@ -105,7 +105,8 @@ def test_q_group_matches_ref(shape, case, variant):
                               max_query_len=max(q_lens), q_group=32)
     row = ck.decode_attention(q, kq, vq, torch.empty_like(q), cu, sl, bt, d ** -0.5, st, max_query_len=max(q_lens))
     res = {"vs_group_ref": compare(ref_g, out)["rel_l2"], "vs_row_ref": compare(ref_r, out)["rel_l2"],
-           "row_kernel_vs_row_ref": compare(ref_r, row)["rel_l2"], "row_ref_vs_group_ref": compare(ref_g, ref_r)["rel_l2"]}
+           "row_kernel_vs_row_ref": compare(ref_r, row)["rel_l2"],
+           "row_ref_vs_group_ref": compare(ref_g, ref_r)["rel_l2"]}
     record("cuda_q_group", heads=shape, case=case, variant=variant, **res)
     assert res["vs_group_ref"] < 2e-3 and res["row_kernel_vs_row_ref"] < 5e-3
     assert res["vs_row_ref"] > 4 * res["vs_group_ref"]
