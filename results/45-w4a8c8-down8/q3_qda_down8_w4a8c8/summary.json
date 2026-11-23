@@ -1,0 +1,36 @@
+{
+ "label": "q3_qda_down8_w4a8c8",
+ "model": "/wq/ckpt/qda_w4pc_down8_w4a8",
+ "llm_kwargs": {
+  "kernel_config": {
+   "linear_backend_per_quant": {
+    "mixed_precision": "humming"
+   }
+  },
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "load_s": 268.6,
+ "gsm8k": {
+  "sample_len": 1319,
+  "exact_match,strict-match": 0.865049279757392,
+  "exact_match,flexible-extract": 0.865049279757392,
+  "exact_match_stderr,strict-match": 0.00941131528257117,
+  "exact_match_stderr,flexible-extract": 0.009411315282571168
+ },
+ "gsm8k_s": 104.3,
+ "mmlu": {
+  "acc": 0.7412049565588947,
+  "n": 14042
+ },
+ "mmlu_s": 433.6,
+ "wikitext": {
+  "sample_len": 62,
+  "word_perplexity,none": 13.06663638898272,
+  "byte_perplexity,none": 1.617067732403923,
+  "bits_per_byte,none": 0.6933801087167882
+ },
+ "wikitext_s": 39.7
+}
