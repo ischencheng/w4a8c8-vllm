@@ -1,0 +1,24 @@
+{
+ "label": "q3_final_w4a8c8_r2",
+ "model": "/wq/ckpt/qda2_w4pc_down8_w4a8",
+ "llm_kwargs": {
+  "kernel_config": {
+   "linear_backend_per_quant": {
+    "mixed_precision": "humming"
+   }
+  },
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "load_s": 40.0,
+ "gsm8k": {
+  "sample_len": 1319,
+  "exact_match,strict-match": 0.8642911296436695,
+  "exact_match,flexible-extract": 0.868081880212282,
+  "exact_match_stderr,strict-match": 0.009433577908567333,
+  "exact_match_stderr,flexible-extract": 0.009321265253857514
+ },
+ "gsm8k_s": 94.3
+}

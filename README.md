@@ -16,8 +16,9 @@ The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md`
 
 | | BF16 | W4A8C8 |
 |---|---|---|
-| gsm8k 5-shot (1319) / MMLU (14,042) / wikitext PPL | 87.87 / 74.88 / 12.743 | 86.58 / 73.83 / 12.781 |
-| paired gsm8k test against BF16 | | 49 gained / 66 lost, p = 0.14 |
+| gsm8k 5-shot (1319), mean of repeated runs | 87.68 (2 runs) | 86.99 (5 runs, 86.43–87.57) |
+| gap to BF16 per question, 95% CI | | 0.69 points [−0.59, +1.97] |
+| MMLU (14,042) / wikitext PPL | 74.88 / 12.743 | 73.83 / 12.781 |
 | weights | 15.27 GiB | 6.41 GiB (−58%) |
 | KV capacity | 365.6k tokens | 854k tokens (2.34x) |
 | pure-decode TPOT, 1k x 1 / 4k x 64 / 4k x 128 | 11.08 / 38.20 / 84.58 ms (KV-limited) | 5.75 / 19.90 / 34.52 ms |
@@ -25,9 +26,10 @@ The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md`
 | short-prompt throughput, 500 x (1k + 256) | 2330 tok/s | 3689 tok/s: 1.58x |
 
 - C8 costs nothing measurable on any weight configuration (C8 against C16 on the same weights: every paired
-  p ≥ 0.11). The W/A side carries the loss: 4.3 gsm8k points for plain GPTQ W4A8, 1.29 for the final recipe. The
-  same model reads 87.57 at TP2 (0.30 under BF16, p = 0.77): the plan's target, within 1 gsm8k point of BF16, lies
-  inside the run-to-run noise of about a point, and the TP1 reading misses it by 0.29, so it is not claimed.
+  p ≥ 0.11). The W/A side carries the loss: 4.3 gsm8k points for plain GPTQ W4A8, 0.69 on average for the final
+  recipe. Humming's W4A8 GEMM is not batch-invariant, so one W4A8 configuration read five times spans 86.43–87.57
+  (66–76 questions flip between two runs); the plan's target, within 1 gsm8k point of BF16, holds on the mean but
+  the 95% interval reaches 1.97 points, so it is not claimed with confidence.
 - At small batch the weights dominate the bytes read and W4A8 halves the step; at large batch x long context the KV
   dominates and C8 does most of the work (`../wa-quant/docs/tables/decode_bytes.md`).
 
