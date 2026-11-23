@@ -1,4 +1,48 @@
-# INT8 KV cache for vLLM 0.32
+# W4A8C8 on vLLM for GPUs without FP8
+
+All-INT8 W4A8C8 serving on vLLM 0.33 for cards that have INT8 tensor cores but no FP8, measured on an
+A100-SXM4-80GB (the INT8-only domestic accelerators have the same constraint, but the CUDA kernels here do not
+carry over to them):
+
+- **W4A8**: per-channel symmetric INT4 weights, dynamic per-token INT8 activations, on vLLM's Humming kernel; the
+  weights come from QDA's recipe loop (rotation, a row-scale GPTQ, scale distillation), with down_proj in INT8 W8A8.
+- **C8**: a static per-channel INT8 KV cache with RoPE-pair K scales, written by a fused CUDA quantize-and-store
+  kernel and read by INT8 tensor-core attention kernels (this repository's first round, below).
+
+The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md` tells the whole story in Chinese.
+`master` keeps the first round on vLLM 0.32; this branch moves to vLLM 0.33 (`docs/ext/vllm-033.md`).
+
+## Dense W4A8C8 (Qwen3-8B, A100-80GB, vLLM 0.33; `docs/ext/w4a8c8.md`)
+
+| | BF16 | W4A8C8 |
+|---|---|---|
+| gsm8k 5-shot (1319) / MMLU (14,042) / wikitext PPL | 87.87 / 74.88 / 12.743 | 86.58 / 73.83 / 12.781 |
+| paired gsm8k test against BF16 | | 49 gained / 66 lost, p = 0.14 |
+| weights | 15.27 GiB | 6.41 GiB (−58%) |
+| KV capacity | 365.6k tokens | 854k tokens (2.34x) |
+| pure-decode TPOT, 1k x 1 / 4k x 64 / 4k x 128 | 11.08 / 38.20 / 84.58 ms (KV-limited) | 5.75 / 19.90 / 34.52 ms |
+| capacity-bound throughput, 512 x (6k + 1k) | 728 tok/s (55 requests at once) | 1423 tok/s (128): 1.95x |
+| short-prompt throughput, 500 x (1k + 256) | 2330 tok/s | 3689 tok/s: 1.58x |
+
+- C8 costs nothing measurable on any weight configuration (C8 against C16 on the same weights: every paired
+  p ≥ 0.11). The W/A side carries the loss: 4.3 gsm8k points for plain GPTQ W4A8, 1.29 for the final recipe. The
+  plan's target, within 1 gsm8k point of BF16, is missed by 0.29.
+- At small batch the weights dominate the bytes read and W4A8 halves the step; at large batch x long context the KV
+  dominates and C8 does most of the work (`../wa-quant/docs/tables/decode_bytes.md`).
+
+## Steps of the plan
+
+| step | write-up | state |
+|---|---|---|
+| 1. port to vLLM 0.33 (`register_kv_cache_dtype` instead of a source patch) | `docs/ext/vllm-033.md` | done; Qwen2.5-7B regression passes |
+| 2. C8 on Qwen3 (KV distribution to 32k, calibration, q groups, 32k NLL) | `docs/ext/qwen3-c8.md` | done; thinking-mode AIME running |
+| 3. W/A on A100 (ladder, Humming path, QDA recipes, fallback tier) | `../wa-quant/docs/LOG.md` steps 25–32, `waq/qda/` | done |
+| 4. dense W4A8C8 (accuracy, capacity, speed) | `docs/ext/w4a8c8.md` | done |
+| 5. MoE (Qwen3-30B-A3B, then 235B) | `docs/ext/moe-w4a8.md` | in progress |
+| 6. parallelism and compatibility | `docs/LOG.md` step 17 | C8 only: done; W4A8 / W4A8C8 parts open |
+
+## C8 alone (first round)
+
 Static per-channel INT8 KV cache for decode attention on a GPU without FP8 (A100), built
 the way the course describes: analyse the KV distribution, write a PyTorch golden
 reference, verify INT8 numerics in PyTorch (dynamic quantization), move to static scales
@@ -15,17 +59,15 @@ a temporary bf16 cache for FlashAttention 3. The Triton kernels are kept at tag 
 K scales are shared within each RoPE channel pair (sqrt(m_i^2 + m_j^2) over the calibrated
 per-channel maxima), with no smoothing. The earlier default, per-channel max with smooth-K, matched
 bf16 on short benchmarks but failed on long reasoning chains (AIME 0%): calibration only sees short
-positions, where the low-frequency RoPE pairs have barely rotated. See `docs/ext/evals.md`.
+positions, where the low-frequency RoPE pairs have barely rotated. See `docs/ext/evals.md`. Qwen3, which has no
+qkv bias, shows the same: short-calibrated per-channel K scales reach 27% error at 24k–32k positions, RoPE-pair
+scales stay at 0.96–0.99% (`docs/ext/qwen3-c8.md`).
 For the INT8 QK product the per-channel K scale is folded into q, and q is quantized with one scale
 per 32 channels (one k-step of the int8 MMA) rather than one per row: a few large-bias K channels set
 the step of a whole row otherwise (NLL delta +0.0044 short / +0.015 at 32k; with groups +0.0005 /
 +0.0012). See `docs/ext/qgroup.md`.
 
-`docs/WALKTHROUGH.md` walks through the code, results and problems (in Chinese); `docs/ext/` has one
-write-up per second-round topic.
-
-
-## Results (Qwen2.5-7B-Instruct, vLLM 0.32.0, A100-80GB unless noted)
+### Results (Qwen2.5-7B-Instruct, vLLM 0.32.0, A100-80GB unless noted)
 
 Accuracy with the default configuration on the final kernels (greedy unless noted):
 
@@ -61,9 +103,8 @@ last two rows were measured with one q scale per row (`docs/ext/serving.md`).
 
 | path | what |
 |---|---|
-| `modal_app.py` | runs any command from this repo on a Modal GPU on top of `vllm/vllm-openai:v0.32.0` |
-| `patches/vllm-0.32.0-int8-static-kv.patch` | the only vLLM source change: registers `kv_cache_dtype="int8_static"` |
-| `kvq/vllm_plugin.py` | vLLM general plugin: registers the CUSTOM backend, installs capture/override hooks |
+| `modal_app.py` | runs any command from this repo on a Modal GPU on top of `vllm/vllm-openai:v0.33.0`; project 5's checkpoints are mounted read-only at `/wq` |
+| `kvq/vllm_plugin.py` | vLLM general plugin: registers `kv_cache_dtype="int8_static"` (vLLM 0.33's `register_kv_cache_dtype`; on 0.32 a source patch, see `master`) and the CUSTOM backend, installs capture/override hooks |
 | `kvq/capture.py` | stage 2: records what vLLM writes into the KV cache (stats, samples, decode dumps) |
 | `kvq/quant.py` | symmetric INT8 at per_tensor / per_head / per_channel / per_token / per_token_head |
 | `kvq/ref_attn.py` | stage 3: bf16 golden paged attention (`run_paged` does paging, `attend` does math) |
@@ -79,6 +120,10 @@ last two rows were measured with one q scale per row (`docs/ext/serving.md`).
 | `kvq/mla.py` | MLA (DeepSeek-V2-Lite) latent-cache analysis, fake-quant hook and references |
 | `scales/` | calibrated static scales for Qwen2.5-7B: the default `math_per_channel_rope_pair`, and the earlier smooth-K files (math and text calibration) |
 | `scripts/` | capture, analysis, calibration, evaluation, benchmarks, extension runs; `kvq_env.sh` holds the default config (`KVQ_VARIANT=row` / `smooth` for the earlier ones); `gpu_gate.py` caps concurrent Modal GPU spend |
+| `waq/` | from project 5 (`../wa-quant`): `mmlu_fast.py`; `waq/qda/` holds the QDA recipes and the custom row-scale GPTQ step behind the W4A8 weights |
+| `scripts/eval_wa.py`, `flips_wa.py`, `probe_wa.py` | W/A x C accuracy in project 5's harness (gsm8k per question), paired flip test, which scheme / kernel / input format each Linear runs |
+| `scripts/w4a8c8_*.sh` | the step-4 runs: calibration on the W4A8 model, the four arms, speed |
+| `scripts/probe_moe.py`, `make_moe_proxy.py`, `ext_moe.sh` | step 5: MoE expert kernels and their real input format, the INT8 proxy of channelwise W4 experts |
 | `tests/` | golden-reference, INT8-reference, kernel and CUDA-graph tests |
 | `results/<step>/` | raw outputs of every GPU run (JSON, logs, plots) |
 
@@ -88,9 +133,10 @@ last two rows were measured with one q scale per row (`docs/ext/serving.md`).
 # any script on a GPU (results land in results/<run-id>/)
 modal run modal_app.py --cmd "python3 -m pytest -q tests" --run-id tests --gpu A100-80GB
 
-# static INT8 KV in vLLM
-KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors \
+# W4A8C8: W4A8 weights on Humming, down_proj W8A8 on CUTLASS, static INT8 KV
+KVQ_SCALES=/cache/scales/qwen3-8b-qda2-w4a8/math_per_channel_rope_pair.safetensors \
 KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda \
-python3 -c "from vllm import LLM; LLM('Qwen/Qwen2.5-7B-Instruct', kv_cache_dtype='int8_static',
-            attention_config={'backend': 'CUSTOM'})"
+python3 -c "from vllm import LLM; LLM('/wq/ckpt/qda2_w4pc_down8_w4a8', kv_cache_dtype='int8_static',
+            attention_config={'backend': 'CUSTOM'},
+            kernel_config={'linear_backend_per_quant': {'mixed_precision': 'humming'}})"
 ```
