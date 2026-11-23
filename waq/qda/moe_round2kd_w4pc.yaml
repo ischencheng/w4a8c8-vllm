@@ -1,0 +1,14 @@
+# Round 1 on Qwen3-30B-A3B plus round 2's scale distillation and calibration set (the custom gptq_row_scale step
+# takes dense groups only): rotate R1+R2, gptq clip hmse, scale_kd, 576 x 2048 rows. Per-channel symmetric W4.
+model: Qwen/Qwen3-30B-A3B
+format: w4a16-sym-pc
+out: out
+steps:
+- rotate: {residual: true, value_heads: true}
+- gptq: {clip: hmse}
+- scale_kd: {steps: 36, batch_tokens: 32768, lr: 1.0e-3}
+calib:
+  file:
+    path: /lab/work/q3-8b-w4pc-prep/work/q3-8b-w4pc/data/agent-calib.jsonl
+    samples: 576
+    seqlen: 2048
