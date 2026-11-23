@@ -20,9 +20,9 @@
 //  * optional (WG = true): QK with wgmma.m64nNk32 for a warpgroup (4 warps = one 64-row tile) reading
 //    q and K straight from the swizzled shared memory through matrix descriptors.
 //  * QG = true: q quantized per (row, 32-channel group), as in int8_kv.cu. A group has to be one k-step of
-//    the QK mma, so the q/K channel permutation above is replaced by the natural one (k-step s = channels
-//    32 s .. 32 s + 31, a thread's B fragments two 32-bit reads per step, conflict-free under the swizzle)
-//    and each step's exact partial sum is scaled by its group's scale (QG_MAGIC). mma.sync variants only.
+//    the QK mma, so the q/K channel permutation above is replaced by one inside each group (k-step s = channels
+//    32 s .. 32 s + 31, a thread's B fragments one 64-bit read per step) and the score is the Abel sum of the
+//    groups (QG_MAGIC). mma.sync variants only.
 #include <c10/cuda/CUDAStream.h>
 #include <cuda.h>
 #include <cudaTypedefs.h>
@@ -301,16 +301,17 @@ __global__ void __launch_bounds__((NC + 1) * 32, MINB)
 
   // A fragments (mma.sync path). Channel order: k slot 4t+i of step s is channel t*D/4 + 8s + i, slot
   // 16+4t+i is t*D/4 + 8s + 4 + i, so a thread's K bytes for all steps are D/4 contiguous bytes.
-  // QG: natural order instead, k slot 4t+i of step s is channel 32s + 4t + i, slot 16+4t+i is 32s + 16 + 4t + i.
+  // QG: k-step s holds channels 32s .. 32s + 31 (one group); inside it slot 4t+i is channel 32s + 8t + i and slot
+  // 16+4t+i is 32s + 8t + 4 + i, so a thread's B fragments of a step are 8 contiguous bytes (one 64-bit read).
   uint32_t a[KSTEPS][4];
   if constexpr (QG) {
 #pragma unroll
     for (int s = 0; s < KSTEPS; ++s) {
-      const int c = 32 * s + 4 * t;
+      const int c = 32 * s + 8 * t;
       a[s][0] = *reinterpret_cast<const uint32_t*>(&s_q[swz<D>(lrow + g, c)]);
       a[s][1] = *reinterpret_cast<const uint32_t*>(&s_q[swz<D>(lrow + g + 8, c)]);
-      a[s][2] = *reinterpret_cast<const uint32_t*>(&s_q[swz<D>(lrow + g, c + 16)]);
-      a[s][3] = *reinterpret_cast<const uint32_t*>(&s_q[swz<D>(lrow + g + 8, c + 16)]);
+      a[s][2] = *reinterpret_cast<const uint32_t*>(&s_q[swz<D>(lrow + g, c + 4)]);
+      a[s][3] = *reinterpret_cast<const uint32_t*>(&s_q[swz<D>(lrow + g + 8, c + 4)]);
     }
   } else if constexpr (!WG) {
 #pragma unroll
@@ -382,10 +383,9 @@ __global__ void __launch_bounds__((NC + 1) * 32, MINB)
           int acc4[4];
 #pragma unroll
           for (int s2 = 0; s2 < KSTEPS; ++s2) {
-            const uint32_t b0 = *reinterpret_cast<const uint32_t*>(&sk[swz<D>(krow[j], 32 * s2 + 4 * t)]);
-            const uint32_t b1 = *reinterpret_cast<const uint32_t*>(&sk[swz<D>(krow[j], 32 * s2 + 16 + 4 * t)]);
-            if (s2 == 0) mma_s8_c(acc4, a[0], b0, b1, magic);
-            else mma_s8(acc4, a[s2], b0, b1);
+            const uint2 b = *reinterpret_cast<const uint2*>(&sk[swz<D>(krow[j], 32 * s2 + 8 * t)]);
+            if (s2 == 0) mma_s8_c(acc4, a[0], b.x, b.y, magic);
+            else mma_s8(acc4, a[s2], b.x, b.y);
 #pragma unroll
             for (int e = 0; e < 4; ++e)
               sg[j][e] = fmaf(__int_as_float(acc4[e]), e < 2 ? gc0[s2] : gc1[s2],
