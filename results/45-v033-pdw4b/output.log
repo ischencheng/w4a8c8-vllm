@@ -1,0 +1,80 @@
++ SUITE=pdw4b
++ source scripts/kvq_env.sh
+++ TAG=qwen2.5-7b
+++ '[' pair = smooth ']'
+++ S=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors
+++ CFG=B_channel_qgroup32
+++ '[' pair = row ']'
+++ INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+++ OURS='--env KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors --env KVQ_KERNEL=cuda --env KVQ_CFG=B_channel_qgroup32'
++ R=/cache/refs/qwen2.5-7b
++ REFS='/cache/refs/qwen2.5-7b/eval_fa2_gsm8k.jsonl /cache/refs/qwen2.5-7b/eval_fa2_aime24.jsonl'
++ '[' pdw4b = one ']'
++ '[' pdw4b = two ']'
++ '[' pdw4b = sdmixed ']'
++ '[' pdw4b = pdcheck ']'
++ '[' pdw4b = sdmixed1 ']'
++ '[' pdw4b = pdw4 ']'
++ '[' pdw4b = pdw4b ']'
++ export KVQ_PD_CHECKSUM=1 KVQ_THINKING=0
++ KVQ_PD_CHECKSUM=1
++ KVQ_THINKING=0
++ Q=/wq/ckpt/qda2_w4pc_down8_w4a8
++ KC='"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}}'
++ QK='--env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ pd_arm w4a8_c8_r2 /wq/ckpt/qda2_w4pc_down8_w4a8 29661 --env KVQ_SCALES=/cache/scales/qwen3-8b-qda2-w4a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}},"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ local label=w4a8_c8_r2 model=/wq/ckpt/qda2_w4pc_down8_w4a8 port=29661
++ shift 3
++ rm -rf /tmp/pd_sync
++ local prod=9
++ CUDA_VISIBLE_DEVICES=1,0
++ python3 scripts/pd_nccl.py --model /wq/ckpt/qda2_w4pc_down8_w4a8 --role consumer --label w4a8_c8_r2 --n 500 --port 29661 --env KVQ_SCALES=/cache/scales/qwen3-8b-qda2-w4a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}},"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ CUDA_VISIBLE_DEVICES=0,1
++ python3 scripts/pd_nccl.py --model /wq/ckpt/qda2_w4pc_down8_w4a8 --role producer --label w4a8_c8_r2 --n 500 --port 29661 --env KVQ_SCALES=/cache/scales/qwen3-8b-qda2-w4a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}},"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ echo 'consumer exit=0'
+consumer exit=0
++ wait 9
++ echo 'producer exit=1 (1 at engine teardown after all sends is known, 43-v033-pdcheck)'
+producer exit=1 (1 at engine teardown after all sends is known, 43-v033-pdcheck)
++ CUDA_VISIBLE_DEVICES=0
++ python3 scripts/pd_nccl.py --model /wq/ckpt/qda2_w4pc_down8_w4a8 --role colocated --label w4a8_c8_r2 --n 500 --env KVQ_SCALES=/cache/scales/qwen3-8b-qda2-w4a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}},"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ python3 scripts/pd_nccl.py --role check --label w4a8_c8_r2
+[pd_check] {"label": "w4a8_c8_r2", "sent": 500, "loaded": 500, "matched_keys": 500, "checksum_equal": 500, "consumer_acc": 0.93, "colocated_acc": 0.916, "gained": 14, "lost": 7, "identical_outputs": 0.074}
++ pd_arm q3bf16_c16 Qwen/Qwen3-8B 29662 --llm '{}'
++ local label=q3bf16_c16 model=Qwen/Qwen3-8B port=29662
++ shift 3
++ rm -rf /tmp/pd_sync
++ local prod=840
++ CUDA_VISIBLE_DEVICES=1,0
++ python3 scripts/pd_nccl.py --model Qwen/Qwen3-8B --role consumer --label q3bf16_c16 --n 500 --port 29662 --llm '{}'
++ CUDA_VISIBLE_DEVICES=0,1
++ python3 scripts/pd_nccl.py --model Qwen/Qwen3-8B --role producer --label q3bf16_c16 --n 500 --port 29662 --llm '{}'
++ echo 'consumer exit=0'
+consumer exit=0
++ wait 840
++ echo 'producer exit=1 (1 at engine teardown after all sends is known, 43-v033-pdcheck)'
+producer exit=1 (1 at engine teardown after all sends is known, 43-v033-pdcheck)
++ CUDA_VISIBLE_DEVICES=0
++ python3 scripts/pd_nccl.py --model Qwen/Qwen3-8B --role colocated --label q3bf16_c16 --n 500 --llm '{}'
++ python3 scripts/pd_nccl.py --role check --label q3bf16_c16
+[pd_check] {"label": "q3bf16_c16", "sent": 500, "loaded": 500, "matched_keys": 500, "checksum_equal": 500, "consumer_acc": 0.92, "colocated_acc": 0.92, "gained": 4, "lost": 4, "identical_outputs": 0.388}
++ pd_arm q3bf16_c8 Qwen/Qwen3-8B 29663 --env KVQ_SCALES=/cache/scales/qwen3-8b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ local label=q3bf16_c8 model=Qwen/Qwen3-8B port=29663
++ shift 3
++ rm -rf /tmp/pd_sync
++ local prod=1417
++ CUDA_VISIBLE_DEVICES=1,0
++ python3 scripts/pd_nccl.py --model Qwen/Qwen3-8B --role consumer --label q3bf16_c8 --n 500 --port 29663 --env KVQ_SCALES=/cache/scales/qwen3-8b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ CUDA_VISIBLE_DEVICES=0,1
++ python3 scripts/pd_nccl.py --model Qwen/Qwen3-8B --role producer --label q3bf16_c8 --n 500 --port 29663 --env KVQ_SCALES=/cache/scales/qwen3-8b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ echo 'consumer exit=0'
+consumer exit=0
++ wait 1417
++ echo 'producer exit=1 (1 at engine teardown after all sends is known, 43-v033-pdcheck)'
+producer exit=1 (1 at engine teardown after all sends is known, 43-v033-pdcheck)
++ CUDA_VISIBLE_DEVICES=0
++ python3 scripts/pd_nccl.py --model Qwen/Qwen3-8B --role colocated --label q3bf16_c8 --n 500 --env KVQ_SCALES=/cache/scales/qwen3-8b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ python3 scripts/pd_nccl.py --role check --label q3bf16_c8
+[pd_check] {"label": "q3bf16_c8", "sent": 500, "loaded": 500, "matched_keys": 500, "checksum_equal": 500, "consumer_acc": 0.924, "colocated_acc": 0.916, "gained": 10, "lost": 6, "identical_outputs": 0.234}
+
+[modal_app] exit=0 wall=1091s
