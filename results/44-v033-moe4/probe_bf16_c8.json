@@ -1,0 +1,311 @@
+{
+ "label": "bf16_c8",
+ "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+ "llm": {
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda"
+ ],
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "moe": {
+  "layer": "model.layers.0.mlp.experts.routed_experts",
+  "layer_class": "RoutedExperts",
+  "quant_method": "UnquantizedFusedMoEMethod",
+  "moe_kernel": "FusedMoEKernel",
+  "experts": "TritonExperts",
+  "quant_config": {
+   "quant_dtype": "None",
+   "weight_quant_dtype": "None",
+   "per_act_token_quant": "False",
+   "per_out_ch_quant": "False",
+   "block_shape": "None"
+  },
+  "tensors": {
+   "w13_weight": [
+    "torch.bfloat16",
+    [
+     128,
+     1536,
+     2048
+    ]
+   ]
+  }
+ },
+ "dense_layer0": {},
+ "python_calls_generate_8_tokens": {},
+ "cuda_kernels_generate_8_tokens": [
+  [
+   "fused_moe_kernel",
+   768,
+   42064.8
+  ],
+  [
+   "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 7, false, c",
+   672,
+   8706.9
+  ],
+  [
+   "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+   336,
+   6072.3
+  ],
+  [
+   "void (anonymous namespace)::int8_decode_attn_kernel<128, true, true, true>(__nv_bfloat16 const*, signed char const*, signed char const*, __nv_bfloat16*, float*,",
+   336,
+   4615.1
+  ],
+  [
+   "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+   56,
+   3663.6
+  ],
+  [
+   "std::enable_if<(((8)>(0)))&&vllm::_typeConvert<c10::BFloat16>::exists, void>::type vllm::fused_add_rms_norm_kernel<c10::BFloat16, 8, true>(c10::BFloat16*, long,",
+   768,
+   3095.9
+  ],
+  [
+   "void vllm::rms_norm_kernel<c10::BFloat16, 8, 3, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int",
+   768,
+   2987.9
+  ],
+  [
+   "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0>(__nv_bfloat16 const*, bool const*, float*, int, int*, int*, int, in",
+   384,
+   2774.6
+  ],
+  [
+   "void (anonymous namespace)::int8_prefill_kernel<128, 8, 2, true, true>(__nv_bfloat16 const*, signed char const*, signed char const*, __nv_bfloat16*, int const*,",
+   48,
+   2077.6
+  ],
+  [
+   "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long,",
+   384,
+   1983.4
+  ],
+  [
+   "void (anonymous namespace)::quant_cache_kernel<128, true, true>(__nv_bfloat16 const*, __nv_bfloat16 const*, signed char*, signed char*, long const*, float const",
+   384,
+   1678.1
+  ],
+  [
+   "void (anonymous namespace)::split_reduce_kernel<128>(__nv_bfloat16*, float const*, float const*, float const*, int const*, int const*, long, long, long, long, i",
+   336,
+   1591.9
+  ],
+  [
+   "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vl",
+   384,
+   1441.6
+  ],
+  [
+   "void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, long, int const*, int const*, long, long",
+   384,
+   1326.8
+  ],
+  [
+   "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x4_tn",
+   48,
+   837.4
+  ],
+  [
+   "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<int>, std::array<cha",
+   352,
+   604.7
+  ],
+  [
+   "void cutlass::Kernel2<cutlass_80_wmma_tensorop_s161616gemm_bf16_32x32_128x1_tn_align8>(cutlass_80_wmma_tensorop_s161616gemm_bf16_32x32_128x1_tn_align8::Params)",
+   48,
+   337.3
+  ],
+  [
+   "void vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",
+   48,
+   271.7
+  ],
+  [
+   "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, true, fa",
+   48,
+   202.7
+  ],
+  [
+   "void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, true, false, fal",
+   48,
+   195.1
+  ],
+  [
+   "void vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",
+   48,
+   153.7
+  ],
+  [
+   "_gumbel_sample_kernel",
+   8,
+   97.5
+  ],
+  [
+   "_gather_block_tables_kernel",
+   8,
+   57.6
+  ],
+  [
+   "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<2> >(at::TensorIteratorBase&",
+   8,
+   57.5
+  ],
+  [
+   "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::ArgMaxOps<float>, unsigned int, long, 4, 4> >(at::native::ReduceOp<float, at::nat",
+   8,
+   55.7
+  ],
+  [
+   "_post_update_kernel",
+   8,
+   53.9
+  ],
+  [
+   "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&",
+   8,
+   48.9
+  ],
+  [
+   "_combine_sampled_and_draft_tokens_kernel",
+   8,
+   48.7
+  ],
+  [
+   "_get_num_sampled_and_rejected_kernel",
+   8,
+   47.7
+  ],
+  [
+   "Memcpy DtoH (Device -> Pinned)",
+   16,
+   41.9
+  ],
+  [
+   "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&",
+   8,
+   38.6
+  ],
+  [
+   "_compute_slot_mappings_kernel",
+   8,
+   35.8
+  ],
+  [
+   "_apply_write_kernel",
+   5,
+   32.4
+  ],
+  [
+   "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned ",
+   7,
+   30.2
+  ],
+  [
+   "Memcpy HtoD (Pinned -> Device)",
+   21,
+   29.5
+  ],
+  [
+   "void vllm::rms_norm_kernel<c10::BFloat16, 8, 2, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int",
+   8,
+   29.0
+  ],
+  [
+   "void at::native::_scatter_gather_elementwise_kernel<128, 8, at::native::_cuda_scatter_gather_internal_kernel<false, at::native::OpaqueType<8>, long>::operator()",
+   8,
+   27.7
+  ],
+  [
+   "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::opera",
+   8,
+   21.2
+  ],
+  [
+   "_prepare_pos_seq_lens_kernel",
+   8,
+   18.1
+  ],
+  [
+   "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<bool>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<bool>, std::array<c",
+   8,
+   14.8
+  ]
+ ],
+ "text": " The answer is 391.",
+ "prompt_logprob_sum": -91.35891233631992,
+ "prompt_logprobs": [
+  null,
+  -9.15852165222168,
+  -2.316579818725586,
+  -0.009682832285761833,
+  -0.023804230615496635,
+  -0.0018197420286014676,
+  -0.0015674459282308817,
+  -0.03636934608221054,
+  -0.0006028980133123696,
+  -1.2369751930236816,
+  -4.064655780792236,
+  -5.148101806640625,
+  -0.6709198951721191,
+  -0.4924616813659668,
+  -2.6742348670959473,
+  -2.7975597381591797,
+  -8.437748908996582,
+  -0.039010778069496155,
+  -0.579913854598999,
+  -2.099761486053467,
+  -1.5198928117752075,
+  -0.5402956008911133,
+  -1.3779659271240234,
+  -1.4261953830718994,
+  -4.086738109588623,
+  -4.1758246421813965,
+  -0.010213727131485939,
+  -0.011598888784646988,
+  -0.0019857229199260473,
+  -0.001049801823683083,
+  -0.03644762560725212,
+  -1.1741379499435425,
+  -7.60526381782256e-05,
+  -0.008988512679934502,
+  -0.0033134103287011385,
+  -0.48169001936912537,
+  -0.0028564624954015017,
+  -1.5735502529423684e-05,
+  -0.11895599961280823,
+  -0.000552263343706727,
+  -5.661415100097656,
+  -0.12757883965969086,
+  -0.006106291897594929,
+  -0.27100685238838196,
+  -7.1475725173950195,
+  -0.05904644727706909,
+  -3.047970771789551,
+  -0.4773862361907959,
+  -3.9604036808013916,
+  -0.9582531452178955,
+  -3.8395776748657227,
+  -2.4818034172058105,
+  -0.0020411626901477575,
+  -3.0981619358062744,
+  -1.4609849452972412,
+  -0.5050153136253357,
+  -2.838599443435669,
+  -0.06639762967824936,
+  -0.06107185035943985,
+  -0.026319488883018494,
+  -0.00017975145601667464,
+  -0.00010859376925509423,
+  -0.49282464385032654
+ ]
+}
