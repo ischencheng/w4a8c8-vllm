@@ -1,0 +1,21 @@
+{
+ "label": "qda_a8c8_r1",
+ "model": "/cache/ckpt/moe_qda1_w4pc_a8attn",
+ "llm_kwargs": {
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "load_s": 91.3,
+ "gsm8k": {
+  "sample_len": 1319,
+  "exact_match,strict-match": 0.8862774829416225,
+  "exact_match,flexible-extract": 0.8407884761182715,
+  "exact_match_stderr,strict-match": 0.008744810131034036,
+  "exact_match_stderr,flexible-extract": 0.010077966717551868
+ },
+ "gsm8k_s": 71.5
+}
