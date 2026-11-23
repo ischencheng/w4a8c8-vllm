@@ -1,0 +1,15 @@
+# QDA's second-round recipe (task q3-8b-w4pc-v2, accepted HEAD 98d490c) with every down_proj stored as W8
+# symmetric per-channel; to_w4a8.py then makes down_proj int-quantized INT8 W8A8 and gives every group INT8
+# per-token activations: the fallback tier on top of the round-2 recipe.
+model: /lab/work/q3-8b-w4pc-prep/work/q3-8b-w4pc/model
+formats: {default: w4a16-sym-pc, "re:.*mlp\\.down_proj": w8a16-sym-pc}
+out: out
+steps:
+- rotate: {residual: true, value_heads: true}
+- gptq_row_scale: {clip: hmse, ratios: [1.0, 0.85, 0.72]}
+- scale_kd: {steps: 36, batch_tokens: 32768, lr: 1.0e-3}
+calib:
+  file:
+    path: /lab/work/q3-8b-w4pc-prep/work/q3-8b-w4pc/data/agent-calib.jsonl
+    samples: 576
+    seqlen: 2048

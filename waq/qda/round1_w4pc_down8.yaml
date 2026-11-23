@@ -1,0 +1,14 @@
+# QDA recipe of task q3-8b-w4pc (candidate 2: rotate R1+R2, gptq hmse clip), with every down_proj stored as
+# W8 symmetric per-channel; to_w4a8.py then gives every group dynamic per-token INT8 activations (down_proj as
+# int-quantized W8A8 for CUTLASS): the fallback tier on top of the accepted recipe.
+model: /lab/work/q3-8b-w4pc-prep/work/q3-8b-w4pc/model
+formats: {default: w4a16-sym-pc, "re:.*mlp\\.down_proj": w8a16-sym-pc}
+out: out
+steps:
+- rotate: {residual: true, value_heads: true}
+- gptq: {clip: hmse}
+calib:
+  file:
+    path: /lab/work/q3-8b-w4pc-prep/work/q3-8b-w4pc/data/calib.jsonl
+    samples: 128
+    seqlen: 2048

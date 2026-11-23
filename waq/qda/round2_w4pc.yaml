@@ -1,0 +1,32 @@
+# Slot 10: slot 9's recipe with a tighter third candidate in the row-scale search (0.72 in place of 1.15).
+# In the build logs of slots 8 and 9, 73.2% of down_proj's rows took the tightest candidate (0.85) and under
+# 0.2% of any unit's rows took 1.15, so the search's range binds on its tight side. 0.72 is 0.85 squared: the
+# same step again.
+# - rotate: QuaRot R1 (residual stream) and R2 (value heads), folded into the weights offline; the checkpoint
+#   has the same tensors and no extra operator.
+# - gptq_row_scale (qloop_steps/steps.py): gptq with clip hmse, solved three times, at the clip's scale and at
+#   0.85 and 0.72 of it. Each output row keeps the solve whose row has the lowest calibration error e H e^T.
+#   `gptq` alone takes the scale that is best for round-to-nearest on the original weights; the solve's error
+#   feedback then moves the weights it rounds, so the best scale for the solved row can differ.
+# - scale_kd: codes fixed, each row scale trained as s0 * exp(delta) on KL(original || quantized) over the full
+#   vocabulary, on the calibration samples: 36 steps of 32768 tokens at lr 1e-3. The step count is what the
+#   build's time allows: the acceptance run builds this recipe again and then reads the held-out prompts and
+#   runs its long-generation check inside the same 1800 s.
+# - calib: 576 samples of 2048 tokens, so the 36 steps of 16 sequences read every sample once. On 128 samples
+#   read 4.5 times (slot 4) the training KL fell 38% while the search KL fell 6.4%. inputs/calib.jsonl holds
+#   about 132 such samples, so the rows come from inputs/agent-calib.jsonl (the same two pools, 3 to 2). GPTQ
+#   reads the same samples: a recipe has one calibration set.
+# The evaluator replaces `model` with the task's original model and `out` with a fresh directory;
+# calibration files the task allows are under inputs/ (see the plan).
+model: original
+format: w4a16-sym-pc
+out: out
+steps:
+- rotate: {residual: true, value_heads: true}
+- gptq_row_scale: {clip: hmse, ratios: [1.0, 0.85, 0.72]}
+- scale_kd: {steps: 36, batch_tokens: 32768, lr: 1.0e-3}
+calib:
+  file:
+    path: inputs/agent-calib.jsonl
+    samples: 576
+    seqlen: 2048

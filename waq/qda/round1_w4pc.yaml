@@ -1,0 +1,18 @@
+# Candidate 2: candidate 1 plus a Hessian-weighted clip search in GPTQ.
+# - rotate: QuaRot R1 (residual stream) and R2 (value heads), folded into the weights offline; the checkpoint
+#   has the same tensors and no extra operator.
+# - gptq clip hmse: per output row, the scale that minimizes sum_j H_jj (w_j - fq(w_j))^2 instead of the row's
+#   absmax / 7.5. A per-channel row has one scale for all its input columns, and its largest weight sets it.
+# The evaluator replaces `model` with the task's original model and `out` with a fresh directory;
+# calibration files the task allows are under inputs/ (see the plan).
+model: original
+format: w4a16-sym-pc
+out: out
+steps:
+- rotate: {residual: true, value_heads: true}
+- gptq: {clip: hmse}
+calib:
+  file:
+    path: inputs/calib.jsonl
+    samples: 128
+    seqlen: 2048

@@ -1,0 +1,159 @@
+{
+ "label": "qda2_down8",
+ "model": "/wq/ckpt/qda2_w4pc_down8_w4a8",
+ "llm": {
+  "kernel_config": {
+   "linear_backend_per_quant": {
+    "mixed_precision": "humming"
+   }
+  }
+ },
+ "env": [],
+ "scheme_kernel_counts": [
+  [
+   "CompressedTensorsWNA8Int",
+   "HummingLinearKernel",
+   "InputQuantizationMode.DynamicToken",
+   108
+  ],
+  [
+   "CompressedTensorsW8A8Int8",
+   "CutlassInt8ScaledMMLinearKernel",
+   null,
+   36
+  ]
+ ],
+ "op_calls_generate_8_tokens": {
+  "humming_forward": 864,
+  "scaled_int8_quant": 288,
+  "cutlass_scaled_mm": 288
+ },
+ "text": " What is 17 times 2",
+ "prompt_logprob_sum": -103.35041653407598,
+ "prompt_logprobs": [
+  null,
+  -10.561103820800781,
+  -1.4528745412826538,
+  -0.0005876483046449721,
+  -0.0577278807759285,
+  -0.0010302717564627528,
+  -0.026327617466449738,
+  -0.0016243371646851301,
+  -0.005277866963297129,
+  -0.5501881837844849,
+  -5.632521152496338,
+  -3.2885043621063232,
+  -0.2651430666446686,
+  -0.44270196557044983,
+  -2.8190879821777344,
+  -2.9041030406951904,
+  -8.583494186401367,
+  -0.02081642486155033,
+  -1.5554168224334717,
+  -1.5512101650238037,
+  -1.7150225639343262,
+  -0.3450796902179718,
+  -0.5147528052330017,
+  -1.147909164428711,
+  -6.770888805389404,
+  -3.1308393478393555,
+  -0.24722935259342194,
+  -0.02337833121418953,
+  -0.0050442335195839405,
+  -0.0006012300727888942,
+  -0.07357566058635712,
+  -0.03851846978068352,
+  -6.508615479106084e-05,
+  -0.16428972780704498,
+  -0.0051937890239059925,
+  -0.011133216321468353,
+  -0.0011620919685810804,
+  -2.145764938177308e-06,
+  -0.2561303675174713,
+  -0.00045658653834834695,
+  -12.315104484558105,
+  -0.3544784188270569,
+  -0.0002051381452474743,
+  -0.11620770394802094,
+  -8.020353317260742,
+  -0.05769232288002968,
+  -3.2363924980163574,
+  -1.07631254196167,
+  -5.755067348480225,
+  -0.8987221717834473,
+  -4.122739791870117,
+  -1.0533738136291504,
+  -0.01773347333073616,
+  -1.9065378904342651,
+  -1.5880078077316284,
+  -1.7002370357513428,
+  -5.101703643798828,
+  -0.1521397829055786,
+  -0.16368579864501953,
+  -0.49043595790863037,
+  -7.664863369427621e-05,
+  -0.00015496007108595222,
+  -1.0520399808883667
+ ],
+ "layer0": {
+  "model.layers.0.self_attn.qkv_proj": {
+   "quant_method": "CompressedTensorsLinearMethod",
+   "scheme": "CompressedTensorsWNA8Int",
+   "kernel": "HummingLinearKernel",
+   "humming_input_quant": "InputQuantizationMode.DynamicToken",
+   "humming_should_quantize": true,
+   "weight_dtype_shape": [
+    "torch.int32",
+    [
+     6144,
+     512
+    ]
+   ]
+  },
+  "model.layers.0.self_attn.o_proj": {
+   "quant_method": "CompressedTensorsLinearMethod",
+   "scheme": "CompressedTensorsWNA8Int",
+   "kernel": "HummingLinearKernel",
+   "humming_input_quant": "InputQuantizationMode.DynamicToken",
+   "humming_should_quantize": true,
+   "weight_dtype_shape": [
+    "torch.int32",
+    [
+     4096,
+     512
+    ]
+   ]
+  },
+  "model.layers.0.self_attn.attn": {
+   "quant_method": "CompressedTensorsKVCacheMethod",
+   "scheme": null,
+   "kernel": null
+  },
+  "model.layers.0.mlp.gate_up_proj": {
+   "quant_method": "CompressedTensorsLinearMethod",
+   "scheme": "CompressedTensorsWNA8Int",
+   "kernel": "HummingLinearKernel",
+   "humming_input_quant": "InputQuantizationMode.DynamicToken",
+   "humming_should_quantize": true,
+   "weight_dtype_shape": [
+    "torch.int32",
+    [
+     24576,
+     512
+    ]
+   ]
+  },
+  "model.layers.0.mlp.down_proj": {
+   "quant_method": "CompressedTensorsLinearMethod",
+   "scheme": "CompressedTensorsW8A8Int8",
+   "kernel": "CutlassInt8ScaledMMLinearKernel",
+   "weight_dtype_shape": [
+    "torch.int8",
+    [
+     12288,
+     4096
+    ]
+   ]
+  }
+ }
+}
