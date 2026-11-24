@@ -1,24 +1,54 @@
 #!/bin/bash
-# Extension 3.5(a), distributed: a MoE model under DP attention + expert parallelism (Qwen1.5-MoE-A2.7B,
-# 2 GPUs). EP splits the experts; the KV caches are split by DP (each engine its own requests), so the
-# DP ranks' stats are combined; an idle DP rank's dummy batches write only padding slots. Single-GPU
-# calibration for comparison, math (generated answers) and text (prefill only, the same tokens).
+# MoE expert parallelism and EPLB headroom (W4A8C8 plan step 5 EPLB / step 6 EP; plan in docs/ext/moe-w4a8.md
+# section 12), vLLM 0.33, Qwen3-30B-A3B, the QDA round-1 whole-model W4A8 variant of 46-v033-accqda.
+#   bash scripts/ext_ep.sh m1   A100-80GB:1. Routing capture (capture_routing.py, vLLM's enable_return_routed_experts):
+#                               W4A8 on gsm8k (1319, 5-shot), chat (ultrachat, 512), code (HumanEval, 164); BF16 on
+#                               the first 100 gsm8k questions, to see whether quantization changes the routing
+#                               statistics. The npz files stay on the Volume (/cache/routing); ep_load_sim.py reads them.
+#   bash scripts/ext_ep.sh c1   A100-80GB:2. EP smoke (ep_smoke.py, gsm8k 300 + routing of those requests):
+#                               TP1 on one GPU and TP2 without EP as references, TP2 + EP2 (Humming switches to its
+#                               grouped_contiguous gemm under EP), TP2 + EP2 with VLLM_HUMMING_MOE_GEMM_TYPE=indexed (the
+#                               path measured so far), DP2 + EP2 (two coordinated engines, kvq/dp.py).
 set -x
-M=Qwen/Qwen1.5-MoE-A2.7B-Chat
-T=qwen1.5-moe
-S=/cache/scales/$T
-INT8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
-ENV="--env KVQ_CFG=B_channel_smooth --env KVQ_KERNEL=cuda"
-EP='"enable_expert_parallel":true'
-python3 scripts/calibrate.py --model $M --tag $T --calib math --n 512
-python3 scripts/calibrate.py --model $M --tag $T --calib math --n 512 --dp 2 --ep
-python3 scripts/compare_scales.py $S/math_per_channel_max_smooth.safetensors $S/math_dp2_ep_per_channel_max_smooth.safetensors dp2_ep
-# prefill-only text calibration: the same tokens on 1 GPU and under DP + EP, so the scales should agree
-python3 scripts/calibrate.py --model $M --tag $T --calib text --n 256
-python3 scripts/calibrate.py --model $M --tag $T --calib text --n 256 --dp 2 --ep
-python3 scripts/compare_scales.py $S/text_per_channel_max_smooth.safetensors $S/text_dp2_ep_per_channel_max_smooth.safetensors text_dp2_ep
-python3 scripts/run_eval.py --model $M --label moe_dp2ep_bf16 --dp 2 --llm "{$EP}"
-python3 scripts/run_eval.py --model $M --label moe_dp2ep_int8_dp2epscales --dp 2 $ENV \
-  --env KVQ_SCALES=$S/math_dp2_ep_per_channel_max_smooth.safetensors --llm "{$EP,$INT8}"
-python3 scripts/run_eval.py --model $M --label moe_dp2ep_int8_1gpuscales --dp 2 $ENV \
-  --env KVQ_SCALES=$S/math_per_channel_max_smooth.safetensors --llm "{$EP,$INT8}"
+SUITE=$1
+BF16=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
+QA8=/cache/ckpt/moe_qda1_w4pc_a8attn
+HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
+HUM='"moe_backend":"humming","linear_backend":"humming"'
+[ -f $QA8/DONE ] || { echo "MISSING: $QA8"; exit 1; }
+nvidia-smi --query-gpu=name,memory.total --format=csv
+F=$(python3 -c "import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.\
+compressed_tensors_moe_wna16 as m; print(m.__file__)")
+sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_ep.sh, test only/' $F
+grep -c "dropped by ext_ep.sh" $F
+show() { grep -E "^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error" \
+  $1 | grep -vE "Processed prompts" | cut -c1-400 | tail -${2:-8}; }
+if [ "$SUITE" = m1 ]; then
+  for w in gsm8k chat code; do
+    n=0; [ $w = chat ] && n=512
+    env "$HUM_INT8" python3 scripts/capture_routing.py --model $QA8 --label qda1_a8 --workload $w --n $n --llm "{$HUM}" \
+      > $OUT/log_routing_$w.txt 2>&1 || echo "CAPTURE FAILED: $w"
+    show $OUT/log_routing_$w.txt 4
+  done
+  python3 scripts/capture_routing.py --model $BF16 --label bf16 --workload gsm8k --n 100 > $OUT/log_routing_bf16.txt 2>&1 \
+    || echo "CAPTURE FAILED: bf16"
+  show $OUT/log_routing_bf16.txt 4
+  ls -la /cache/routing
+fi
+if [ "$SUITE" = c1 ]; then
+  nvidia-smi topo -m
+  smoke() {  # label llm-json dp [ENV=value ...]
+    local label=$1 llm=$2 dp=$3; shift 3
+    local envs=()
+    for kv in "$@"; do envs+=(--env "$kv"); done
+    python3 scripts/ep_smoke.py --model $QA8 --label $label --llm "$llm" --dp $dp "${envs[@]}" \
+      > $OUT/log_$label.txt 2>&1 || echo "SMOKE FAILED: $label"
+    show $OUT/log_$label.txt 10
+  }
+  smoke tp1 "{$HUM}" 1 "$HUM_INT8"
+  smoke tp2 "{$HUM,\"tensor_parallel_size\":2}" 1 "$HUM_INT8"
+  smoke tp2ep2 "{$HUM,\"tensor_parallel_size\":2,\"enable_expert_parallel\":true}" 1 "$HUM_INT8"
+  smoke tp2ep2_indexed "{$HUM,\"tensor_parallel_size\":2,\"enable_expert_parallel\":true}" 1 "$HUM_INT8" \
+    VLLM_HUMMING_MOE_GEMM_TYPE=indexed
+  smoke dp2ep2 "{$HUM,\"enable_expert_parallel\":true}" 2 "$HUM_INT8"
+fi
