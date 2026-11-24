@@ -10,7 +10,8 @@ carry over to them):
   kernel and read by INT8 tensor-core attention kernels (this repository's first round, below).
 
 The main model is Qwen3-30B-A3B. The same layout then serves Qwen3-235B-A22B on two A100s. Qwen3-8B (dense W4A8C8)
-and Qwen2.5-7B (the first round of C8) came first and stay below as earlier checks.
+and Qwen2.5-7B (the first round of C8) came first and stay below as earlier checks. The first round's analysis
+behind the C8 design was later repeated on the 30B.
 The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md` tells the whole story in Chinese.
 `master` keeps the first round on vLLM 0.32; this branch moves to vLLM 0.33 (`docs/ext/vllm-033.md`).
 
@@ -134,6 +135,44 @@ q quantized in groups of 32 channels, on the CUDA kernels.
   +2 / −5). PD covered BF16 KV, C8 and the whole-model W4A8C8. All three moved every page byte for byte, and consumer
   against colocated flips +4 / −2, +4 / −2 and +4 / −4.
 - Billed about $29.8, $25.27 of it AIME.
+
+### The C8 design, measured again on the 30B (`docs/ext/q30-study.md`)
+
+The choices behind C8 (per-channel scales, static calibration, RoPE-pair K scales) were first made on Qwen2.5-7B
+(first-round section below). The same measurements were repeated on Qwen3-30B-A3B, non-thinking, with the
+gsm8k-calibrated scales of every 30B C8 run above. The short-NLL runs and the R1 reasoning-chain K errors got an
+A100 80GB PCIe, the rest A100-SXM4-80GB.
+
+| | per-head | per-token-head | per-channel |
+|---|---|---|---|
+| K INT8 round-trip error, mean of 48 layers (per-tensor 3.06%) | 2.59% | 1.52% | **0.63%** |
+| attention output error, dynamic scales, KV quantized only (real decode dumps, 5 layers) | 7.67% | 3.57% | **1.50%** |
+| NLL delta of the same, GSM8K / AIME24 answers | +0.0031 / +0.0018 | +0.0009 / +0.0004 | +0.0008 / +0.0002 |
+
+- **Granularity.** K's large values sit in channels, not heads: in each layer (worst head) the largest channel is 4.2–51x
+  the median channel, while the heads' maxima differ by 1.0–2.5x. smooth-K barely helps on the 30B (1.50% → 1.46%); on Qwen2.5-7B it
+  took the INT8-arithmetic error from 8.29% to 2.21%. Qwen2.5's K carries a channel offset shared across tokens,
+  probably from its qkv bias, which Qwen3 does not have (inferred, not checked).
+- **Dynamic against static.** Against FA2 on BF16's own greedy answers (GSM8K 200 questions, 57,975 tokens; AIME24 30
+  problems, 83,640 tokens): dynamic per-channel with INT8 QK and PV is +0.0008 / +0.0001, the static default
+  (RoPE-pair K, CUDA kernels) +0.0017 / +0.0007, 0.0009 / 0.0006 more. Accuracy does not see it: GSM8K 1319 (0-shot chat)
+  95.07 against BF16 94.69, +0.38 [−0.38, +1.14] (flips +15 / −10). Dynamic accuracy was not run, since the PyTorch
+  attention it swaps in runs eager only and is slow on the 30B.
+- **Long positions.** The calibration answers stay within 1k tokens, where the low-frequency RoPE pairs have barely
+  turned. On a 32k wikitext document, per-channel max K scales clip 1.37% of K values at 24k–32k and the K error
+  reaches 24.2% (smooth-K: 2.36% clipped, 33.6%). RoPE-pair scales clip nothing and stay at 0.91–0.93% in every
+  segment. An R1 reasoning chain gives the same (25.4% against 0.91%). In 32k teacher-forced NLL (26 documents,
+  712,092 tokens), per-channel max scales are +0.0000 within 1k and take the 16k–32k segment from 1.04 to 4.89 (+3.86;
+  smooth-K +4.31). RoPE-pair scales are −0.0003 there and −0.0002 overall. The short NLL already shows it: on AIME24
+  answers (up to 3,584 tokens) per-channel max is +0.0020 against RoPE-pair's +0.0007, while on the short GSM8K
+  answers it is the tightest (+0.0005).
+- **Compatibility, C8 alone.** On 256 GSM8K questions sharing one 5-shot prefix, C8 reads 91.80 without caching and
+  92.97 with prefix caching (90.4% and 98.8% of prompt tokens hit) and with 256-token chunked prefill. BF16 reads
+  92.19–92.58 across the same four, so the gaps are a few questions. With 512-token chunks C8's short NLL moves by
+  0.00002. TP2 and PP2 on 2x A100: NLL delta against BF16 +0.0013 / +0.0005 and +0.0015 / +0.0009 (TP1 +0.0017 /
+  +0.0007); GSM8K 1319 C8 95.53 against 94.92 (+0.61 [−0.08, +1.36]) and 95.45 against 94.84 (+0.61 [−0.08, +1.29]).
+  Spec decode and PD are in the table above; DP2 and EP ran with W4A8C8 (EP section).
+- Billed about $7, estimated from the GPU gate's hours (the bill had not settled).
 
 ## Qwen3-235B-A22B on two A100s (`docs/ext/moe-w4a8.md` sections 10–11)
 
@@ -261,11 +300,11 @@ the loop, scale_kd), with down_proj in INT8 W8A8 on CUTLASS as the fallback tier
 | step | write-up | state |
 |---|---|---|
 | 1. port to vLLM 0.33 (`register_kv_cache_dtype` instead of a source patch) | `docs/ext/vllm-033.md` | done; Qwen2.5-7B regression passes |
-| 2. C8 on Qwen3 (KV distribution to 32k, calibration, q groups, 32k NLL, thinking-mode AIME) | `docs/ext/qwen3-c8.md`, `docs/ext/q30-c8.md`, `docs/ext/long-context.md` | done. Qwen3-30B-A3B: AIME24 + AIME25 avg@8 74.58 / 76.67 (+2.08 [−1.04, +5.42]); KV 2.01x, KV-bound throughput 1.62x; pure decode 5%–23% shorter per step. Qwen3-8B: AIME24 avg@8 75.42 BF16 / 73.75 int8 (paired 95% CI [−6.25, +2.92]), AIME25 66.25 / 66.25; KV-bound generation about 2x faster. 32k NLL: C8 alone −0.0002 (30B) / −0.0005 (8B); on top of W4A8 within +0.0015 on 30B, 235B and 8B (tables above). 30B on HumanEval, MMLU, C-Eval, GPQA and gsm8k: every interval against BF16 crosses zero; scales calibrated on AIME or UltraChat do no better than the gsm8k ones |
+| 2. C8 on Qwen3 (KV distribution to 32k, calibration, q groups, 32k NLL, thinking-mode AIME) | `docs/ext/qwen3-c8.md`, `docs/ext/q30-c8.md`, `docs/ext/long-context.md` | done. Qwen3-30B-A3B: AIME24 + AIME25 avg@8 74.58 / 76.67 (+2.08 [−1.04, +5.42]); KV 2.01x, KV-bound throughput 1.62x; pure decode 5%–23% shorter per step. Qwen3-8B: AIME24 avg@8 75.42 BF16 / 73.75 int8 (paired 95% CI [−6.25, +2.92]), AIME25 66.25 / 66.25; KV-bound generation about 2x faster. 32k NLL: C8 alone −0.0002 (30B) / −0.0005 (8B); on top of W4A8 within +0.0015 on 30B, 235B and 8B (tables above). 30B on HumanEval, MMLU, C-Eval, GPQA and gsm8k: every interval against BF16 crosses zero; scales calibrated on AIME or UltraChat do no better than the gsm8k ones. The first round's analysis repeated on the 30B (`docs/ext/q30-study.md`): per-channel scales cut the attention error 5.1x against per-head; the static default costs 0.0006–0.0009 NLL more than dynamic, with no GSM8K drop; unpaired per-channel K scales take the 16k–32k NLL from 1.04 to 4.89, RoPE-pair scales leave it unchanged |
 | 3. W/A on A100 (ladder, Humming path, QDA recipes, fallback tier) | `../wa-quant/docs/LOG.md` steps 25–32, `waq/qda/` | done |
 | 4. dense W4A8C8 (accuracy, capacity, speed) | `docs/ext/w4a8c8.md` | done |
 | 5. MoE (Qwen3-30B-A3B, then 235B) | `docs/ext/moe-w4a8.md` | done. EP runs on Humming W4A8 but loses on two A100s: to two replicas on 30B-A3B, to TP2 on 235B (decode 6%–30% slower). EPLB measured and not added: a perfect dynamic EPLB saves at most 1.3% of decode and 3% of prefill at EP2, and an offline static placement gains about 0. EP Mega MoE not built: communication plus small kernels are about 21% of a 235B decode step (table above). 30B-A3B whole-model channelwise W4A8C8 (attention and experts on Humming with INT8 inputs) with QDA weights: gsm8k about 1.1 points under BF16 89.31 (four readings over two QDA recipes, −1.16 [−2.29, −0.02]; plain GPTQ −2.08 [−3.41, −0.72]); C8's cost inside the noise; weights 56.88 → 15.21 GiB, KV 8.7x, prefill time −29% (2.35 → 1.67 s), decode step time at batch 64 −55% (29.28 → 13.22 ms, about 2.2x); on four more datasets (QDA round 1) HumanEval −5.49 [−9.15, −2.44], all of it in the 4-bit weights (W4A16 on the same weights loses as much), and MMLU −1.17 [−2.02, −0.32] (W4A16 not run there); C8 on top of W4A8 inside the noise on all five. 235B (Qwen3-235B-A22B): W4A8C8 on 2x A100 against BF16 on 8x, gsm8k strict 86.13 (two runs) vs 86.50, −0.38 [−2.12, +1.36]; KV 282,000 vs 297,680 tokens (table above) |
-| 6. parallelism and compatibility | `docs/LOG.md` steps 17, 19 and 21, `docs/ext/moe-w4a8.md` section 12, `docs/ext/q30-c8.md` section 3 | C8 only: prefix caching, chunked prefill, ngram and draft-model spec decode, PD (ExampleConnector; NCCL with page checksums equal on 500/500 requests), TP2 / PP2 / DP2 pass; an int8 target with a BF16 draft passes on the V1 runner and fails on vLLM 0.33's default V2 runner (its draft speculator swaps the KV dtype but not the attention backend). W4A8C8: TP2 passes (paired against TP1 p = 0.16), CUDA graphs on in every run; PD passes (page checksums equal on 1000/1000 requests over two runs; consumer vs colocated +18 / −25 combined, inside the flips of one configuration run twice). MoE W4A8C8 under EP: TP2, TP2 + EP2 and DP2 + EP2 match TP1 on 30B-A3B gsm8k (within ±1.1); on 235B, EP matches TP2 once the experts' INT8 inputs are controlled for (W4A16 experts +0.27 [−0.80, +1.36]). On 30B-A3B: draft-model spec decode acceptance 76.4% with C8 against 76.1%; PD over NCCL page checksums equal on 500/500 for BF16 KV, C8 and whole-model W4A8C8 |
+| 6. parallelism and compatibility | `docs/LOG.md` steps 17, 19, 21 and 23, `docs/ext/moe-w4a8.md` section 12, `docs/ext/q30-c8.md` section 3, `docs/ext/q30-study.md` section 5 | C8 only, on Qwen3-30B-A3B: prefix caching, chunked prefill, TP2 and PP2 pass (GSM8K and NLL as with TP1). C8 only, on Qwen2.5-7B: prefix caching, chunked prefill, ngram and draft-model spec decode, PD (ExampleConnector; NCCL with page checksums equal on 500/500 requests), TP2 / PP2 / DP2 pass; an int8 target with a BF16 draft passes on the V1 runner and fails on vLLM 0.33's default V2 runner (its draft speculator swaps the KV dtype but not the attention backend). W4A8C8: TP2 passes (paired against TP1 p = 0.16), CUDA graphs on in every run; PD passes (page checksums equal on 1000/1000 requests over two runs; consumer vs colocated +18 / −25 combined, inside the flips of one configuration run twice). MoE W4A8C8 under EP: TP2, TP2 + EP2 and DP2 + EP2 match TP1 on 30B-A3B gsm8k (within ±1.1); on 235B, EP matches TP2 once the experts' INT8 inputs are controlled for (W4A16 experts +0.27 [−0.80, +1.36]). On 30B-A3B: draft-model spec decode acceptance 76.4% with C8 against 76.1%; PD over NCCL page checksums equal on 500/500 for BF16 KV, C8 and whole-model W4A8C8 |
 
 ## C8 alone (first round)
 
@@ -286,8 +325,9 @@ K scales are shared within each RoPE channel pair (sqrt(m_i^2 + m_j^2) over the 
 per-channel maxima), with no smoothing. The earlier default, per-channel max with smooth-K, matched
 bf16 on short benchmarks but failed on long reasoning chains (AIME 0%): calibration only sees short
 positions, where the low-frequency RoPE pairs have barely rotated. See `docs/ext/evals.md`. Qwen3, which has no
-qkv bias, shows the same: short-calibrated per-channel K scales reach 27% error at 24k–32k positions, RoPE-pair
-scales stay at 0.96–0.99% (`docs/ext/qwen3-c8.md`).
+qkv bias, shows the same: short-calibrated per-channel K scales reach 27% error at 24k–32k positions on Qwen3-8B,
+RoPE-pair scales stay at 0.96–0.99% (`docs/ext/qwen3-c8.md`); on Qwen3-30B-A3B it is 24.2% against 0.91%, and the
+16k–32k NLL goes from 1.04 to 4.89 (section above).
 For the INT8 QK product the per-channel K scale is folded into q, and q is quantized with one scale
 per 32 channels (one k-step of the int8 MMA) rather than one per row: a few large-bias K channels set
 the step of a whole row otherwise (NLL delta +0.0044 short / +0.015 at 32k; with groups +0.0005 /
@@ -351,7 +391,7 @@ last two rows were measured with one q scale per row (`docs/ext/serving.md`).
 | `scripts/w4a8c8_*.sh` | the step-4 runs: calibration on the W4A8 model, the four arms, speed |
 | `scripts/probe_moe.py`, `make_moe_proxy.py`, `ext_moe.sh` | step 5: MoE expert kernels and their real input format, the INT8 proxy of channelwise W4 experts |
 | `scripts/ext_ep.sh`, `bench_ep.py`, `ep_load_sim.py` | EP accuracy and speed on 2x A100, routing capture and the offline EPLB simulation |
-| `scripts/ext_30b.sh`, `ext_long.sh`, `q30_evals_summary.py` | C8 alone on Qwen3-30B-A3B (speed, AIME, spec decode, PD); the 30B multi-dataset evals and their summary; 32k NLL of every final configuration |
+| `scripts/ext_30b.sh`, `ext_long.sh`, `q30_evals_summary.py` | C8 alone on Qwen3-30B-A3B (speed, AIME, spec decode, PD, and the first round's study repeated); the 30B multi-dataset evals and their summary; 32k NLL of every final configuration |
 | `tests/` | golden-reference, INT8-reference, kernel and CUDA-graph tests |
 | `results/<step>/` | raw outputs of every GPU run (JSON, logs, plots) |
 
