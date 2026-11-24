@@ -5,6 +5,7 @@
 #                               W4A8 on gsm8k (1319, 5-shot), chat (ultrachat, 512), code (HumanEval, 164); BF16 on
 #                               the first 100 gsm8k questions, to see whether quantization changes the routing
 #                               statistics. The npz files stay on the Volume (/cache/routing); ep_load_sim.py reads them.
+#   bash scripts/ext_ep.sh m2   A100-80GB:2. The same capture on Qwen3-235B-A22B (TP2, the W4A8 variant of 49-235b).
 #   bash scripts/ext_ep.sh c1 [labels]  A100-80GB:2. EP smoke (ep_smoke.py, gsm8k 300 + routing of those requests):
 #                               TP1 on one GPU and TP2 without EP as references, TP2 + EP2 (Humming switches to its
 #                               grouped_contiguous gemm under EP), TP2 + EP2 with VLLM_HUMMING_MOE_GEMM_TYPE=indexed (the
@@ -35,6 +36,16 @@ if [ "$SUITE" = m1 ]; then
   show $OUT/log_routing_bf16.txt 4
   ls -la /cache/routing
 fi
+if [ "$SUITE" = m2 ]; then   # A100-80GB:2: the 235B routing, TP2, the 49-235b variant
+  Q235=/cache/ckpt/moe235_qda1_w4pc_a8attn
+  for w in gsm8k chat code; do
+    n=0; [ $w = chat ] && n=512
+    env "$HUM_INT8" python3 scripts/capture_routing.py --model $Q235 --label q235_a8 --workload $w --n $n \
+      --llm "{$HUM,\"tensor_parallel_size\":2}" > $OUT/log_routing_$w.txt 2>&1 || echo "CAPTURE FAILED: $w"
+    show $OUT/log_routing_$w.txt 4
+  done
+  ls -la /cache/routing
+fi
 if [ "$SUITE" = c1 ]; then
   nvidia-smi topo -m
   ONLY=${2:-all}   # comma-separated labels to run, e.g. tp2,tp2ep2
@@ -43,7 +54,8 @@ if [ "$SUITE" = c1 ]; then
     [ "$ONLY" = all ] || [[ ",$ONLY," == *",$label,"* ]] || return 0
     local envs=()
     for kv in "$@"; do envs+=(--env "$kv"); done
-    python3 scripts/ep_smoke.py --model $QA8 --label $label --llm "$llm" --dp $dp "${envs[@]}" \
+    # timeout: a DP rank that dies leaves the other one waiting in a collective (50-ep-c1, first try)
+    timeout 1200 python3 scripts/ep_smoke.py --model $QA8 --label $label --llm "$llm" --dp $dp "${envs[@]}" \
       > $OUT/log_$label.txt 2>&1 || echo "SMOKE FAILED: $label"
     show $OUT/log_$label.txt 10
   }
