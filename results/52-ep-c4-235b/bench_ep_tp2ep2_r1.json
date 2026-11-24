@@ -1,0 +1,96 @@
+{
+ "label": "tp2ep2_r1",
+ "llm": {
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  },
+  "tensor_parallel_size": 2,
+  "enable_expert_parallel": true
+ },
+ "env": [
+  "VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}",
+  "KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda"
+ ],
+ "dp": 1,
+ "replicas": false,
+ "ctx": 1024,
+ "out_len": 128,
+ "kv_tokens_per_engine": [
+  142752
+ ],
+ "ranks": [
+  {
+   "rank": 0,
+   "kv_tokens": 142752,
+   "points": [
+    {
+     "batch": 2,
+     "per_engine": 2,
+     "reps": [
+      {
+       "t1": 0.44887806700000965,
+       "tn": 2.6299552649999214
+      },
+      {
+       "t1": 0.2322442540000793,
+       "tn": 2.613014506999889
+      }
+     ]
+    },
+    {
+     "batch": 32,
+     "per_engine": 32,
+     "reps": [
+      {
+       "t1": 3.032732084999907,
+       "tn": 7.736576787000104
+      },
+      {
+       "t1": 3.070762439999953,
+       "tn": 7.727716290999979
+      }
+     ]
+    },
+    {
+     "batch": 128,
+     "per_engine": 128,
+     "reps": [
+      {
+       "t1": 11.636650112000098,
+       "tn": 19.745043414000065
+      },
+      {
+       "t1": 11.640621562999968,
+       "tn": 19.758110617000057
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "points": [
+  {
+   "batch": 2,
+   "prefill_s": 0.4489,
+   "decode_ms_per_step": 17.1738,
+   "decode_tok_s": 116.5
+  },
+  {
+   "batch": 32,
+   "prefill_s": 3.0708,
+   "decode_ms_per_step": 36.6689,
+   "decode_tok_s": 872.7
+  },
+  {
+   "batch": 128,
+   "prefill_s": 11.6367,
+   "decode_ms_per_step": 63.8456,
+   "decode_tok_s": 2004.8
+  }
+ ]
+}

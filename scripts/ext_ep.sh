@@ -16,6 +16,7 @@
 #                               total batch 2 / 32 / 128), gsm8k 1319 under each (ep_smoke.py), torch-profiler step
 #                               breakdown of TP2 and TP2 + EP2 at batch 64 (comm share for the EP Mega MoE question).
 #   bash scripts/ext_ep.sh c4 acc2  (c5) 235B gsm8k again: TP2 + EP2 once more, TP2 + EP2 with the indexed gemm, TP2.
+#   bash scripts/ext_ep.sh c4 a16moe  (c6) as acc2 with the experts' INT8 inputs off: TP2 and TP2 + EP2 twice each.
 #   bash scripts/ext_ep.sh c1 [labels]  A100-80GB:2. EP smoke (ep_smoke.py, gsm8k 300 + routing of those requests):
 #                               TP1 on one GPU and TP2 without EP as references, TP2 + EP2 (Humming switches to its
 #                               grouped_contiguous gemm under EP), TP2 + EP2 with VLLM_HUMMING_MOE_GEMM_TYPE=indexed (the
@@ -139,6 +140,15 @@ if [ "$SUITE" = c4 ]; then   # A100-80GB:2: Qwen3-235B-A22B W4A8C8 (49-235b vari
       --env "$HUM_INT8" $(printf -- '--env %s ' "${E235[@]}") > $OUT/log_prof_$1.txt 2>&1 || echo "PROFILE FAILED: $1"
     grep -E "^\[profile_moe\]|Traceback|Error" $OUT/log_prof_$1.txt | grep -v "Processed prompts" | cut -c1-200 | tail -3
   }
+  if [ "$2" = a16moe ]; then   # c6: the same with the experts' INT8 inputs off (Humming W4A16 MoE; attention W4A8, C8 on)
+    a16() {  # label llm-json
+      timeout 2400 python3 scripts/ep_smoke.py --model $Q235 --label $1 --llm "$2" --dp 1 --n 1319 \
+        $(printf -- '--env %s ' "${E235[@]}") > $OUT/log_$1.txt 2>&1 || echo "ACC FAILED: $1"
+      show $OUT/log_$1.txt 3
+    }
+    a16 a16moe_tp2_r1 "$T2"; a16 a16moe_tp2ep2_r1 "$TE"; a16 a16moe_tp2_r2 "$T2"; a16 a16moe_tp2ep2_r2 "$TE"
+    exit 0
+  fi
   if [ "$2" = acc2 ]; then   # c5: is the 235B TP2 + EP2 gsm8k drop of c4 noise or the grouped gemm? repeat + indexed
     a235 c8_tp2ep2_r2 "$TE" 1
     a235 c8_tp2ep2_indexed "$TE" 1 VLLM_HUMMING_MOE_GEMM_TYPE=indexed
