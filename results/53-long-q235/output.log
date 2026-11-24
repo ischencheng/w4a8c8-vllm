@@ -1,0 +1,83 @@
++ SUITE=q235
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ KV='--env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
++ '[' q235 = dense ']'
++ '[' q235 = moe30 ']'
++ '[' q235 = q235 ']'
++ Q=/cache/ckpt/moe235_qda1_w4pc_a8attn
++ TP='"tensor_parallel_size":2'
++ drop_assert
+++ python3 -c 'import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_wna16 as m; print(m.__file__)'
+W1124 05:11:42.307000 8 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1124 05:11:42.308000 8 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1124 05:11:42.309000 8 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
++ F=/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_long.sh, test only/' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_long.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+1
++ nll w4a8 /cache/ckpt/moe235_qda1_w4pc_a8attn --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --llm '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2}'
++ local label=w4a8 model=/cache/ckpt/moe235_qda1_w4pc_a8attn
++ shift 2
++ python3 scripts/eval_long_nll.py --model /cache/ckpt/moe235_qda1_w4pc_a8attn --label w4a8 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --llm '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2}'
++ grep -E '^\{"label"|Traceback|Error' /tmp/out/log_w4a8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -4
+{"label": "w4a8", "docs": 26, "tokens": 712092, "nll": 0.7411101309570616}
++ nll w4a8_c8 /cache/ckpt/moe235_qda1_w4pc_a8attn --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2,"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ local label=w4a8_c8 model=/cache/ckpt/moe235_qda1_w4pc_a8attn
++ shift 2
++ python3 scripts/eval_long_nll.py --model /cache/ckpt/moe235_qda1_w4pc_a8attn --label w4a8_c8 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2,"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ grep -E '^\{"label"|Traceback|Error' /tmp/out/log_w4a8_c8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -4
+{"label": "w4a8_c8", "docs": 26, "tokens": 712092, "nll": 0.7415387891609081}
++ python3 scripts/eval_long_nll.py --compare w4a8 w4a8_c8
++ tail -40 /tmp/out/compare.txt
+    },
+    {
+     "bucket": "1024-2048",
+     "nll_w4a8": 0.5040482900297172,
+     "nll_w4a8_c8": 0.5042640076689426,
+     "tokens": 20480,
+     "delta_w4a8_c8": 0.0002157176392254545
+    },
+    {
+     "bucket": "2048-4096",
+     "nll_w4a8": 0.4232671720570339,
+     "nll_w4a8_c8": 0.4234311686797831,
+     "tokens": 40960,
+     "delta_w4a8_c8": 0.00016399662274918514
+    },
+    {
+     "bucket": "4096-8192",
+     "nll_w4a8": 0.4103347354749354,
+     "nll_w4a8_c8": 0.4109080630797156,
+     "tokens": 81920,
+     "delta_w4a8_c8": 0.0005733276047802383
+    },
+    {
+     "bucket": "8192-16384",
+     "nll_w4a8": 0.4110836970183579,
+     "nll_w4a8_c8": 0.41088222200524793,
+     "tokens": 163840,
+     "delta_w4a8_c8": -0.00020147501310996407
+    },
+    {
+     "bucket": "16384-32768",
+     "nll_w4a8": 0.4014593793265091,
+     "nll_w4a8_c8": 0.40103995883275195,
+     "tokens": 192418,
+     "delta_w4a8_c8": -0.00041942049375714996
+    }
+   ]
+  }
+ }
+}
+
+[modal_app] exit=0 wall=1185s

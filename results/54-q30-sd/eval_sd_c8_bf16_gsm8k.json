@@ -1,0 +1,51 @@
+{
+ "label": "sd_c8_bf16",
+ "task": "gsm8k",
+ "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+ "n_prompts": 500,
+ "n_samples": 500,
+ "accuracy": 0.954,
+ "wall_s": 201.78589367866516,
+ "dp": 1,
+ "gen_tokens": 147079,
+ "truncated": 1,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [
+  "VLLM_USE_V2_MODEL_RUNNER=0",
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  },
+  "speculative_config": {
+   "method": "draft_model",
+   "model": "Qwen/Qwen3-0.6B",
+   "num_speculative_tokens": 4,
+   "kv_cache_dtype": "auto",
+   "attention_backend": "FLASH_ATTN"
+  }
+ },
+ "spec_decode": {
+  "vllm:spec_decode_num_drafts": 36304,
+  "vllm:spec_decode_num_draft_tokens": 145216,
+  "vllm:spec_decode_num_accepted_tokens": 110888,
+  "vllm:spec_decode_num_accepted_tokens_per_pos": [
+   32033,
+   28848,
+   26217,
+   23790
+  ]
+ }
+}

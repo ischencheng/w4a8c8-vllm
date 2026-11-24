@@ -1,0 +1,33 @@
+W1124 05:28:58.332000 10 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1124 05:28:58.333000 10 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1124 05:28:58.334000 10 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+{"batch": 1, "ctx": 1024, "fa2_bf16": 30.9, "vllm_triton_bf16": 28.9, "vllm_int8_pth": 24.4, "cuda_int8": 24.9, "kv_bytes_bf16": 2097152, "kv_bytes_int8": 1048576}
+{"batch": 1, "ctx": 4096, "fa2_bf16": 44.9, "vllm_triton_bf16": 38.6, "vllm_int8_pth": 40.4, "cuda_int8": 25.4, "kv_bytes_bf16": 8388608, "kv_bytes_int8": 4194304}
+{"batch": 1, "ctx": 16384, "fa2_bf16": 66.0, "vllm_triton_bf16": 113.1, "vllm_int8_pth": 118.4, "cuda_int8": 39.6, "kv_bytes_bf16": 33554432, "kv_bytes_int8": 16777216}
+{"batch": 1, "ctx": 32768, "fa2_bf16": 90.9, "vllm_triton_bf16": 203.0, "vllm_int8_pth": 223.4, "cuda_int8": 59.6, "kv_bytes_bf16": 67108864, "kv_bytes_int8": 33554432}
+{"batch": 8, "ctx": 1024, "fa2_bf16": 48.2, "vllm_triton_bf16": 34.0, "vllm_int8_pth": 35.4, "cuda_int8": 40.3, "kv_bytes_bf16": 16777216, "kv_bytes_int8": 8388608}
+{"batch": 8, "ctx": 4096, "fa2_bf16": 89.4, "vllm_triton_bf16": 76.0, "vllm_int8_pth": 84.8, "cuda_int8": 62.0, "kv_bytes_bf16": 67108864, "kv_bytes_int8": 33554432}
+{"batch": 8, "ctx": 16384, "fa2_bf16": 212.6, "vllm_triton_bf16": 199.8, "vllm_int8_pth": 258.8, "cuda_int8": 135.4, "kv_bytes_bf16": 268435456, "kv_bytes_int8": 134217728}
+{"batch": 8, "ctx": 32768, "fa2_bf16": 372.0, "vllm_triton_bf16": 361.0, "vllm_int8_pth": 495.6, "cuda_int8": 215.5, "kv_bytes_bf16": 536870912, "kv_bytes_int8": 268435456}
+{"batch": 32, "ctx": 1024, "fa2_bf16": 91.7, "vllm_triton_bf16": 84.3, "vllm_int8_pth": 84.1, "cuda_int8": 64.9, "kv_bytes_bf16": 67108864, "kv_bytes_int8": 33554432}
+{"batch": 32, "ctx": 4096, "fa2_bf16": 214.2, "vllm_triton_bf16": 217.6, "vllm_int8_pth": 222.2, "cuda_int8": 133.5, "kv_bytes_bf16": 268435456, "kv_bytes_int8": 134217728}
+{"batch": 32, "ctx": 16384, "fa2_bf16": 691.5, "vllm_triton_bf16": 708.9, "vllm_int8_pth": 756.7, "cuda_int8": 371.1, "kv_bytes_bf16": 1073741824, "kv_bytes_int8": 536870912}
+{"batch": 32, "ctx": 32768, "fa2_bf16": 1323.3, "vllm_triton_bf16": 1354.5, "vllm_int8_pth": 1470.4, "cuda_int8": 686.7, "kv_bytes_bf16": 2147483648, "kv_bytes_int8": 1073741824}
+{"batch": 64, "ctx": 1024, "fa2_bf16": 150.6, "vllm_triton_bf16": 112.6, "vllm_int8_pth": 109.3, "cuda_int8": 86.9, "kv_bytes_bf16": 134217728, "kv_bytes_int8": 67108864}
+{"batch": 64, "ctx": 4096, "fa2_bf16": 462.6, "vllm_triton_bf16": 363.8, "vllm_int8_pth": 388.0, "cuda_int8": 230.7, "kv_bytes_bf16": 536870912, "kv_bytes_int8": 268435456}
+{"batch": 64, "ctx": 16384, "fa2_bf16": 1758.4, "vllm_triton_bf16": 1359.5, "vllm_int8_pth": 1507.6, "cuda_int8": 810.1, "kv_bytes_bf16": 2147483648, "kv_bytes_int8": 1073741824}
+{"batch": 64, "ctx": 32768, "fa2_bf16": 3476.7, "vllm_triton_bf16": 2670.1, "vllm_int8_pth": 3000.2, "cuda_int8": 1548.1, "kv_bytes_bf16": 4294967296, "kv_bytes_int8": 2147483648}
+{"batch": 128, "ctx": 1024, "fa2_bf16": 220.4, "vllm_triton_bf16": 182.4, "vllm_int8_pth": 171.6, "cuda_int8": 122.8, "kv_bytes_bf16": 268435456, "kv_bytes_int8": 134217728}
+{"batch": 128, "ctx": 4096, "fa2_bf16": 736.2, "vllm_triton_bf16": 635.3, "vllm_int8_pth": 581.0, "cuda_int8": 356.8, "kv_bytes_bf16": 1073741824, "kv_bytes_int8": 536870912}
+{"batch": 128, "ctx": 16384, "fa2_bf16": 2802.8, "vllm_triton_bf16": 2440.2, "vllm_int8_pth": 2253.8, "cuda_int8": 1298.3, "kv_bytes_bf16": 4294967296, "kv_bytes_int8": 2147483648}
+{"batch": 128, "ctx": 32768, "fa2_bf16": 5562.8, "vllm_triton_bf16": 4827.1, "vllm_int8_pth": 4485.8, "cuda_int8": 2553.3, "kv_bytes_bf16": 8589934592, "kv_bytes_int8": 4294967296}
+{"batch": 256, "ctx": 1024, "fa2_bf16": 372.3, "vllm_triton_bf16": 334.5, "vllm_int8_pth": 269.8, "cuda_int8": 200.7, "kv_bytes_bf16": 536870912, "kv_bytes_int8": 268435456}
+{"batch": 256, "ctx": 4096, "fa2_bf16": 1303.5, "vllm_triton_bf16": 1236.7, "vllm_int8_pth": 984.1, "cuda_int8": 670.8, "kv_bytes_bf16": 2147483648, "kv_bytes_int8": 1073741824}
+{"batch": 256, "ctx": 16384, "fa2_bf16": 5028.0, "vllm_triton_bf16": 4817.3, "vllm_int8_pth": 3843.3, "cuda_int8": 2540.8, "kv_bytes_bf16": 8589934592, "kv_bytes_int8": 4294967296}
+{"tokens": 64, "vllm_bf16_write": 9.4796039569791, "vllm_int8_pth_write": 10.758295096075315, "torch_int8_two_pass": 142.67309320084055, "cuda_int8_fused": 10.446732123997414}
+{"tokens": 256, "vllm_bf16_write": 9.188797227699006, "vllm_int8_pth_write": 9.735613422586018, "torch_int8_two_pass": 134.09731374051435, "cuda_int8_fused": 9.839794465229598}
+{"tokens": 2048, "vllm_bf16_write": 16.81890357357655, "vllm_int8_pth_write": 23.919055530471372, "torch_int8_two_pass": 136.65380436026192, "cuda_int8_fused": 16.55102135993323}
+{"tokens": 8192, "vllm_bf16_write": 42.50959238548458, "vllm_int8_pth_write": 67.95920676174964, "torch_int8_two_pass": 312.1550189124213, "cuda_int8_fused": 34.07009720018035}
+{"batch": 32, "ctx": 4096, "cuda_quant_q": 11.43339790445389, "cuda_attn_fused_q": 133.49141402769897}
+{"batch": 128, "ctx": 4096, "cuda_quant_q": 15.863155404502622, "cuda_attn_fused_q": 356.9082452191247}
+{"batch": 256, "ctx": 1024, "cuda_quant_q": 19.765438604544457, "cuda_attn_fused_q": 201.52924653095536}

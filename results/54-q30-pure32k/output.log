@@ -1,0 +1,34 @@
++ SUITE=pure32k
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100 80GB PCIe, 81920 MiB
++ '[' pure32k = speed ']'
++ '[' pure32k = pure32k ']'
++ for arm in bf16 c8
++ '[' bf16 = c8 ']'
++ E=
++ L='{"max_model_len":33280}'
++ python3 scripts/bench_e2e.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16_32k --points 32768:1,3 --out-len 128 --pure --repeat 3 --llm '{"max_model_len":33280}'
++ grep -E '^\{"ctx"|Traceback|Error' /tmp/out/log_pure32k_bf16.txt
++ cut -c1-200
+{"ctx": 32768, "batch": 1, "t_L_s": [4.955683537999988, 4.97036448999998, 4.986794444999987], "t_2L_s": [6.192784025999998, 6.209157392999998, 6.223797818999998], "tpot_pure_ms": 9.664847562500078, "s
+{"ctx": 32768, "batch": 3, "t_L_s": [13.841326993999985, 13.90503868099998, 13.925945706999983], "t_2L_s": [16.163248893000002, 16.211686936999996, 16.19305861800001], "tpot_pure_ms": 18.0206895000001
++ for arm in bf16 c8
++ '[' c8 = c8 ']'
++ E='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ L='{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"max_model_len":33280}'
++ python3 scripts/bench_e2e.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label c8_32k --points 32768:1,3 --out-len 128 --pure --repeat 3 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"max_model_len":33280}'
++ grep -E '^\{"ctx"|Traceback|Error' /tmp/out/log_pure32k_c8.txt
++ cut -c1-200
+{"ctx": 32768, "batch": 1, "t_L_s": [4.8299416419999375, 4.840926511000021, 4.849631778999992], "t_2L_s": [5.92128443799993, 5.957701525000061, 5.946329014999947], "tpot_pure_ms": 8.567947156249645, "
+{"ctx": 32768, "batch": 3, "t_L_s": [13.35632431700003, 13.418237319000013, 13.448962399000038], "t_2L_s": [15.170826036999983, 15.191261854999993, 15.20216974899995], "tpot_pure_ms": 13.8517541874998
++ '[' pure32k = aime ']'
++ '[' pure32k = sd ']'
++ '[' pure32k = pd ']'
+
+[modal_app] exit=0 wall=644s

@@ -1,7 +1,7 @@
 """Stage 7/8 microbenchmarks: decode paged attention and the KV write path.
 
-Decode attention, Qwen2.5-7B shapes (28 q heads, 4 kv heads, D 128, block 16), sweeping
-batch x context. Same split-KV policy for every kernel that has one (vLLM's: 16 segments when
+Decode attention, Qwen2.5-7B shapes by default (28 q heads, 4 kv heads, D 128, block 16; --hq / --hkv for another
+model, e.g. Qwen3-30B-A3B 32 / 4), sweeping batch x context. Same split-KV policy for every kernel that has one (vLLM's: 16 segments when
 batch <= 128 / kv_heads). Implementations:
   fa2_bf16          vLLM's FlashAttention-2 kernel (what A100 serving uses today)
   vllm_triton_bf16  vLLM's unified Triton attention, bf16 cache
@@ -167,9 +167,13 @@ def q_quant_rows():
 
 
 def main():
+    global HQ, HKV, THRESH_3D
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default=torch.cuda.get_device_name().split()[-1].lower())
+    ap.add_argument("--hq", type=int, default=HQ, help="q heads (Qwen2.5-7B 28, Qwen3-30B-A3B 32)")
+    ap.add_argument("--hkv", type=int, default=HKV, help="kv heads")
     args = ap.parse_args()
+    HQ, HKV, THRESH_3D = args.hq, args.hkv, 128 // args.hkv
     fp8 = torch.cuda.get_device_capability()[0] >= 9
     rows = []
     for batch in (1, 8, 32, 64, 128, 256):
@@ -179,7 +183,7 @@ def main():
             rows.append(decode_row(batch, ctx, fp8))
             print(json.dumps({k: (round(v, 1) if isinstance(v, float) else v) for k, v in rows[-1].items()
                               if not k.endswith("_error")}))
-    res = {"gpu": torch.cuda.get_device_name(), "decode": rows, "write": write_path_rows(), "q_quant": q_quant_rows()}
+    res = {"gpu": torch.cuda.get_device_name(), "hq": HQ, "hkv": HKV, "decode": rows, "write": write_path_rows(), "q_quant": q_quant_rows()}
     with open(f"{os.environ['OUT']}/bench_kernels_{args.tag}.json", "w") as f:
         json.dump(res, f, indent=1)
 
