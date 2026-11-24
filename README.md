@@ -1,7 +1,7 @@
 # W4A8C8 on vLLM for GPUs without FP8
 
-All-INT8 W4A8C8 serving on vLLM 0.33 for cards that have INT8 tensor cores but no FP8, measured on an
-A100-SXM4-80GB (the INT8-only domestic accelerators have the same constraint, but the CUDA kernels here do not
+All-INT8 W4A8C8 serving on vLLM 0.33 for cards that have INT8 tensor cores but no FP8, measured on
+A100-80GB, SXM4 or PCIe as each container was assigned (the INT8-only domestic accelerators have the same constraint, but the CUDA kernels here do not
 carry over to them):
 
 - **W4A8**: per-channel symmetric INT4 weights and dynamic per-token INT8 activations on vLLM's Humming kernel, for
@@ -14,14 +14,14 @@ and Qwen2.5-7B (the first round of C8) came first and stay below as earlier chec
 The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md` tells the whole story in Chinese.
 `master` keeps the first round on vLLM 0.32; this branch moves to vLLM 0.33 (`docs/ext/vllm-033.md`).
 
-## Qwen3-30B-A3B: whole-model W4A8C8 (one A100-SXM4-80GB, vLLM 0.33; `docs/ext/moe-w4a8.md` sections 4–9)
+## Qwen3-30B-A3B: whole-model W4A8C8 (one A100-80GB, vLLM 0.33; `docs/ext/moe-w4a8.md` sections 4–9)
 
 Channelwise W4 weights from QDA (R1 + R2 rotation, GPTQ with the hmse clip; the second recipe adds scale_kd).
 Attention and every expert run on Humming with dynamic per-token INT8 inputs, and C8 is calibrated on the rotated
 model. gsm8k 5-shot strict on all 1319 questions is paired per question with the BF16 run: runs of one configuration
 are averaged per question, and the 95% interval comes from a bootstrap over questions (`scripts/paired_runs.py`).
 Speed: 1024-token prompts, 128 generated tokens, the whole batch sent at once, memory utilization 0.9, CUDA graphs on,
-two interleaved runs averaged (`results/44-v033-speed4`).
+two interleaved runs averaged (`results/44-v033-speed4`). The gsm8k and speed runs got the SXM4 card.
 
 | | BF16 | W4A8C8 |
 |---|---|---|
@@ -98,8 +98,9 @@ round 1 alone (two runs each for W4A8 and W4A8C8), so it differs from the table 
 
 ## Qwen3-30B-A3B: C8 alone (BF16 weights; `docs/ext/q30-c8.md`)
 
-BF16 weights with our static INT8 KV against BF16 KV on FlashAttention 2. A100-SXM4-80GB, vLLM 0.33, CUDA graphs on
-(FULL_AND_PIECEWISE) in every run. The K scales are RoPE-pair per-channel scales calibrated on the BF16 model, with
+BF16 weights with our static INT8 KV against BF16 KV on FlashAttention 2. A100-SXM4-80GB, except the 32k x 3
+pure-decode point, which got an A100 80GB PCIe for both arms, so its ratio holds but its milliseconds do not compare
+with the other rows. vLLM 0.33, CUDA graphs on (FULL_AND_PIECEWISE) in every run. The K scales are RoPE-pair per-channel scales calibrated on the BF16 model, with
 q quantized in groups of 32 channels, on the CUDA kernels.
 
 | | BF16 KV (FA2) | C8 |
