@@ -35,6 +35,16 @@ def calib_prompts(kind, n):
         ds = load_dataset("openai/gsm8k", "main", split="train")
         rows = random.Random(1).sample(list(ds), n)
         return [data.math_messages(r["question"]) for r in rows], 512
+    if kind == "aime":   # past AIME problems (2015-2023: none of the AIME24 / AIME25 we evaluate), answered by the
+        # model; run with KVQ_THINKING=1 for long reasoning chains (the project 4 docs calibrate on AIME)
+        ds = load_dataset("gneubig/aime-1983-2024", split="train")
+        rows = [r for r in ds if 2015 <= r["Year"] <= 2023]
+        rows = random.Random(1).sample(rows, min(n, len(rows)))
+        return [data.math_messages(r["Question"]) for r in rows], 3584
+    if kind == "chat":   # general chat (UltraChat train_sft first user turns, the project 5 docs' calibration set)
+        ds = load_dataset("HuggingFaceH4/ultrachat_200k", split="train_sft")
+        idx = random.Random(1).sample(range(len(ds)), n)
+        return [[{"role": "user", "content": ds[i]["messages"][0]["content"][:6000]}] for i in idx], 512
     if kind == "text":   # raw Wikipedia text, prefill only
         ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="train")
         text = "\n".join(t for t in ds["text"] if t.strip())
@@ -64,7 +74,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
     ap.add_argument("--tag", default="qwen2.5-7b")
-    ap.add_argument("--calib", default="math", choices=["math", "text"])
+    ap.add_argument("--calib", default="math", choices=["math", "aime", "chat", "text"])
     ap.add_argument("--n", type=int, default=512)
     ap.add_argument("--tp", type=int, default=1)
     ap.add_argument("--pp", type=int, default=1)

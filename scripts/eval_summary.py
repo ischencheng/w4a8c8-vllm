@@ -3,8 +3,8 @@
     python3 scripts/eval_summary.py results/26-x/eval_qwen_bf16_mmlu.jsonl results/26-x/eval_qwen_int8_mmlu.jsonl
 
 Greedy runs (one sample per prompt): accuracy, flips (gained / lost) and identical outputs, plus
-per category when the rows carry one. Sampled runs (k samples per prompt): avg@k, the per-problem
-solve rates, and a paired bootstrap over problems for the candidate - baseline difference.
+per category when the rows carry one. Sampled runs (k samples per prompt): avg@k and the per-problem
+solve rates. Both: the candidate - baseline difference with a paired bootstrap over problems (95%).
 """
 import json
 import random
@@ -51,9 +51,9 @@ def summarize(a_path, b_path, boot=10000, seed=0):
         if "pred" in a[0]:
             res["unparsed_a"] = sum(r["pred"] is None for r in a)
             res["unparsed_b"] = sum(r["pred"] is None for r in b)
-    else:
-        ra = {i: sum(r["correct"] for r in ga[i]) / len(ga[i]) for i in ids}
-        rb = {i: sum(r["correct"] for r in gb[i]) / len(gb[i]) for i in ids}
+    ra = {i: sum(r["correct"] for r in ga[i]) / len(ga[i]) for i in ids}
+    rb = {i: sum(r["correct"] for r in gb[i]) / len(gb[i]) for i in ids}
+    if k > 1:
         res["per_problem_a"] = ra
         res["per_problem_b"] = rb
         res["pass_at_k_a"] = sum(ra[i] > 0 for i in ids) / len(ids)
@@ -61,14 +61,14 @@ def summarize(a_path, b_path, boot=10000, seed=0):
         # Sample-to-sample spread of avg@1 within each run: accuracy of the j-th sample of every problem.
         res["avg1_by_sample_a"] = [sum(ga[i][j]["correct"] for i in ids) / len(ids) for j in range(k)]
         res["avg1_by_sample_b"] = [sum(gb[i][j]["correct"] for i in ids) / len(ids) for j in range(k)]
-        rng = random.Random(seed)
-        diffs = []
-        for _ in range(boot):
-            s = [rng.choice(ids) for _ in ids]
-            diffs.append(sum(rb[i] - ra[i] for i in s) / len(s))
-        diffs.sort()
-        res["diff_b_minus_a"] = sum(rb[i] - ra[i] for i in ids) / len(ids)
-        res["diff_ci95"] = [diffs[int(0.025 * boot)], diffs[int(0.975 * boot) - 1]]
+    rng = random.Random(seed)
+    diffs = []
+    for _ in range(boot):
+        s = [rng.choice(ids) for _ in ids]
+        diffs.append(sum(rb[i] - ra[i] for i in s) / len(s))
+    diffs.sort()
+    res["diff_b_minus_a"] = sum(rb[i] - ra[i] for i in ids) / len(ids)
+    res["diff_ci95"] = [diffs[int(0.025 * boot)], diffs[int(0.975 * boot) - 1]]
     return res
 
 
