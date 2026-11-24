@@ -1,0 +1,84 @@
++ SUITE=pd
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
++ '[' pd = speed ']'
++ '[' pd = pure32k ']'
++ '[' pd = aime ']'
++ '[' pd = sd ']'
++ '[' pd = pd ']'
++ export KVQ_PD_CHECKSUM=1 KVQ_THINKING=0
++ KVQ_PD_CHECKSUM=1
++ KVQ_THINKING=0
++ QA8=/cache/ckpt/moe_qda1_w4pc_a8attn
++ SQ=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
+++ python3 -c 'import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_wna16 as m; print(m.__file__)'
+W1124 07:56:54.217000 10 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1124 07:56:54.218000 10 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1124 07:56:54.218000 10 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
++ F=/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_30b.sh, test only/' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ G='"gpu_memory_utilization":0.92'
++ pd_arm q30_c16 /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 29671 --llm '{"gpu_memory_utilization":0.92}'
++ local label=q30_c16 model=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 port=29671
++ shift 3
++ rm -rf /tmp/pd_sync
++ local prod=62
++ CUDA_VISIBLE_DEVICES=1,0
++ python3 scripts/pd_nccl.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --role consumer --label q30_c16 --n 500 --port 29671 --llm '{"gpu_memory_utilization":0.92}'
++ CUDA_VISIBLE_DEVICES=0,1
++ python3 scripts/pd_nccl.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --role producer --label q30_c16 --n 500 --port 29671 --llm '{"gpu_memory_utilization":0.92}'
++ echo 'consumer exit=0'
+consumer exit=0
++ wait 62
++ echo 'producer exit=1 (1 at engine teardown after all sends is known, 43-v033-pdcheck)'
+producer exit=1 (1 at engine teardown after all sends is known, 43-v033-pdcheck)
++ CUDA_VISIBLE_DEVICES=0
++ python3 scripts/pd_nccl.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --role colocated --label q30_c16 --n 500 --llm '{"gpu_memory_utilization":0.92}'
++ python3 scripts/pd_nccl.py --role check --label q30_c16
+[pd_check] {"label": "q30_c16", "sent": 500, "loaded": 500, "matched_keys": 500, "checksum_equal": 500, "consumer_acc": 0.95, "colocated_acc": 0.946, "gained": 4, "lost": 2, "identical_outputs": 0.306}
++ pd_arm q30_c8 /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 29672 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ local label=q30_c8 model=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 port=29672
++ shift 3
++ rm -rf /tmp/pd_sync
++ local prod=715
++ CUDA_VISIBLE_DEVICES=1,0
++ python3 scripts/pd_nccl.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --role consumer --label q30_c8 --n 500 --port 29672 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ CUDA_VISIBLE_DEVICES=0,1
++ python3 scripts/pd_nccl.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --role producer --label q30_c8 --n 500 --port 29672 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ echo 'consumer exit=0'
+consumer exit=0
++ wait 715
++ echo 'producer exit=1 (1 at engine teardown after all sends is known, 43-v033-pdcheck)'
+producer exit=1 (1 at engine teardown after all sends is known, 43-v033-pdcheck)
++ CUDA_VISIBLE_DEVICES=0
++ python3 scripts/pd_nccl.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --role colocated --label q30_c8 --n 500 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ python3 scripts/pd_nccl.py --role check --label q30_c8
+[pd_check] {"label": "q30_c8", "sent": 500, "loaded": 500, "matched_keys": 500, "checksum_equal": 500, "consumer_acc": 0.954, "colocated_acc": 0.95, "gained": 4, "lost": 2, "identical_outputs": 0.206}
++ pd_arm q30_w4a8c8 /cache/ckpt/moe_qda1_w4pc_a8attn 29673 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ local label=q30_w4a8c8 model=/cache/ckpt/moe_qda1_w4pc_a8attn port=29673
++ shift 3
++ rm -rf /tmp/pd_sync
++ local prod=1369
++ CUDA_VISIBLE_DEVICES=1,0
++ python3 scripts/pd_nccl.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --role consumer --label q30_w4a8c8 --n 500 --port 29673 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ CUDA_VISIBLE_DEVICES=0,1
++ python3 scripts/pd_nccl.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --role producer --label q30_w4a8c8 --n 500 --port 29673 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ echo 'consumer exit=0'
+consumer exit=0
++ wait 1369
++ echo 'producer exit=1 (1 at engine teardown after all sends is known, 43-v033-pdcheck)'
+producer exit=1 (1 at engine teardown after all sends is known, 43-v033-pdcheck)
++ CUDA_VISIBLE_DEVICES=0
++ python3 scripts/pd_nccl.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --role colocated --label q30_w4a8c8 --n 500 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ python3 scripts/pd_nccl.py --role check --label q30_w4a8c8
+[pd_check] {"label": "q30_w4a8c8", "sent": 500, "loaded": 500, "matched_keys": 500, "checksum_equal": 500, "consumer_acc": 0.962, "colocated_acc": 0.962, "gained": 4, "lost": 4, "identical_outputs": 0.092}
+
+[modal_app] exit=0 wall=1018s
