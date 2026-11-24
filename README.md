@@ -33,7 +33,7 @@ The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md`
 - At small batch the weights dominate the bytes read and W4A8 halves the step; at large batch x long context the KV
   dominates and C8 does most of the work (`../wa-quant/docs/tables/decode_bytes.md`).
 
-## MoE W4A8C8 (Qwen3-235B-A22B, A100-SXM4-80GB; `docs/ext/moe-w4a8.md` sections 10–11)
+## MoE W4A8C8 (Qwen3-235B-A22B, A100-SXM4-80GB; `docs/ext/moe-w4a8.md` sections 10–12)
 
 Whole-model channelwise W4 from QDA's round-1 recipe (rotation + GPTQ hmse; the 235B rotation runs shard by shard,
 `waq/qda/README.md`), attention on Humming W4A8, experts on Humming with INT8 inputs, C8 recalibrated on the
@@ -52,7 +52,56 @@ one configuration averaged per question, 95% interval from a bootstrap over ques
   way, against 160–175 for any configuration against BF16.
 - On 30B-A3B the same layout is −1.16 [−2.27, −0.02] (four runs over two QDA recipes; plain GPTQ −2.08). The two
   intervals overlap, so this does not show the 235B tolerates quantization better.
-- Only gsm8k was read on the 235B, and no speed was measured on it.
+- Only gsm8k was read on the 235B. Its speed was measured only between two-GPU layouts (next section), not against
+  BF16 on eight GPUs.
+
+### Expert parallelism and EPLB (`docs/ext/moe-w4a8.md` section 12)
+
+W4A8C8 as above, on 2x A100. Speed: 1024-token prompts, 128 generated tokens, the total batch split evenly over the
+engines, two runs in opposite order averaged (`scripts/bench_ep.py`).
+
+| 30B-A3B | KV tokens per engine | decode ms per step, B = 2 / 32 / 128 / 512 | prefill s, B = 32 / 128 / 512 |
+|---|---|---|---|
+| two replicas, one GPU each | 1,058,224 × 2 | 5.28 / 9.19 / **13.19** / **25.03** | **0.44** / **1.67** / **6.55** |
+| TP2 | 2,448,400 | **5.21** / **8.83** / 13.68 / 27.72 | 0.67 / 2.46 / 9.71 |
+| TP2 + EP2 | 2,442,352 | 6.18 / 9.37 / 13.84 / 27.85 | 0.65 / 2.44 / 9.50 |
+| DP2 + EP2 | 1,189,600 × 2 | 7.19 / 10.44 / 15.00 / 29.75 | 0.62 / 2.05 / 8.07 |
+
+| 235B | KV tokens per engine | decode ms per step, B = 2 / 32 / 128 | prefill s, B = 2 / 32 / 128 |
+|---|---|---|---|
+| TP2 | 148,208 | **13.2** / **34.8** / **54.5** | 0.46 / 3.01 / 11.47 |
+| TP2 + EP2 | 142,752 | 17.1 / 36.8 / 64.2 | 0.45 / 3.05 / 11.62 |
+| DP2 + EP2 | 30,288 × 2 | 20.2 / 39.2 / 131.0 (queued) | 0.39 / 3.01 / 10.82 |
+
+- EP runs on Humming W4A8. TP2 + EP2 switches the experts to HummingGroupedExperts (forcing the indexed class also
+  works), and DP2 + EP2 runs too. Every rank's experts take dynamic per-token INT8 inputs.
+- EP does not pay on two A100s. On 30B-A3B two independent replicas are fastest: EP2 is 5%–19% slower in decode at
+  B = 128 / 512 and 23%–48% slower in prefill, so the 30B is not served with EP. On the 235B, which needs two GPUs,
+  TP2 + EP2 is 30% / 6% / 18% slower than TP2 in decode at B = 2 / 32 / 128, with prefill within 1%–2%. DP2 + EP2
+  keeps a full copy of attention and dense weights on each rank, leaving 30,288 KV tokens per engine, so B = 128 queues.
+- Accuracy (gsm8k, all 1319 questions; `scripts/ep_smoke.py` uses its own 5-shot prompts, so its numbers do not compare
+  with the lm-eval table above):
+  - 30B-A3B against TP1 (two runs, 88.40): TP2 −0.08 [−1.14, +0.99], TP2 + EP2 +0.15 [−0.64, +0.91],
+    DP2 + EP2 −0.11 [−0.91, +0.68].
+  - 235B: TP2 + EP2 first read −1.55 [−2.55, −0.57] under TP2. A control with the experts on W4A16 removes it. With
+    W4A16 experts, EP matches TP2 (+0.27 [−0.80, +1.36]). Under EP, INT8 expert inputs match W4A16 (−0.38 [−1.40, +0.63]).
+    The outlier is TP2 W4A8, 1.44 [+0.38, +2.50] above TP2 W4A16, so there is no evidence that EP adds error. Whether
+    that outlier is chance or the finer per-token INT8 scale of down_proj's input under TP was not separated.
+- EPLB is not added. Routing was captured with vLLM 0.33's `enable_return_routed_experts`: 30B on one GPU and 235B
+  at TP2, on gsm8k, chat and code. An offline simulation then compared linear, random, vLLM's `DefaultEplbPolicy` and
+  a per-step oracle.
+  - Even a perfect dynamic EPLB, re-placing from live traffic, saves at most 1.3% of decode and 3% of prefill at EP2.
+    At EP4 the bounds are 3%–8% of prefill and 3.8% of decode. These end-to-end bounds scale the simulated imbalance by
+    the MoE GEMM share of a step (up to 59% of a 235B decode step), measured at TP2 or on one GPU rather than under EP
+    (inferred).
+  - A placement trained on one workload gains about 0 on another, so an offline static re-ordering does not help.
+  - Routing statistics stay the same across quantization (per-layer expert load correlation 0.996) and EP (0.9996).
+  - In vLLM 0.33 only the Triton WNA16 MoE backend supports EPLB. Humming's four expert tensors are expert-major and
+    contiguous, which suits EPLB's whole-row swaps (inferred; EPLB was not run).
+- An EP Mega MoE is not built. In a 235B TP2 + EP2 decode step at B = 64, MoE GEMM takes 55%, communication 7% and
+  small kernels 14%. Fusing all communication and small kernels away would save at most about 21% (upper bound,
+  inferred), and EP itself is slower than TP2 here.
+- The ten EP and EPLB runs were billed $23.18 (as of 11-24 03:28 UTC).
 
 ## Steps of the plan
 
@@ -62,8 +111,8 @@ one configuration averaged per question, 95% interval from a bootstrap over ques
 | 2. C8 on Qwen3 (KV distribution to 32k, calibration, q groups, 32k NLL, thinking-mode AIME) | `docs/ext/qwen3-c8.md` | done: AIME24 avg@8 75.42 BF16 / 73.75 int8 (paired 95% CI [−6.25, +2.92]), AIME25 66.25 / 66.25; KV-bound generation about 2x faster |
 | 3. W/A on A100 (ladder, Humming path, QDA recipes, fallback tier) | `../wa-quant/docs/LOG.md` steps 25–32, `waq/qda/` | done |
 | 4. dense W4A8C8 (accuracy, capacity, speed) | `docs/ext/w4a8c8.md` | done |
-| 5. MoE (Qwen3-30B-A3B, then 235B) | `docs/ext/moe-w4a8.md` | accuracy done on 30B-A3B and 235B; EP / EPLB (per-rank load imbalance at EP2 / EP4 first; in vLLM 0.33 only the Triton WNA16 MoE backend supports EPLB, not Humming or Marlin) and an EP Mega MoE in progress. 30B-A3B whole-model channelwise W4A8C8 (attention and experts on Humming with INT8 inputs) with QDA weights: gsm8k about 1.1 points under BF16 89.31 (four readings over two QDA recipes, −1.16 [−2.27, −0.02]; plain GPTQ −2.08 [−3.45, −0.76]); C8's cost inside the noise; weights 56.88 → 15.21 GiB, KV 8.7x, prefill time −31% (2.35 → 1.62 s, about 1.45x), decode step time at batch 64 −55% (29.3 → 13.2 ms, about 2.2x). 235B (Qwen3-235B-A22B): W4A8C8 on 2x A100 against BF16 on 8x, gsm8k strict 86.13 (two runs) vs 86.50, −0.38 [−2.12, +1.36]; KV 282,000 vs 297,680 tokens (table above) |
-| 6. parallelism and compatibility | `docs/LOG.md` step 17 | C8 only: prefix caching, chunked prefill, ngram and draft-model spec decode, PD (ExampleConnector; NCCL with page checksums equal on 500/500 requests), TP2 / PP2 / DP2 pass; an int8 target with a BF16 draft passes on the V1 runner and fails on vLLM 0.33's default V2 runner (its draft speculator swaps the KV dtype but not the attention backend). W4A8C8: TP2 passes (paired against TP1 p = 0.16), CUDA graphs on in every run; PD passes (page checksums equal on 1000/1000 requests over two runs; consumer vs colocated +18 / −25 combined, inside the flips of one configuration run twice) |
+| 5. MoE (Qwen3-30B-A3B, then 235B) | `docs/ext/moe-w4a8.md` | done. EP runs on Humming W4A8 but loses on two A100s: to two replicas on 30B-A3B, to TP2 on 235B (decode 6%–30% slower). EPLB measured and not added: a perfect dynamic EPLB saves at most 1.3% of decode and 3% of prefill at EP2, and an offline static placement gains about 0. EP Mega MoE not built: communication plus small kernels are about 21% of a 235B decode step (table above). 30B-A3B whole-model channelwise W4A8C8 (attention and experts on Humming with INT8 inputs) with QDA weights: gsm8k about 1.1 points under BF16 89.31 (four readings over two QDA recipes, −1.16 [−2.27, −0.02]; plain GPTQ −2.08 [−3.45, −0.76]); C8's cost inside the noise; weights 56.88 → 15.21 GiB, KV 8.7x, prefill time −31% (2.35 → 1.62 s, about 1.45x), decode step time at batch 64 −55% (29.3 → 13.2 ms, about 2.2x). 235B (Qwen3-235B-A22B): W4A8C8 on 2x A100 against BF16 on 8x, gsm8k strict 86.13 (two runs) vs 86.50, −0.38 [−2.12, +1.36]; KV 282,000 vs 297,680 tokens (table above) |
+| 6. parallelism and compatibility | `docs/LOG.md` steps 17 and 19, `docs/ext/moe-w4a8.md` section 12 | C8 only: prefix caching, chunked prefill, ngram and draft-model spec decode, PD (ExampleConnector; NCCL with page checksums equal on 500/500 requests), TP2 / PP2 / DP2 pass; an int8 target with a BF16 draft passes on the V1 runner and fails on vLLM 0.33's default V2 runner (its draft speculator swaps the KV dtype but not the attention backend). W4A8C8: TP2 passes (paired against TP1 p = 0.16), CUDA graphs on in every run; PD passes (page checksums equal on 1000/1000 requests over two runs; consumer vs colocated +18 / −25 combined, inside the flips of one configuration run twice). MoE W4A8C8 under EP: TP2, TP2 + EP2 and DP2 + EP2 match TP1 on 30B-A3B gsm8k (within ±1.1); on 235B, EP matches TP2 once the experts' INT8 inputs are controlled for (W4A16 experts +0.27 [−0.80, +1.36]) |
 
 ## C8 alone (first round)
 
