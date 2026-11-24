@@ -170,7 +170,7 @@ A100 80GB PCIe, the rest A100-SXM4-80GB.
   92.97 with prefix caching (90.4% and 98.8% of prompt tokens hit) and with 256-token chunked prefill. BF16 reads
   92.19–92.58 across the same four, so the gaps are a few questions. With 512-token chunks C8's short NLL moves by
   0.00002. TP2 and PP2 on 2x A100: NLL delta against BF16 +0.0013 / +0.0005 and +0.0015 / +0.0009 (TP1 +0.0017 /
-  +0.0007); GSM8K 1319 C8 95.53 against 94.92 (+0.61 [−0.08, +1.36]) and 95.45 against 94.84 (+0.61 [−0.08, +1.29]).
+  +0.0007); GSM8K 1319 C8 95.53 against 94.92 (+0.61 [−0.15, +1.36]) and 95.45 against 94.84 (+0.61 [−0.08, +1.29]).
   Spec decode and PD are in the table above; DP2 and EP ran with W4A8C8 (EP section).
 - Billed about $7, estimated from the GPU gate's hours (the bill had not settled).
 
