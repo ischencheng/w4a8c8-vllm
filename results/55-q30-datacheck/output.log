@@ -1,0 +1,503 @@
++ SUITE=datacheck
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+scripts/ext_30b.sh: line 27: nvidia-smi: command not found
++ '[' datacheck = speed ']'
++ '[' datacheck = pure32k ']'
++ '[' datacheck = aime ']'
++ '[' datacheck = sd ']'
++ '[' datacheck = pd ']'
++ '[' datacheck = datacheck ']'
++ python3 -
+W1124 16:12:59.115000 9 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1124 16:12:59.117000 9 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1124 16:12:59.118000 9 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+W1124 16:13:09.359000 9 torch/utils/cpp_extension.py:183] No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[data] humaneval 164 answers: [''] ' if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    """\n```'
+[data] mmlu 3000 answers: ['A', 'B', 'C', 'D'] 'vaccine\nC) Self-assemble of virus L1 protein into VLP\nD) Sub unit chemically inactivated vaccine\n\nAnswer the multiple choice question above. Think step by step, then finish with a line of the form "Answer: X" where X is one of A, B, C or D.'
+
+Generating test split:   0%|          | 0/443 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 443/443 [00:00<00:00, 19712.04 examples/s]
+
+Generating val split:   0%|          | 0/49 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 49/49 [00:00<00:00, 3882.44 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 499.23 examples/s]
+
+Generating test split:   0%|          | 0/173 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 173/173 [00:00<00:00, 9928.91 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 2013.54 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 639.08 examples/s]
+
+Generating test split:   0%|          | 0/298 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 298/298 [00:00<00:00, 23219.44 examples/s]
+
+Generating val split:   0%|          | 0/33 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 33/33 [00:00<00:00, 5146.19 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 699.07 examples/s]
+
+Generating test split:   0%|          | 0/175 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 175/175 [00:00<00:00, 8613.34 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 1288.03 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 611.91 examples/s]
+
+Generating test split:   0%|          | 0/301 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 301/301 [00:00<00:00, 17093.18 examples/s]
+
+Generating val split:   0%|          | 0/33 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 33/33 [00:00<00:00, 2332.01 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 473.09 examples/s]
+
+Generating test split:   0%|          | 0/209 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 209/209 [00:00<00:00, 10612.06 examples/s]
+
+Generating val split:   0%|          | 0/23 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 23/23 [00:00<00:00, 1926.41 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 549.34 examples/s]
+
+Generating test split:   0%|          | 0/429 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 429/429 [00:00<00:00, 21104.34 examples/s]
+
+Generating val split:   0%|          | 0/47 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 47/47 [00:00<00:00, 4107.26 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 492.84 examples/s]
+
+Generating test split:   0%|          | 0/200 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 200/200 [00:00<00:00, 14627.81 examples/s]
+
+Generating val split:   0%|          | 0/22 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 22/22 [00:00<00:00, 2755.37 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 599.79 examples/s]
+
+Generating test split:   0%|          | 0/224 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 224/224 [00:00<00:00, 16130.55 examples/s]
+
+Generating val split:   0%|          | 0/24 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 24/24 [00:00<00:00, 2881.03 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 458.59 examples/s]
+
+Generating test split:   0%|          | 0/497 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 497/497 [00:00<00:00, 17246.09 examples/s]
+
+Generating val split:   0%|          | 0/55 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 55/55 [00:00<00:00, 4057.10 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 547.14 examples/s]
+
+Generating test split:   0%|          | 0/176 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 176/176 [00:00<00:00, 6472.24 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 1268.51 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 352.31 examples/s]
+
+Generating test split:   0%|          | 0/342 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 342/342 [00:00<00:00, 21852.32 examples/s]
+
+Generating val split:   0%|          | 0/37 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 37/37 [00:00<00:00, 2759.80 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 545.69 examples/s]
+
+Generating test split:   0%|          | 0/193 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 193/193 [00:00<00:00, 15043.96 examples/s]
+
+Generating val split:   0%|          | 0/21 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 21/21 [00:00<00:00, 2682.84 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 633.98 examples/s]
+
+Generating test split:   0%|          | 0/171 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 171/171 [00:00<00:00, 14534.63 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 2463.50 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 656.00 examples/s]
+
+Generating test split:   0%|          | 0/153 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 153/153 [00:00<00:00, 7659.32 examples/s]
+
+Generating val split:   0%|          | 0/16 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 16/16 [00:00<00:00, 1367.70 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 782.17 examples/s]
+
+Generating test split:   0%|          | 0/270 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 270/270 [00:00<00:00, 20776.83 examples/s]
+
+Generating val split:   0%|          | 0/29 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 29/29 [00:00<00:00, 3859.71 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 411.98 examples/s]
+
+Generating test split:   0%|          | 0/339 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 339/339 [00:00<00:00, 22260.88 examples/s]
+
+Generating val split:   0%|          | 0/37 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 37/37 [00:00<00:00, 4688.50 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 918.88 examples/s]
+
+Generating test split:   0%|          | 0/281 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 281/281 [00:00<00:00, 15654.34 examples/s]
+
+Generating val split:   0%|          | 0/31 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 31/31 [00:00<00:00, 2178.13 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 670.06 examples/s]
+
+Generating test split:   0%|          | 0/282 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 282/282 [00:00<00:00, 19212.74 examples/s]
+
+Generating val split:   0%|          | 0/31 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 31/31 [00:00<00:00, 3498.83 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 831.87 examples/s]
+
+Generating test split:   0%|          | 0/175 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 175/175 [00:00<00:00, 12816.09 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 2064.39 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 763.02 examples/s]
+
+Generating test split:   0%|          | 0/172 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 172/172 [00:00<00:00, 12300.85 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 1600.24 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 479.26 examples/s]
+
+Generating test split:   0%|          | 0/178 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 178/178 [00:00<00:00, 9754.32 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 2072.28 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 706.28 examples/s]
+
+Generating test split:   0%|          | 0/178 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 178/178 [00:00<00:00, 11484.53 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 1613.19 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 482.09 examples/s]
+
+Generating test split:   0%|          | 0/182 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 182/182 [00:00<00:00, 8481.53 examples/s]
+
+Generating val split:   0%|          | 0/20 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 20/20 [00:00<00:00, 1616.86 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 475.09 examples/s]
+
+Generating test split:   0%|          | 0/166 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 166/166 [00:00<00:00, 16615.86 examples/s]
+
+Generating val split:   0%|          | 0/18 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 18/18 [00:00<00:00, 2283.17 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 750.35 examples/s]
+
+Generating test split:   0%|          | 0/175 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 175/175 [00:00<00:00, 13174.48 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 2919.43 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 680.54 examples/s]
+
+Generating test split:   0%|          | 0/176 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 176/176 [00:00<00:00, 11563.79 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 1387.58 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 772.57 examples/s]
+
+Generating test split:   0%|          | 0/172 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 172/172 [00:00<00:00, 8103.11 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 1500.84 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 571.00 examples/s]
+
+Generating test split:   0%|          | 0/221 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 221/221 [00:00<00:00, 15705.81 examples/s]
+
+Generating val split:   0%|          | 0/24 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 24/24 [00:00<00:00, 2468.02 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 384.80 examples/s]
+
+Generating test split:   0%|          | 0/215 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 215/215 [00:00<00:00, 11483.49 examples/s]
+
+Generating val split:   0%|          | 0/23 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 23/23 [00:00<00:00, 1898.88 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 484.22 examples/s]
+
+Generating test split:   0%|          | 0/204 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 204/204 [00:00<00:00, 13166.70 examples/s]
+
+Generating val split:   0%|          | 0/22 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 22/22 [00:00<00:00, 1732.30 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 502.17 examples/s]
+
+Generating test split:   0%|          | 0/219 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 219/219 [00:00<00:00, 20559.85 examples/s]
+
+Generating val split:   0%|          | 0/24 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 24/24 [00:00<00:00, 2314.10 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 480.18 examples/s]
+
+Generating test split:   0%|          | 0/179 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 179/179 [00:00<00:00, 10238.38 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 1490.74 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 668.91 examples/s]
+
+Generating test split:   0%|          | 0/219 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 219/219 [00:00<00:00, 14687.68 examples/s]
+
+Generating val split:   0%|          | 0/24 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 24/24 [00:00<00:00, 2338.13 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 648.19 examples/s]
+
+Generating test split:   0%|          | 0/192 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 192/192 [00:00<00:00, 10313.86 examples/s]
+
+Generating val split:   0%|          | 0/21 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 21/21 [00:00<00:00, 1778.07 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 352.76 examples/s]
+
+Generating test split:   0%|          | 0/185 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 185/185 [00:00<00:00, 11449.53 examples/s]
+
+Generating val split:   0%|          | 0/20 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 20/20 [00:00<00:00, 2916.36 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 615.65 examples/s]
+
+Generating test split:   0%|          | 0/108 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 108/108 [00:00<00:00, 9683.92 examples/s]
+
+Generating val split:   0%|          | 0/12 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 12/12 [00:00<00:00, 1378.76 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 531.14 examples/s]
+
+Generating test split:   0%|          | 0/207 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 207/207 [00:00<00:00, 10598.14 examples/s]
+
+Generating val split:   0%|          | 0/22 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 22/22 [00:00<00:00, 1663.72 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 513.59 examples/s]
+
+Generating test split:   0%|          | 0/177 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 177/177 [00:00<00:00, 13201.83 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 1436.48 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 546.26 examples/s]
+
+Generating test split:   0%|          | 0/178 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 178/178 [00:00<00:00, 13988.87 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 2867.95 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 589.90 examples/s]
+
+Generating test split:   0%|          | 0/193 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 193/193 [00:00<00:00, 14726.49 examples/s]
+
+Generating val split:   0%|          | 0/21 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 21/21 [00:00<00:00, 2226.44 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 600.89 examples/s]
+
+Generating test split:   0%|          | 0/212 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 212/212 [00:00<00:00, 11018.90 examples/s]
+
+Generating val split:   0%|          | 0/23 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 23/23 [00:00<00:00, 1972.58 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 389.40 examples/s]
+
+Generating test split:   0%|          | 0/179 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 179/179 [00:00<00:00, 10407.27 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 2135.76 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 766.05 examples/s]
+
+Generating test split:   0%|          | 0/443 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 443/443 [00:00<00:00, 18758.03 examples/s]
+
+Generating val split:   0%|          | 0/49 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 49/49 [00:00<00:00, 2796.51 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 610.81 examples/s]
+
+Generating test split:   0%|          | 0/199 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 199/199 [00:00<00:00, 12907.75 examples/s]
+
+Generating val split:   0%|          | 0/22 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 22/22 [00:00<00:00, 1628.83 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 303.43 examples/s]
+
+Generating test split:   0%|          | 0/166 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 166/166 [00:00<00:00, 6678.83 examples/s]
+
+Generating val split:   0%|          | 0/18 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 18/18 [00:00<00:00, 2181.13 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 376.50 examples/s]
+
+Generating test split:   0%|          | 0/266 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 266/266 [00:00<00:00, 21945.02 examples/s]
+
+Generating val split:   0%|          | 0/29 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 29/29 [00:00<00:00, 828.83 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 617.79 examples/s]
+
+Generating test split:   0%|          | 0/180 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 180/180 [00:00<00:00, 10394.95 examples/s]
+
+Generating val split:   0%|          | 0/19 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 19/19 [00:00<00:00, 1756.60 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 527.90 examples/s]
+
+Generating test split:   0%|          | 0/443 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 443/443 [00:00<00:00, 20781.07 examples/s]
+
+Generating val split:   0%|          | 0/49 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 49/49 [00:00<00:00, 3594.47 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 386.66 examples/s]
+
+Generating test split:   0%|          | 0/399 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 399/399 [00:00<00:00, 23840.10 examples/s]
+
+Generating val split:   0%|          | 0/44 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 44/44 [00:00<00:00, 4827.34 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 567.47 examples/s]
+
+Generating test split:   0%|          | 0/418 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 418/418 [00:00<00:00, 26909.26 examples/s]
+
+Generating val split:   0%|          | 0/46 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 46/46 [00:00<00:00, 3751.61 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 484.02 examples/s]
+
+Generating test split:   0%|          | 0/210 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 210/210 [00:00<00:00, 14320.38 examples/s]
+
+Generating val split:   0%|          | 0/23 [00:00<?, ? examples/s]
+Generating val split: 100%|██████████| 23/23 [00:00<00:00, 2019.83 examples/s]
+
+Generating dev split:   0%|          | 0/5 [00:00<?, ? examples/s]
+Generating dev split: 100%|██████████| 5/5 [00:00<00:00, 660.15 examples/s]
+[data] ceval 1346 answers: ['A', 'B', 'C', 'D'] '下列关于税法基本原则的表述中，不正确的是____。\n\nA) 税收法定原则包括税收要件法定原则和税务合法性原则\nB) 税收公平原则源于法律上的平等性原则\nC) 税收效率原则包含经济效率和行政效率两个方面\nD) 税务机关按法定程序依法征税，可以自由做出减征、停征或免征税款的决定\n\n请回答上面的单项选择题。先逐步思考，最后单独一行写 "Answer: X"，X 是 A、B、C、D 之一。'
+[data] gpqa 198 answers: ['A', 'B', 'C', 'D'] 'fference so that they can be clearly resolved?\n\nA) 10^-9 eV\nB) 10^-8 eV\nC) 10^-11 eV\nD) 10^-4 eV\n\nAnswer the multiple choice question above. Think step by step, then finish with a line of the form "Answer: X" where X is one of A, B, C or D.'
+
+Generating train split:   0%|          | 0/933 [00:00<?, ? examples/s]
+Generating train split: 100%|██████████| 933/933 [00:00<00:00, 29106.53 examples/s]
+[calib] aime 128 max_tokens 3584 'Let $a_{10} = 10$ , and for each positive integer $n >10$ let $a_n = 100a_{n - 1} + n$ . Find the least positive $n > 10$ such that $a_n$ is a multiple of $99$ '
+[calib] chat 512 max_tokens 512 'Write a first-person narrative story from the perspective of a character who becomes lost in a tour of a cheese factory. Incorporate sensory and descriptive lan'
+[choice] '推理如下。\nAnswer: C' C
+[choice] '所以答案是 B。\nAnswer：B' B
+[choice] 'Answer: (D)' D
++ '[' datacheck = evals ']'
+
+[modal_app] exit=0 wall=266s

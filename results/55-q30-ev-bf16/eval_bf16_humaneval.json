@@ -1,0 +1,24 @@
+{
+ "label": "bf16",
+ "task": "humaneval",
+ "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+ "n_prompts": 164,
+ "n_samples": 164,
+ "accuracy": 0.926829268292683,
+ "wall_s": 158.88496041297913,
+ "dp": 1,
+ "gen_tokens": 34029,
+ "truncated": 0,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.92,
+  "seed": 0,
+  "disable_log_stats": false
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "label": "w4a8",
+ "task": "humaneval",
+ "model": "/cache/ckpt/moe_qda1_w4pc_a8attn",
+ "n_prompts": 164,
+ "n_samples": 164,
+ "accuracy": 0.8841463414634146,
+ "wall_s": 162.3514232635498,
+ "dp": 1,
+ "gen_tokens": 34836,
+ "truncated": 1,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [
+  "VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.92,
+  "seed": 0,
+  "disable_log_stats": false,
+  "moe_backend": "humming",
+  "linear_backend": "humming"
+ }
+}

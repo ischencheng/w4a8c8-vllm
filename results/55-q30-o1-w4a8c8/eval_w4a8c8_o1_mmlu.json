@@ -1,0 +1,54 @@
+{
+ "label": "w4a8c8_o1",
+ "task": "mmlu",
+ "model": "/cache/ckpt/moe_qda1_w4pc_a8attn",
+ "n_prompts": 3000,
+ "n_samples": 3000,
+ "accuracy": 0.8196666666666667,
+ "wall_s": 464.114542722702,
+ "dp": 1,
+ "gen_tokens": 1257675,
+ "truncated": 68,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda",
+  "VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.92,
+  "seed": 0,
+  "disable_log_stats": false,
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "unparsed": 56,
+ "by_category": {
+  "STEM": {
+   "n": 646,
+   "accuracy": 0.8900928792569659
+  },
+  "humanities": {
+   "n": 1017,
+   "accuracy": 0.7207472959685349
+  },
+  "other": {
+   "n": 718,
+   "accuracy": 0.8370473537604457
+  },
+  "social sciences": {
+   "n": 619,
+   "accuracy": 0.8885298869143781
+  }
+ }
+}

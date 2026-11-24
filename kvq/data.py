@@ -110,6 +110,23 @@ def gpqa(config="gpqa_diamond", seed=0):
     return rows
 
 
+CEVAL_INSTRUCTION = ("请回答上面的单项选择题。先逐步思考，最后单独一行写 \"Answer: X\"，X 是 A、B、C、D 之一。")
+
+
+def ceval(n=None, seed=0):
+    """C-Eval val split (ceval/ceval-exam, 52 subjects, 1,346 questions with answers; the test split has none)."""
+    from datasets import get_dataset_config_names
+
+    rows = []
+    for subject in sorted(get_dataset_config_names("ceval/ceval-exam")):
+        for r in load_dataset("ceval/ceval-exam", subject, split="val"):
+            rows.append({"id": f"ceval-{subject}-{r['id']}", "question": _mc_question(r["question"], [r[c] for c in "ABCD"]),
+                         "answer": r["answer"].strip(), "category": subject})
+    if n is not None:
+        rows = random.Random(seed).sample(rows, n)
+    return rows
+
+
 def humaneval():
     ds = load_dataset("openai/openai_humaneval", split="test")
     return [{"id": r["task_id"], "prompt": r["prompt"], "test": r["test"], "entry_point": r["entry_point"],
@@ -126,6 +143,8 @@ def messages(task, row):
         return math_messages(row["question"])
     if task in ("mmlu", "gpqa"):
         return [{"role": "user", "content": f"{row['question']}\n\n{MC_INSTRUCTION}"}]
+    if task == "ceval":
+        return [{"role": "user", "content": f"{row['question']}\n\n{CEVAL_INSTRUCTION}"}]
     if task == "humaneval":
         return [{"role": "user", "content": f"{HUMANEVAL_INSTRUCTION}\n\n```python\n{row['prompt']}```"}]
     raise ValueError(task)
@@ -136,5 +155,7 @@ def load(task, n=None):
         return gsm8k(n)
     if task == "mmlu":
         return mmlu(n)
+    if task == "ceval":
+        return ceval(n)
     rows = {"aime24": aime24, "aime25": aime25, "gpqa": gpqa, "humaneval": humaneval}[task]()
     return rows if n is None else rows[:n]

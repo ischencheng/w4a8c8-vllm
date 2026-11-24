@@ -41,7 +41,7 @@ def generate(dp_rank, dp_size, args, rows, kwargs):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
-    ap.add_argument("--task", default="gsm8k", choices=["gsm8k", "aime24", "aime25", "mmlu", "gpqa", "humaneval"])
+    ap.add_argument("--task", default="gsm8k", choices=["gsm8k", "aime24", "aime25", "mmlu", "gpqa", "humaneval", "ceval"])
     ap.add_argument("--n", type=int, default=None)
     ap.add_argument("--samples", type=int, default=1, help="samples per prompt (temperature > 0)")
     ap.add_argument("--temperature", type=float, default=0.0)
@@ -82,7 +82,7 @@ def main():
     for r, outs in done:
         for text, n, finish in outs:
             item = {"id": r["id"], "answer": r["answer"], "tokens": n, "truncated": finish == "length", "text": text}
-            if args.task in ("mmlu", "gpqa"):
+            if args.task in ("mmlu", "gpqa", "ceval"):
                 item["pred"] = evaluate.choice_pred(text)
                 item["correct"] = item["pred"] == r["answer"]
                 item["category"] = r["category"]
@@ -104,7 +104,7 @@ def main():
            "gen_tokens": sum(i["tokens"] for i in items), "truncated": sum(i["truncated"] for i in items),
            "sampling": {"temperature": args.temperature, "samples": args.samples, "max_tokens": args.max_tokens},
            "env": args.env, "llm": kwargs}
-    if args.task in ("mmlu", "gpqa"):
+    if args.task in ("mmlu", "gpqa", "ceval"):
         res["unparsed"] = sum(i["pred"] is None for i in items)
         cats = sorted({i["category"] for i in items})
         res["by_category"] = {c: {"n": sum(i["category"] == c for i in items),

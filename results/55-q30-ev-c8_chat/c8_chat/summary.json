@@ -1,0 +1,19 @@
+{
+ "label": "c8_chat",
+ "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+ "llm_kwargs": {
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "load_s": 268.3,
+ "gsm8k": {
+  "sample_len": 1319,
+  "exact_match,strict-match": 0.8855193328279,
+  "exact_match,flexible-extract": 0.8476118271417741,
+  "exact_match_stderr,strict-match": 0.008770157532110509,
+  "exact_match_stderr,flexible-extract": 0.0098995722547942
+ },
+ "gsm8k_s": 120.7
+}
