@@ -1,0 +1,41 @@
+{
+ "label": "w4a16",
+ "task": "gpqa",
+ "model": "/wq/ckpt/moe_qda1_w4pc",
+ "n_prompts": 198,
+ "n_samples": 1584,
+ "accuracy": 0.47285353535353536,
+ "wall_s": 506.2632281780243,
+ "dp": 1,
+ "gen_tokens": 1921179,
+ "truncated": 200,
+ "sampling": {
+  "temperature": 0.6,
+  "samples": 8,
+  "max_tokens": 2048
+ },
+ "env": [],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.92,
+  "seed": 0,
+  "disable_log_stats": false,
+  "moe_backend": "humming",
+  "linear_backend": "humming"
+ },
+ "unparsed": 184,
+ "by_category": {
+  "Biology": {
+   "n": 152,
+   "accuracy": 0.5855263157894737
+  },
+  "Chemistry": {
+   "n": 744,
+   "accuracy": 0.31048387096774194
+  },
+  "Physics": {
+   "n": 688,
+   "accuracy": 0.623546511627907
+  }
+ }
+}
