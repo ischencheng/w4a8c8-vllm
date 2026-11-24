@@ -1,0 +1,50 @@
++ SUITE=mmlu_o1
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100 80GB PCIe, 81920 MiB
++ '[' mmlu_o1 = speed ']'
++ '[' mmlu_o1 = pure32k ']'
++ '[' mmlu_o1 = aime ']'
++ '[' mmlu_o1 = sd ']'
++ '[' mmlu_o1 = pd ']'
++ '[' mmlu_o1 = datacheck ']'
++ '[' mmlu_o1 = evals ']'
++ '[' mmlu_o1 = mmlu_o1 ']'
++ ARM=c8_math
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ G='"gpu_memory_utilization":0.92'
++ QA8=/cache/ckpt/moe_qda1_w4pc_a8attn
++ SQ=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
++ HUMENV='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ case $ARM in
++ MODEL=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ c8env /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E=(--env KVQ_SCALES=$1 --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda)
++ L='{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ '[' mmlu_o1 = mmlu_o1 ']'
++ LABEL=c8_math_o1
++ ev mmlu --n 3000 --max-tokens 1024 --order-seed 1
++ local t=mmlu
++ shift
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label c8_math_o1 --task mmlu --n 3000 --max-tokens 1024 --order-seed 1 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^ "(accuracy|unparsed|truncated|wall_s|gen_tokens)"|Traceback|Error|KV cache size|backend' /tmp/out/log_c8_math_o1_mmlu.txt
++ grep -v 'Processed prompts'
++ cut -c1-200
++ tail -8
+(EngineCore pid=73) INFO 11-24 17:14:06 [kv_cache_utils.py:1147] GPU KV cache size: 310,096 tokens, Maximum concurrency for 4,096 tokens per request: 75.71x
+(EngineCore pid=73) INFO 11-24 17:14:06 [backend.py:115] kvq: static INT8 scales for 48 layers from /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel_qgroup32, 
+ "accuracy": 0.8326666666666667,
+ "wall_s": 569.3998236656189,
+ "gen_tokens": 1276417,
+ "truncated": 96,
+   "backend": "CUSTOM"
+ "unparsed": 81,
+
+[modal_app] exit=0 wall=577s

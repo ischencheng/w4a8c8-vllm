@@ -4,7 +4,9 @@
 
 Per task and arm: accuracy, truncated, unparsed, mean tokens, wall time. Paired comparisons
 (scripts/eval_summary.py: flips and a bootstrap over questions; GPQA is avg@8): every arm against BF16, W4A8C8
-against W4A8, and the AIME / UltraChat scales against the GSM8K ones. GSM8K goes through scripts/paired_runs.py
+against W4A8, and the AIME / UltraChat scales against the GSM8K ones. MMLU also has a second run of every arm with
+the prompts shuffled (results/55-q30-o1-<arm>, ext_30b.sh mmlu_o1): each arm's run against its own rerun (the
+noise), the reruns against BF16's rerun, and both runs pooled as two samples per question. GSM8K goes through scripts/paired_runs.py
 on the per-question files of 44-v033-moe4, 46-v033-accqda and the two new runs. The scale files are compared
 channel by channel (b / a) with a small safetensors reader, so this runs without numpy or torch.
 """
@@ -12,6 +14,7 @@ import json
 import struct
 import subprocess
 import sys
+import tempfile
 from array import array
 from pathlib import Path
 
@@ -73,6 +76,24 @@ def main():
                     "truncated_a", "truncated_b", "unparsed_a", "unparsed_b", "mean_tokens_a", "mean_tokens_b")
             out["pairs"].setdefault(t, {})[f"{b} - {a}"] = {k: s[k] for k in keep if k in s}
         print(f"[done] {t}", file=sys.stderr)
+    keep = ("acc_a", "acc_b", "diff_b_minus_a", "diff_ci95", "gained", "lost", "identical_outputs", "truncated_a",
+            "truncated_b")
+    run1 = lambda a: str(R / f"55-q30-ev-{a}/eval_{a}_mmlu.jsonl")  # noqa: E731
+    run2 = lambda a: str(R / f"55-q30-o1-{a}/eval_{a}_o1_mmlu.jsonl")  # noqa: E731
+    noise = out["mmlu_noise"] = {"self": {}, "rerun_pairs": {}, "pooled_pairs": {}}
+    for a in ARMS:
+        s = eval_summary.summarize(run1(a), run2(a))
+        noise["self"][a] = {k: s[k] for k in keep}
+    for b, a in PAIRS:
+        s = eval_summary.summarize(run2(a), run2(b))
+        noise["rerun_pairs"][f"{b} - {a}"] = {k: s[k] for k in keep}
+    with tempfile.TemporaryDirectory() as tmp:
+        for a in ARMS:
+            Path(tmp, f"{a}.jsonl").write_text(Path(run1(a)).read_text() + Path(run2(a)).read_text())
+        for b, a in PAIRS:
+            s = eval_summary.summarize(f"{tmp}/{a}.jsonl", f"{tmp}/{b}.jsonl")
+            noise["pooled_pairs"][f"{b} - {a}"] = {k: s[k] for k in ("acc_a", "acc_b", "diff_b_minus_a", "diff_ci95")}
+    print("[done] mmlu noise", file=sys.stderr)
     for b, a in PAIRS:
         p = subprocess.run([sys.executable, "scripts/paired_runs.py", "--a", *map(str, GSM8K[a]),
                             "--b", *map(str, GSM8K[b])], capture_output=True, text=True, check=True)
