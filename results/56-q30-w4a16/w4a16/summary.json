@@ -1,0 +1,17 @@
+{
+ "label": "w4a16",
+ "model": "/wq/ckpt/moe_qda1_w4pc",
+ "llm_kwargs": {
+  "moe_backend": "humming",
+  "linear_backend": "humming"
+ },
+ "load_s": 92.3,
+ "gsm8k": {
+  "sample_len": 1319,
+  "exact_match,strict-match": 0.8877937831690674,
+  "exact_match,flexible-extract": 0.8574677786201668,
+  "exact_match_stderr,strict-match": 0.008693743138242345,
+  "exact_match_stderr,flexible-extract": 0.00962958844567381
+ },
+ "gsm8k_s": 164.6
+}

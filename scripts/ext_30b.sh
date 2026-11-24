@@ -166,13 +166,26 @@ if [ "$SUITE" = evals ] || [ "$SUITE" = mmlu_o1 ]; then
           --label $ARM --tasks gsm8k --llm "{$C8}" > $OUT/log_${ARM}_gsm8k.txt 2>&1 || echo "GSM8K FAILED"
         grep -E "\[eval\]|Traceback|Error" $OUT/log_${ARM}_gsm8k.txt | grep -v "Processed prompts" | cut -c1-200 | tail -4
       fi ;;
-    w4a8|w4a8c8)
+    w4a8|w4a8c8|w4a16)
       F=$(python3 -c "import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.\
 compressed_tensors_moe_wna16 as m; print(m.__file__)")
       sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_30b.sh, test only/' $F
       MODEL=$QA8
+      if [ $ARM = w4a16 ]; then
+        # The QDA round-1 checkpoint as built (attention declared W4A16), Humming for MoE and linear layers and no
+        # INT8 inputs: the same kernels as w4a8 minus activation quantization, to split W4A8's loss into the 4-bit
+        # weights and the INT8 activations (46-v033-accqda's qda_w4a16 ran on Marlin). HumanEval, GPQA, GSM8K only.
+        MODEL=/wq/ckpt/moe_qda1_w4pc; E=(); L="{$HUM,$G}"
+        python3 scripts/probe_moe.py --model $MODEL --label w4a16 --llm "{$HUM}" > $OUT/probe_w4a16.log 2>&1 \
+          || echo "PROBE FAILED"
+        grep "^\[probe\]" $OUT/probe_w4a16.log | cut -c1-600
+        python3 scripts/eval_wa.py --model $MODEL --label w4a16 --tasks gsm8k --llm "{$HUM}" \
+          > $OUT/log_w4a16_gsm8k.txt 2>&1 || echo "GSM8K FAILED"
+        grep -E "MoE backend|Using .*Experts|\[eval\]|Traceback|Error" $OUT/log_w4a16_gsm8k.txt | grep -v "Processed prompts" \
+          | cut -c1-200 | tail -6
+      fi
       if [ $ARM = w4a8c8 ]; then c8env $SQ; E+=(--env "$HUMENV"); L="{$HUM,$C8,$G}"
-      else E=(--env "$HUMENV"); L="{$HUM,$G}"; fi ;;
+      elif [ $ARM = w4a8 ]; then E=(--env "$HUMENV"); L="{$HUM,$G}"; fi ;;
     *) echo "unknown arm $ARM"; exit 1 ;;
   esac
   ev() {  # task [run_eval args...]
@@ -185,6 +198,10 @@ compressed_tensors_moe_wna16 as m; print(m.__file__)")
   if [ "$SUITE" = mmlu_o1 ]; then
     LABEL=${ARM}_o1
     ev mmlu --n 3000 --max-tokens 1024 --order-seed 1
+  elif [ $ARM = w4a16 ]; then
+    LABEL=$ARM
+    ev humaneval --max-tokens 1024
+    ev gpqa --samples 8 --temperature 0.6 --max-tokens 2048
   else
     LABEL=$ARM
     ev humaneval --max-tokens 1024

@@ -1,0 +1,26 @@
+{
+ "label": "w4a16",
+ "task": "humaneval",
+ "model": "/wq/ckpt/moe_qda1_w4pc",
+ "n_prompts": 164,
+ "n_samples": 164,
+ "accuracy": 0.8719512195121951,
+ "wall_s": 79.61229038238525,
+ "dp": 1,
+ "gen_tokens": 33844,
+ "truncated": 0,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.92,
+  "seed": 0,
+  "disable_log_stats": false,
+  "moe_backend": "humming",
+  "linear_backend": "humming"
+ }
+}
