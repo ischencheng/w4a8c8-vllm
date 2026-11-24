@@ -1,0 +1,36 @@
++ SUITE=aime
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
++ '[' aime = speed ']'
++ '[' aime = pure32k ']'
++ '[' aime = aime ']'
++ ARM=c8
++ TASK=aime25
++ export KVQ_THINKING=1
++ KVQ_THINKING=1
++ G='"gpu_memory_utilization":0.92'
++ '[' c8 = c8 ']'
++ E='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ L='{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label c8_think --task aime25 --temperature 0.6 --samples 8 --dp 2 --max-tokens 32768 --max-model-len 34816 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E 'accuracy|wall|Traceback|Error|KV cache size' /tmp/out/log_c8_aime25.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+(EngineCore pid=126) INFO 11-24 06:39:16 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9200 is equivalent to --gpu-memory-utilization=0.9121 without CUDA graph memory profiling. To ma
+(EngineCore pid=126) INFO 11-24 06:39:16 [kv_cache_utils.py:1147] GPU KV cache size: 310,096 tokens, Maximum concurrency for 34,816 tokens per request: 8.91x
+(EngineCore pid=127) INFO 11-24 06:39:17 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9200 is equivalent to --gpu-memory-utilization=0.9121 without CUDA graph memory profiling. To ma
+(EngineCore pid=127) INFO 11-24 06:39:17 [kv_cache_utils.py:1147] GPU KV cache size: 310,096 tokens, Maximum concurrency for 34,816 tokens per request: 8.91x
+ "accuracy": 0.725,
+ "wall_s": 3088.0355031490326,
++ '[' aime = sd ']'
++ '[' aime = pd ']'
+
+[modal_app] exit=0 wall=3101s
