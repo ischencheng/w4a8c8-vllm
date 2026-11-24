@@ -247,6 +247,10 @@ step() {  # label command...: run, keep the log, print the result lines
   grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' $OUT/log_$label.txt | grep -v "Processed prompts" \
     | cut -c1-260 | tail -6
 }
+longkv_chain() {  # long reasoning text: the R1-distill AIME answers on the volume (eval_long_nll.py's default chains)
+  step longkv_chain python3 scripts/eval_long_kv.py --model $M --tag $T30 --calib math --label chain \
+    --text-jsonl /cache/refs/r1-distill-qwen-7b/eval_r1_bf16_aime24.jsonl
+}
 if [ "$SUITE" = refs ]; then
   export KVQ_THINKING=0
   step refs_gsm8k python3 scripts/run_eval.py --model $M --label fa2 --task gsm8k --max-tokens 1024 --llm "{$G92}"
@@ -261,8 +265,10 @@ if [ "$SUITE" = kvstudy ]; then
   step errtab_dynamic env KVQ_DUMP_TAGS=$T30 python3 scripts/int8_error_table.py
   step errtab_static python3 scripts/static_error_table.py --tag $T30
   step longkv_wikitext python3 scripts/eval_long_kv.py --model $M --tag $T30 --calib math --label wikitext
-  step longkv_chain python3 scripts/eval_long_kv.py --model $M --tag $T30 --calib math --label chain \
-    --text-jsonl results/54-q30-aime-bf16-aime24/eval_bf16_think_aime24.jsonl
+  longkv_chain
+fi
+if [ "$SUITE" = longkvchain ]; then  # the chain half of kvstudy alone (results/ is not mounted in the container)
+  longkv_chain
 fi
 if [ "$SUITE" = nll ]; then
   export KVQ_THINKING=0
