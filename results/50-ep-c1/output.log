@@ -1,0 +1,130 @@
++ SUITE=c1
++ BF16=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ QA8=/cache/ckpt/moe_qda1_w4pc_a8attn
++ HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
++ '[' -f /cache/ckpt/moe_qda1_w4pc_a8attn/DONE ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+++ python3 -c 'import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_wna16 as m; print(m.__file__)'
+W1124 00:42:59.760000 10 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1124 00:42:59.761000 10 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1124 00:42:59.761000 10 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
++ F=/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_ep.sh, test only/' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_ep.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+1
++ '[' c1 = m1 ']'
++ '[' c1 = m2 ']'
++ '[' c1 = c1 ']'
++ nvidia-smi topo -m
+	[4mGPU0	GPU1	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+Failed to run topology matrix: Unknown Error
+
++ ONLY=all
++ smoke tp1 '{"moe_backend":"humming","linear_backend":"humming"}' 1 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=tp1 'llm={"moe_backend":"humming","linear_backend":"humming"}' dp=1
++ shift 3
++ '[' all = all ']'
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ timeout 1200 python3 scripts/ep_smoke.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label tp1 --llm '{"moe_backend":"humming","linear_backend":"humming"}' --dp 1 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ show /tmp/out/log_tp1.txt 10
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_tp1.txt
++ grep -vE 'Processed prompts'
++ cut -c1-400
++ tail -10
+(EngineCore pid=150) INFO 11-24 00:43:49 [parallel_state.py:2385] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(EngineCore pid=150) INFO 11-24 00:43:51 [fused_humming_moe.py:125] Using indexed gemm for humming moe
+(EngineCore pid=150) INFO 11-24 00:43:51 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(EngineCore pid=150) INFO 11-24 00:44:11 [int_wna16.py:472] Using HummingIndexedExperts
+[ep_smoke] {"label": "tp1", "dp_rank": 0, "acc": 0.9067, "n": 300, "gen_s": 7.1, "routing": "/cache/routing/tp1_gsm8k_smoke_dp0.npz", "workers": [{"experts": "HummingIndexedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}, "w2": {"from": "experts", "input_quant_mode": "InputQua
++ smoke tp2 '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2}' 1 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=tp2 'llm={"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2}' dp=1
++ shift 3
++ '[' all = all ']'
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ timeout 1200 python3 scripts/ep_smoke.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label tp2 --llm '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2}' --dp 1 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ show /tmp/out/log_tp2.txt 10
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_tp2.txt
++ grep -vE 'Processed prompts'
++ cut -c1-400
++ tail -10
+(Worker pid=480) INFO 11-24 00:46:21 [parallel_state.py:2385] rank 0 in world size 2 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(Worker_TP0 pid=480) INFO 11-24 00:46:22 [fused_humming_moe.py:125] Using indexed gemm for humming moe
+(Worker_TP0 pid=480) INFO 11-24 00:46:22 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(Worker_TP0 pid=480) INFO 11-24 00:46:29 [int_wna16.py:472] Using HummingIndexedExperts
+[ep_smoke] {"label": "tp2", "dp_rank": 0, "acc": 0.8967, "n": 300, "gen_s": 5.4, "routing": "/cache/routing/tp2_gsm8k_smoke_dp0.npz", "workers": [{"experts": "HummingIndexedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}, "w2": {"from": "experts", "input_quant_mode": "InputQua
++ smoke tp2ep2 '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2,"enable_expert_parallel":true}' 1 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=tp2ep2 'llm={"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2,"enable_expert_parallel":true}' dp=1
++ shift 3
++ '[' all = all ']'
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ timeout 1200 python3 scripts/ep_smoke.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label tp2ep2 --llm '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2,"enable_expert_parallel":true}' --dp 1 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ show /tmp/out/log_tp2ep2.txt 10
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_tp2ep2.txt
++ grep -vE 'Processed prompts'
++ cut -c1-400
++ tail -10
+(Worker pid=997) INFO 11-24 00:48:36 [parallel_state.py:2385] rank 0 in world size 2 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(Worker_TP0_EP0 pid=997) INFO 11-24 00:48:37 [expert_map_manager.py:250] [EP Rank 0/2] Expert parallelism is enabled. Expert placement strategy: linear. Local/global number of experts: 64/128. Experts local to global index map: 0->0, 1->1, 2->2, 3->3, 4->4, 5->5, 6->6, 7->7, 8->8, 9->9, 10->10, 11->11, 12->12, 13->13, 14->14, 15->15, 16->16, 17->17, 18->18, 19->19, 20->20, 21->21, 22->22, 23->23, 
+(Worker_TP0_EP0 pid=997) INFO 11-24 00:48:37 [fused_humming_moe.py:125] Using grouped_contiguous gemm for humming moe
+(Worker_TP0_EP0 pid=997) INFO 11-24 00:48:37 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(Worker_TP0_EP0 pid=997) INFO 11-24 00:48:44 [int_wna16.py:472] Using HummingGroupedExperts
+[ep_smoke] {"label": "tp2ep2", "dp_rank": 0, "acc": 0.9133, "n": 300, "gen_s": 5.5, "routing": "/cache/routing/tp2ep2_gsm8k_smoke_dp0.npz", "workers": [{"experts": "HummingGroupedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}, "w2": {"from": "experts", "input_quant_mode": "In
++ smoke tp2ep2_indexed '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2,"enable_expert_parallel":true}' 1 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' VLLM_HUMMING_MOE_GEMM_TYPE=indexed
++ local label=tp2ep2_indexed 'llm={"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2,"enable_expert_parallel":true}' dp=1
++ shift 3
++ '[' all = all ']'
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ for kv in "$@"
++ envs+=(--env "$kv")
++ timeout 1200 python3 scripts/ep_smoke.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label tp2ep2_indexed --llm '{"moe_backend":"humming","linear_backend":"humming","tensor_parallel_size":2,"enable_expert_parallel":true}' --dp 1 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env VLLM_HUMMING_MOE_GEMM_TYPE=indexed
++ show /tmp/out/log_tp2ep2_indexed.txt 10
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_tp2ep2_indexed.txt
++ grep -vE 'Processed prompts'
++ cut -c1-400
++ tail -10
+(Worker pid=1497) INFO 11-24 00:50:44 [parallel_state.py:2385] rank 0 in world size 2 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(Worker_TP0_EP0 pid=1497) INFO 11-24 00:50:46 [expert_map_manager.py:250] [EP Rank 0/2] Expert parallelism is enabled. Expert placement strategy: linear. Local/global number of experts: 64/128. Experts local to global index map: 0->0, 1->1, 2->2, 3->3, 4->4, 5->5, 6->6, 7->7, 8->8, 9->9, 10->10, 11->11, 12->12, 13->13, 14->14, 15->15, 16->16, 17->17, 18->18, 19->19, 20->20, 21->21, 22->22, 23->23,
+(Worker_TP0_EP0 pid=1497) INFO 11-24 00:50:46 [fused_humming_moe.py:125] Using indexed gemm for humming moe
+(Worker_TP0_EP0 pid=1497) INFO 11-24 00:50:46 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(Worker_TP0_EP0 pid=1497) INFO 11-24 00:50:53 [int_wna16.py:472] Using HummingIndexedExperts
+[ep_smoke] {"label": "tp2ep2_indexed", "dp_rank": 0, "acc": 0.9133, "n": 300, "gen_s": 5.3, "routing": "/cache/routing/tp2ep2_indexed_gsm8k_smoke_dp0.npz", "workers": [{"experts": "HummingIndexedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}, "w2": {"from": "experts", "input_
++ smoke dp2ep2 '{"moe_backend":"humming","linear_backend":"humming","enable_expert_parallel":true}' 2 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ local label=dp2ep2 'llm={"moe_backend":"humming","linear_backend":"humming","enable_expert_parallel":true}' dp=2
++ shift 3
++ '[' all = all ']'
++ envs=()
++ local envs
++ for kv in "$@"
++ envs+=(--env "$kv")
++ timeout 1200 python3 scripts/ep_smoke.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label dp2ep2 --llm '{"moe_backend":"humming","linear_backend":"humming","enable_expert_parallel":true}' --dp 2 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ show /tmp/out/log_dp2ep2.txt 10
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_dp2ep2.txt
++ grep -vE 'Processed prompts'
++ cut -c1-400
++ tail -10
+(Worker pid=2069) INFO 11-24 00:52:58 [cuda_communicator.py:280] Using AgRsAll2AllManager all2all manager.
+(Worker pid=2069) INFO 11-24 00:52:58 [parallel_state.py:2385] rank 0 in world size 2 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(Worker_DP0_EP0 pid=2069) INFO 11-24 00:53:00 [expert_map_manager.py:250] [EP Rank 0/2] Expert parallelism is enabled. Expert placement strategy: linear. Local/global number of experts: 64/128. Experts local to global index map: 0->0, 1->1, 2->2, 3->3, 4->4, 5->5, 6->6, 7->7, 8->8, 9->9, 10->10, 11->11, 12->12, 13->13, 14->14, 15->15, 16->16, 17->17, 18->18, 19->19, 20->20, 21->21, 22->22, 23->23,
+(Worker_DP0_EP0 pid=2069) INFO 11-24 00:53:00 [fused_humming_moe.py:125] Using grouped_contiguous gemm for humming moe
+(Worker_DP0_EP0 pid=2069) INFO 11-24 00:53:00 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(Worker_DP0_EP0 pid=2069) INFO 11-24 00:53:07 [int_wna16.py:472] Using HummingGroupedExperts
+[ep_smoke] {"label": "dp2ep2", "dp_rank": 0, "acc": 0.89, "n": 300, "gen_s": 4.7, "routing": "/cache/routing/dp2ep2_gsm8k_smoke_dp0.npz", "workers": [{"experts": "HummingGroupedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}, "w2": {"from": "experts", "input_quant_mode": "Inpu
+[ep_smoke] {"label": "dp2ep2", "dp_rank": 1, "acc": 0.89, "n": 300, "gen_s": 4.8, "routing": "/cache/routing/dp2ep2_gsm8k_smoke_dp1.npz", "workers": [{"experts": "HummingGroupedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.DynamicToken", "should_quantize": true, "a_dtype": "int8", "b_dtype": "uint4"}, "w2": {"from": "experts", "input_quant_mode": "Inpu
+
+[modal_app] exit=0 wall=712s

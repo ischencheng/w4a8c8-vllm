@@ -1,0 +1,144 @@
+{
+ "label": "dp2ep2_r1",
+ "llm": {
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  },
+  "enable_expert_parallel": true
+ },
+ "env": [
+  "VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}",
+  "KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda"
+ ],
+ "dp": 2,
+ "replicas": false,
+ "ctx": 1024,
+ "out_len": 128,
+ "kv_tokens_per_engine": [
+  30288,
+  30288
+ ],
+ "ranks": [
+  {
+   "rank": 0,
+   "kv_tokens": 30288,
+   "points": [
+    {
+     "batch": 2,
+     "per_engine": 1,
+     "reps": [
+      {
+       "t1": 0.3902688120001585,
+       "tn": 2.9484888160000082
+      },
+      {
+       "t1": 0.3906552029998238,
+       "tn": 2.9488651310000478
+      }
+     ]
+    },
+    {
+     "batch": 32,
+     "per_engine": 16,
+     "reps": [
+      {
+       "t1": 3.1361799179999252,
+       "tn": 8.112829480000073
+      },
+      {
+       "t1": 2.7818782750000537,
+       "tn": 7.760861850000083
+      }
+     ]
+    },
+    {
+     "batch": 128,
+     "per_engine": 64,
+     "reps": [
+      {
+       "t1": 10.569209811999826,
+       "tn": 28.19794167400005
+      },
+      {
+       "t1": 10.767747519000068,
+       "tn": 27.459185828000045
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rank": 1,
+   "kv_tokens": 30288,
+   "points": [
+    {
+     "batch": 2,
+     "per_engine": 1,
+     "reps": [
+      {
+       "t1": 0.39034299900004044,
+       "tn": 2.9485136260000218
+      },
+      {
+       "t1": 0.390942940000059,
+       "tn": 2.948952592999831
+      }
+     ]
+    },
+    {
+     "batch": 32,
+     "per_engine": 16,
+     "reps": [
+      {
+       "t1": 3.1361848080000527,
+       "tn": 8.112888939999948
+      },
+      {
+       "t1": 2.781965286999821,
+       "tn": 7.760889326000097
+      }
+     ]
+    },
+    {
+     "batch": 128,
+     "per_engine": 64,
+     "reps": [
+      {
+       "t1": 10.569142130000046,
+       "tn": 28.19791596600021
+      },
+      {
+       "t1": 10.767668243999879,
+       "tn": 27.459004152000034
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "points": [
+  {
+   "batch": 2,
+   "prefill_s": 0.3909,
+   "decode_ms_per_step": 20.1418,
+   "decode_tok_s": 99.3
+  },
+  {
+   "batch": 32,
+   "prefill_s": 3.1362,
+   "decode_ms_per_step": 39.1866,
+   "decode_tok_s": 816.6
+  },
+  {
+   "batch": 128,
+   "prefill_s": 10.7677,
+   "decode_ms_per_step": 131.4286,
+   "decode_tok_s": 973.9
+  }
+ ]
+}

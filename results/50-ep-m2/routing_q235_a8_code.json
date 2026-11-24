@@ -1,0 +1,25 @@
+{
+ "label": "q235_a8",
+ "workload": "code",
+ "model": "/cache/ckpt/moe235_qda1_w4pc_a8attn",
+ "llm": {
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+  "tensor_parallel_size": 2
+ },
+ "env": [],
+ "requests": 164,
+ "missing_routing": 0,
+ "path": "/cache/routing/q235_a8_code.npz",
+ "shape": [
+  61681,
+  94,
+  8
+ ],
+ "rows_match_prompt_plus_gen_minus_1": 164,
+ "rows_diff_examples": [],
+ "max_expert_id": 127,
+ "mean_prompt_len": 134.09146341463415,
+ "mean_generated": 243.0121951219512,
+ "wall_s": 18.99528632600004
+}

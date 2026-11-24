@@ -1,0 +1,82 @@
++ SUITE=c4
++ BF16=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ QA8=/cache/ckpt/moe_qda1_w4pc_a8attn
++ HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
++ '[' -f /cache/ckpt/moe_qda1_w4pc_a8attn/DONE ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+++ python3 -c 'import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_wna16 as m; print(m.__file__)'
+W1124 03:05:30.394000 10 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1124 03:05:30.395000 10 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1124 03:05:30.396000 10 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
++ F=/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_ep.sh, test only/' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_ep.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+1
++ '[' c4 = m1 ']'
++ '[' c4 = m2 ']'
++ '[' c4 = c1 ']'
++ SC30=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors
++ C8LLM='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ C8ENV=(KVQ_SCALES=$SC30 KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda)
++ '[' c4 = c2 ']'
++ '[' c4 = c3 ']'
++ '[' c4 = c4 ']'
++ Q235=/cache/ckpt/moe235_qda1_w4pc_a8attn
++ SC235=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors
++ '[' -f /cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors ']'
++ E235=(KVQ_SCALES=$SC235 KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda)
++ T2='{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}'
++ TE='{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2,"enable_expert_parallel":true}'
++ DE='{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"enable_expert_parallel":true}'
++ '[' a16moe = a16moe ']'
++ a16 a16moe_tp2_r1 '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}'
+++ printf -- '--env %s ' KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ timeout 2400 python3 scripts/ep_smoke.py --model /cache/ckpt/moe235_qda1_w4pc_a8attn --label a16moe_tp2_r1 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}' --dp 1 --n 1319 --env KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ show /tmp/out/log_a16moe_tp2_r1.txt 3
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_a16moe_tp2_r1.txt
++ grep -vE 'Processed prompts'
++ cut -c1-400
++ tail -3
+(Worker_TP0 pid=156) INFO 11-24 03:09:05 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(Worker_TP0 pid=156) INFO 11-24 03:09:57 [int_wna16.py:472] Using HummingIndexedExperts
+[ep_smoke] {"label": "a16moe_tp2_r1", "dp_rank": 0, "acc": 0.856, "n": 1319, "gen_s": 82.1, "routing": "/cache/routing/a16moe_tp2_r1_gsm8k_smoke_dp0.npz", "workers": [{"experts": "HummingIndexedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.Disabled", "should_quantize": false, "a_dtype": "bfloat16", "b_dtype": "uint4"}, "w2": {"from": "experts", "input_
++ a16 a16moe_tp2ep2_r1 '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2,"enable_expert_parallel":true}'
+++ printf -- '--env %s ' KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ timeout 2400 python3 scripts/ep_smoke.py --model /cache/ckpt/moe235_qda1_w4pc_a8attn --label a16moe_tp2ep2_r1 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2,"enable_expert_parallel":true}' --dp 1 --n 1319 --env KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ show /tmp/out/log_a16moe_tp2ep2_r1.txt 3
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_a16moe_tp2ep2_r1.txt
++ grep -vE 'Processed prompts'
++ cut -c1-400
++ tail -3
+(Worker_TP0_EP0 pid=796) INFO 11-24 03:14:55 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(Worker_TP0_EP0 pid=796) INFO 11-24 03:15:22 [int_wna16.py:472] Using HummingGroupedExperts
+[ep_smoke] {"label": "a16moe_tp2ep2_r1", "dp_rank": 0, "acc": 0.8575, "n": 1319, "gen_s": 85.4, "routing": "/cache/routing/a16moe_tp2ep2_r1_gsm8k_smoke_dp0.npz", "workers": [{"experts": "HummingGroupedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.Disabled", "should_quantize": false, "a_dtype": "bfloat16", "b_dtype": "uint4"}, "w2": {"from": "experts", 
++ a16 a16moe_tp2_r2 '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}'
+++ printf -- '--env %s ' KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ timeout 2400 python3 scripts/ep_smoke.py --model /cache/ckpt/moe235_qda1_w4pc_a8attn --label a16moe_tp2_r2 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}' --dp 1 --n 1319 --env KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ show /tmp/out/log_a16moe_tp2_r2.txt 3
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_a16moe_tp2_r2.txt
++ grep -vE 'Processed prompts'
++ tail -3
++ cut -c1-400
+(Worker_TP0 pid=1356) INFO 11-24 03:20:14 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(Worker_TP0 pid=1356) INFO 11-24 03:20:43 [int_wna16.py:472] Using HummingIndexedExperts
+[ep_smoke] {"label": "a16moe_tp2_r2", "dp_rank": 0, "acc": 0.8704, "n": 1319, "gen_s": 81.1, "routing": "/cache/routing/a16moe_tp2_r2_gsm8k_smoke_dp0.npz", "workers": [{"experts": "HummingIndexedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.Disabled", "should_quantize": false, "a_dtype": "bfloat16", "b_dtype": "uint4"}, "w2": {"from": "experts", "input
++ a16 a16moe_tp2ep2_r2 '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2,"enable_expert_parallel":true}'
+++ printf -- '--env %s ' KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ timeout 2400 python3 scripts/ep_smoke.py --model /cache/ckpt/moe235_qda1_w4pc_a8attn --label a16moe_tp2ep2_r2 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2,"enable_expert_parallel":true}' --dp 1 --n 1319 --env KVQ_SCALES=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ show /tmp/out/log_a16moe_tp2ep2_r2.txt 3
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_a16moe_tp2ep2_r2.txt
++ grep -vE 'Processed prompts'
++ cut -c1-400
++ tail -3
+(Worker_TP0_EP0 pid=1813) INFO 11-24 03:24:01 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(Worker_TP0_EP0 pid=1813) INFO 11-24 03:24:27 [int_wna16.py:472] Using HummingGroupedExperts
+[ep_smoke] {"label": "a16moe_tp2ep2_r2", "dp_rank": 0, "acc": 0.8741, "n": 1319, "gen_s": 84.2, "routing": "/cache/routing/a16moe_tp2ep2_r2_gsm8k_smoke_dp0.npz", "workers": [{"experts": "HummingGroupedExperts", "humming": {"w13": {"from": "experts", "input_quant_mode": "InputQuantizationMode.Disabled", "should_quantize": false, "a_dtype": "bfloat16", "b_dtype": "uint4"}, "w2": {"from": "experts", 
++ exit 0
+
+[modal_app] exit=0 wall=1319s

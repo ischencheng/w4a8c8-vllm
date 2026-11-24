@@ -1,0 +1,177 @@
+{
+ "label": "rep_r2",
+ "llm": {
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "env": [
+  "VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}",
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda"
+ ],
+ "dp": 2,
+ "replicas": true,
+ "ctx": 1024,
+ "out_len": 128,
+ "kv_tokens_per_engine": [
+  1058400,
+  1058400
+ ],
+ "ranks": [
+  {
+   "rank": 0,
+   "kv_tokens": 1058400,
+   "points": [
+    {
+     "batch": 2,
+     "per_engine": 1,
+     "reps": [
+      {
+       "t1": 0.06159568000020954,
+       "tn": 0.7329901830000836
+      },
+      {
+       "t1": 0.06193187400003808,
+       "tn": 0.72983601299984
+      }
+     ]
+    },
+    {
+     "batch": 32,
+     "per_engine": 16,
+     "reps": [
+      {
+       "t1": 0.451264589999937,
+       "tn": 1.5885856669999612
+      },
+      {
+       "t1": 0.42872456200007036,
+       "tn": 1.5535293469999942
+      }
+     ]
+    },
+    {
+     "batch": 128,
+     "per_engine": 64,
+     "reps": [
+      {
+       "t1": 1.666945688999931,
+       "tn": 3.3083344130000114
+      },
+      {
+       "t1": 1.6648522850000518,
+       "tn": 3.3185114899999917
+      }
+     ]
+    },
+    {
+     "batch": 512,
+     "per_engine": 256,
+     "reps": [
+      {
+       "t1": 6.510223734999954,
+       "tn": 9.712143287000117
+      },
+      {
+       "t1": 6.525313510999922,
+       "tn": 9.65664645400011
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rank": 1,
+   "kv_tokens": 1058400,
+   "points": [
+    {
+     "batch": 2,
+     "per_engine": 1,
+     "reps": [
+      {
+       "t1": 0.06048444999987623,
+       "tn": 0.7316350140001759
+      },
+      {
+       "t1": 0.061220290999926874,
+       "tn": 0.7317900999998983
+      }
+     ]
+    },
+    {
+     "batch": 32,
+     "per_engine": 16,
+     "reps": [
+      {
+       "t1": 0.45245386900000995,
+       "tn": 1.6381185069999447
+      },
+      {
+       "t1": 0.43004142799986766,
+       "tn": 1.6071178460001647
+      }
+     ]
+    },
+    {
+     "batch": 128,
+     "per_engine": 64,
+     "reps": [
+      {
+       "t1": 1.6502810810000028,
+       "tn": 3.3488091490000897
+      },
+      {
+       "t1": 1.6478604630001428,
+       "tn": 3.3582597730001
+      }
+     ]
+    },
+    {
+     "batch": 512,
+     "per_engine": 256,
+     "reps": [
+      {
+       "t1": 6.5254899090000436,
+       "tn": 9.691996749000054
+      },
+      {
+       "t1": 6.543893960000105,
+       "tn": 9.70868650500006
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "points": [
+  {
+   "batch": 2,
+   "prefill_s": 0.0619,
+   "decode_ms_per_step": 5.2745,
+   "decode_tok_s": 379.2
+  },
+  {
+   "batch": 32,
+   "prefill_s": 0.43,
+   "decode_ms_per_step": 9.2683,
+   "decode_tok_s": 3452.6
+  },
+  {
+   "batch": 128,
+   "prefill_s": 1.6669,
+   "decode_ms_per_step": 13.243,
+   "decode_tok_s": 9665.5
+  },
+  {
+   "batch": 512,
+   "prefill_s": 6.5439,
+   "decode_ms_per_step": 24.9196,
+   "decode_tok_s": 20546.1
+  }
+ ]
+}

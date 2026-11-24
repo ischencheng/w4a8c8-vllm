@@ -1,0 +1,2290 @@
+{
+ "tp2": {
+  "prefill": [
+   {
+    "trace": "prefill_dp0_pp0_tp0_dcp0_ep0_rank0.1795488520462653224.pt.trace.json.gz",
+    "steps": 12,
+    "step_names": [
+     [
+      "execute_context_#(#)_generation_#(#)",
+      12
+     ]
+    ],
+    "gpu_window_ms_per_step": 514.8809925130208,
+    "gpu_busy_ms_per_step": 511.7418857421875,
+    "gpu_busy_ms_total": 6140.90262890625,
+    "kernel_sum_ms_per_step": 511.74382858333337,
+    "kernels_per_step": 1697.5,
+    "by_category_ms_per_step": {
+     "moe_gemm": 216.0845,
+     "comm": 87.5436,
+     "dense_gemm": 86.9029,
+     "other": 40.9914,
+     "norm_act": 29.7351,
+     "moe_route": 27.1573,
+     "act_quant": 23.3009,
+     "sampling": 0.0281
+    },
+    "by_category_ms_total": {
+     "moe_gemm": 2593.01,
+     "comm": 1050.52,
+     "dense_gemm": 1042.83,
+     "other": 491.9,
+     "norm_act": 356.82,
+     "moe_route": 325.89,
+     "act_quant": 279.61,
+     "sampling": 0.34
+    },
+    "top_kernels_ms_per_step": [
+     [
+      "void humming<MmaOpClass, Shape<0u, 1536u, 4096u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      124.737,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 768u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u, ",
+      91.3475,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "ncclDevKernel_AllReduce_bf16_RING(ncclDevKernelArgsStorage<4096ul>)",
+      87.3408,
+      "comm",
+      [
+       [
+        "[24, 1, 1]",
+        1890
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4608u, 4096u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      43.3981,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::int8_prefill_kernel<128, 8, 2, true, true>(__nv_bfloat16 const*, signed char const",
+      40.8313,
+      "other",
+      [
+       [
+        "[2, 512, 1]",
+        658
+       ],
+       [
+        "[2, 64, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      38.783,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "moe_fused_mul_sum_kernel",
+      22.4139,
+      "moe_route",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0>(void const*, void*, float co",
+      21.8042,
+      "act_quant",
+      [
+       [
+        "[2048, 1, 1]",
+        1974
+       ],
+       [
+        "[8192, 1, 1]",
+        658
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_1",
+      11.7961,
+      "norm_act",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_moe_forward_0",
+      9.0972,
+      "norm_act",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+      7.8629,
+      "norm_act",
+      [
+       [
+        "[32768, 1, 1]",
+        651
+       ],
+       [
+        "[4096, 1, 1]",
+        186
+       ]
+      ]
+     ],
+     [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      4.3393,
+      "dense_gemm",
+      [
+       [
+        "[1, 64, 1]",
+        658
+       ],
+       [
+        "[1, 8, 8]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int",
+      1.8818,
+      "moe_route",
+      [
+       [
+        "[1, 256, 1]",
+        658
+       ],
+       [
+        "[1, 32, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsig",
+      1.7378,
+      "moe_route",
+      [
+       [
+        "[2, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::quant_cache_kernel<128, true, true>(__nv_bfloat16 const*, __nv_bfloat16 const*, si",
+      1.4164,
+      "act_quant",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0>(__nv_bfloat16 con",
+      1.1239,
+      "moe_route",
+      [
+       [
+        "[1024, 1, 1]",
+        658
+       ],
+       [
+        "[128, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_3",
+      0.8944,
+      "norm_act",
+      [
+       [
+        "[2048, 1, 1]",
+        651
+       ],
+       [
+        "[256, 1, 1]",
+        186
+       ]
+      ]
+     ],
+     [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      0.261,
+      "dense_gemm",
+      [
+       [
+        "[1187, 1, 1]",
+        8
+       ]
+      ]
+     ],
+     [
+      "ncclDevKernel_AllGather_RING(ncclDevKernelArgsStorage<4096ul>)",
+      0.2028,
+      "comm",
+      [
+       [
+        "[19, 1, 1]",
+        10
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_1",
+      0.0844,
+      "norm_act",
+      [
+       [
+        "[32768, 1, 1]",
+        7
+       ],
+       [
+        "[4096, 1, 1]",
+        2
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "trace": "prefill_dp0_pp0_tp1_dcp0_ep1_rank1.1795488520522065479.pt.trace.json.gz",
+    "steps": 12,
+    "step_names": [
+     [
+      "execute_context_#(#)_generation_#(#)",
+      12
+     ]
+    ],
+    "gpu_window_ms_per_step": 514.5919270019531,
+    "gpu_busy_ms_per_step": 477.83387158203124,
+    "gpu_busy_ms_total": 5734.006458984375,
+    "kernel_sum_ms_per_step": 477.83474933333326,
+    "kernels_per_step": 1697.5,
+    "by_category_ms_per_step": {
+     "moe_gemm": 216.4546,
+     "dense_gemm": 87.0703,
+     "comm": 52.9987,
+     "other": 41.0319,
+     "norm_act": 29.6859,
+     "moe_route": 27.2126,
+     "act_quant": 23.3526,
+     "sampling": 0.028
+    },
+    "by_category_ms_total": {
+     "moe_gemm": 2597.46,
+     "dense_gemm": 1044.84,
+     "comm": 635.98,
+     "other": 492.38,
+     "norm_act": 356.23,
+     "moe_route": 326.55,
+     "act_quant": 280.23,
+     "sampling": 0.34
+    },
+    "top_kernels_ms_per_step": [
+     [
+      "void humming<MmaOpClass, Shape<0u, 1536u, 4096u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      124.961,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 768u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u, ",
+      91.4936,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "ncclDevKernel_AllReduce_bf16_RING(ncclDevKernelArgsStorage<4096ul>)",
+      52.946,
+      "comm",
+      [
+       [
+        "[24, 1, 1]",
+        1890
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4608u, 4096u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      43.4528,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::int8_prefill_kernel<128, 8, 2, true, true>(__nv_bfloat16 const*, signed char const",
+      40.8863,
+      "other",
+      [
+       [
+        "[2, 512, 1]",
+        658
+       ],
+       [
+        "[2, 64, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      38.8501,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "moe_fused_mul_sum_kernel",
+      22.4604,
+      "moe_route",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0>(void const*, void*, float co",
+      21.85,
+      "act_quant",
+      [
+       [
+        "[2048, 1, 1]",
+        1974
+       ],
+       [
+        "[8192, 1, 1]",
+        658
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_1",
+      11.7461,
+      "norm_act",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_moe_forward_0",
+      9.0846,
+      "norm_act",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+      7.8735,
+      "norm_act",
+      [
+       [
+        "[32768, 1, 1]",
+        651
+       ],
+       [
+        "[4096, 1, 1]",
+        186
+       ]
+      ]
+     ],
+     [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      4.3851,
+      "dense_gemm",
+      [
+       [
+        "[1, 64, 1]",
+        658
+       ],
+       [
+        "[1, 8, 8]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int",
+      1.8855,
+      "moe_route",
+      [
+       [
+        "[1, 256, 1]",
+        658
+       ],
+       [
+        "[1, 32, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsig",
+      1.7411,
+      "moe_route",
+      [
+       [
+        "[2, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::quant_cache_kernel<128, true, true>(__nv_bfloat16 const*, __nv_bfloat16 const*, si",
+      1.4227,
+      "act_quant",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0>(__nv_bfloat16 con",
+      1.1256,
+      "moe_route",
+      [
+       [
+        "[1024, 1, 1]",
+        658
+       ],
+       [
+        "[128, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_3",
+      0.8971,
+      "norm_act",
+      [
+       [
+        "[2048, 1, 1]",
+        651
+       ],
+       [
+        "[256, 1, 1]",
+        186
+       ]
+      ]
+     ],
+     [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      0.2619,
+      "dense_gemm",
+      [
+       [
+        "[1187, 1, 1]",
+        8
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_1",
+      0.0846,
+      "norm_act",
+      [
+       [
+        "[32768, 1, 1]",
+        7
+       ],
+       [
+        "[4096, 1, 1]",
+        2
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_launch_process_input_prepare_process_input_rms_norm_0",
+      0.08,
+      "act_quant",
+      [
+       [
+        "[8192, 1, 1]",
+        7
+       ],
+       [
+        "[1024, 1, 1]",
+        2
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "decode": [
+   {
+    "trace": "decode_dp0_pp0_tp0_dcp0_ep0_rank0.1795488552732052290.pt.trace.json.gz",
+    "steps": 12,
+    "step_names": [
+     [
+      "execute_context_#(#)_generation_#(#)",
+      12
+     ]
+    ],
+    "gpu_window_ms_per_step": 43.73908268229167,
+    "gpu_busy_ms_per_step": 43.4104443359375,
+    "gpu_busy_ms_total": 520.92533203125,
+    "kernel_sum_ms_per_step": 43.45878416666667,
+    "kernels_per_step": 2189.8333333333335,
+    "by_category_ms_per_step": {
+     "moe_gemm": 25.731,
+     "attention": 5.7815,
+     "dense_gemm": 4.738,
+     "comm": 2.3338,
+     "moe_route": 1.7824,
+     "act_quant": 1.5626,
+     "norm_act": 1.3504,
+     "other": 0.1183,
+     "sampling": 0.0609
+    },
+    "by_category_ms_total": {
+     "moe_gemm": 308.77,
+     "attention": 69.38,
+     "dense_gemm": 56.86,
+     "comm": 28.01,
+     "moe_route": 21.39,
+     "act_quant": 18.75,
+     "norm_act": 16.21,
+     "other": 1.42,
+     "sampling": 0.73
+    },
+    "top_kernels_ms_per_step": [
+     [
+      "void humming<MmaOpClass, Shape<0u, 1536u, 4096u>, Shape<16u, 256u, 128u>, Shape<16u, 32u, 128u>, Shape<0u, 0u,",
+      16.1249,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 768u>, Shape<16u, 256u, 128u>, Shape<16u, 32u, 128u>, Shape<0u, 0u, ",
+      9.6062,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::int8_decode_attn_kernel<128, true, true, true>(__nv_bfloat16 const*, signed char c",
+      4.8646,
+      "attention",
+      [
+       [
+        "[64, 2, 4]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void vllm::cross_device_reduce_1stage<__nv_bfloat16, 2>(vllm::RankData*, vllm::RankSignals, vllm::Signal*, __n",
+      2.2241,
+      "comm",
+      [
+       [
+        "[36, 1, 1]",
+        2268
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4608u, 4096u>, Shape<64u, 64u, 256u>, Shape<64u, 32u, 64u>, Shape<0u, 0u, 0",
+      1.9058,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 64u, 256u>, Shape<64u, 32u, 64u>, Shape<0u, 0u, 0",
+      1.7099,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0>(void const*, void*, float co",
+      1.1662,
+      "act_quant",
+      [
+       [
+        "[64, 1, 1]",
+        4512
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::split_reduce_kernel<128>(__nv_bfloat16*, float const*, float const*, float const*,",
+      0.9168,
+      "attention",
+      [
+       [
+        "[64, 32, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0>(__nv_bfloat16 con",
+      0.6158,
+      "moe_route",
+      [
+       [
+        "[8, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "moe_fused_mul_sum_kernel",
+      0.5268,
+      "moe_route",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_64x6_tn_align8>(cutlass_80_tensorop_s16816gemm",
+      0.4405,
+      "dense_gemm",
+      [
+       [
+        "[2, 1, 32]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsig",
+      0.4368,
+      "moe_route",
+      [
+       [
+        "[2, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::quant_cache_kernel<128, true, true>(__nv_bfloat16 const*, __nv_bfloat16 const*, si",
+      0.3935,
+      "act_quant",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "ampere_bf16_s16816gemm_bf16_256x64_ldg8_f2f_stages_64x3_tn",
+      0.3902,
+      "dense_gemm",
+      [
+       [
+        "[297, 1, 1]",
+        12
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+      0.3627,
+      "norm_act",
+      [
+       [
+        "[256, 1, 1]",
+        1116
+       ],
+       [
+        "[16, 1, 1]",
+        12
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_1",
+      0.3384,
+      "norm_act",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_3",
+      0.3264,
+      "norm_act",
+      [
+       [
+        "[16, 1, 1]",
+        1116
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_moe_forward_0",
+      0.3191,
+      "norm_act",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, __nv_bfloat",
+      0.2915,
+      "dense_gemm",
+      [
+       [
+        "[4, 4, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int",
+      0.2029,
+      "moe_route",
+      [
+       [
+        "[1, 2, 1]",
+        1128
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "trace": "decode_dp0_pp0_tp1_dcp0_ep1_rank1.1795488552767930264.pt.trace.json.gz",
+    "steps": 12,
+    "step_names": [
+     [
+      "execute_context_#(#)_generation_#(#)",
+      12
+     ]
+    ],
+    "gpu_window_ms_per_step": 43.73906819661459,
+    "gpu_busy_ms_per_step": 43.41203865559896,
+    "gpu_busy_ms_total": 520.9444638671876,
+    "kernel_sum_ms_per_step": 43.473679583333336,
+    "kernels_per_step": 2189.8333333333335,
+    "by_category_ms_per_step": {
+     "moe_gemm": 25.8126,
+     "attention": 5.7947,
+     "dense_gemm": 4.735,
+     "comm": 2.2568,
+     "moe_route": 1.7921,
+     "act_quant": 1.561,
+     "norm_act": 1.3454,
+     "other": 0.1162,
+     "sampling": 0.0599
+    },
+    "by_category_ms_total": {
+     "moe_gemm": 309.75,
+     "attention": 69.54,
+     "dense_gemm": 56.82,
+     "comm": 27.08,
+     "moe_route": 21.51,
+     "act_quant": 18.73,
+     "norm_act": 16.14,
+     "other": 1.39,
+     "sampling": 0.72
+    },
+    "top_kernels_ms_per_step": [
+     [
+      "void humming<MmaOpClass, Shape<0u, 1536u, 4096u>, Shape<16u, 256u, 128u>, Shape<16u, 32u, 128u>, Shape<0u, 0u,",
+      16.1696,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 768u>, Shape<16u, 256u, 128u>, Shape<16u, 32u, 128u>, Shape<0u, 0u, ",
+      9.6431,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::int8_decode_attn_kernel<128, true, true, true>(__nv_bfloat16 const*, signed char c",
+      4.8758,
+      "attention",
+      [
+       [
+        "[64, 2, 4]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void vllm::cross_device_reduce_1stage<__nv_bfloat16, 2>(vllm::RankData*, vllm::RankSignals, vllm::Signal*, __n",
+      2.1467,
+      "comm",
+      [
+       [
+        "[36, 1, 1]",
+        2268
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4608u, 4096u>, Shape<64u, 64u, 256u>, Shape<64u, 32u, 64u>, Shape<0u, 0u, 0",
+      1.908,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 64u, 256u>, Shape<64u, 32u, 64u>, Shape<0u, 0u, 0",
+      1.7032,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0>(void const*, void*, float co",
+      1.1632,
+      "act_quant",
+      [
+       [
+        "[64, 1, 1]",
+        4512
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::split_reduce_kernel<128>(__nv_bfloat16*, float const*, float const*, float const*,",
+      0.9189,
+      "attention",
+      [
+       [
+        "[64, 32, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0>(__nv_bfloat16 con",
+      0.6199,
+      "moe_route",
+      [
+       [
+        "[8, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "moe_fused_mul_sum_kernel",
+      0.5292,
+      "moe_route",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_64x6_tn_align8>(cutlass_80_tensorop_s16816gemm",
+      0.441,
+      "dense_gemm",
+      [
+       [
+        "[2, 1, 32]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsig",
+      0.4377,
+      "moe_route",
+      [
+       [
+        "[2, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::quant_cache_kernel<128, true, true>(__nv_bfloat16 const*, __nv_bfloat16 const*, si",
+      0.3947,
+      "act_quant",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "ampere_bf16_s16816gemm_bf16_256x64_ldg8_f2f_stages_64x3_tn",
+      0.391,
+      "dense_gemm",
+      [
+       [
+        "[297, 1, 1]",
+        12
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+      0.3564,
+      "norm_act",
+      [
+       [
+        "[256, 1, 1]",
+        1116
+       ],
+       [
+        "[16, 1, 1]",
+        12
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_1",
+      0.3389,
+      "norm_act",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_3",
+      0.3265,
+      "norm_act",
+      [
+       [
+        "[16, 1, 1]",
+        1116
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_moe_forward_0",
+      0.3199,
+      "norm_act",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, __nv_bfloat",
+      0.2917,
+      "dense_gemm",
+      [
+       [
+        "[4, 4, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int",
+      0.2053,
+      "moe_route",
+      [
+       [
+        "[1, 2, 1]",
+        1128
+       ]
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ "tp2ep2": {
+  "prefill": [
+   {
+    "trace": "prefill_dp0_pp0_tp0_dcp0_ep0_rank0.1795488838918860722.pt.trace.json.gz",
+    "steps": 12,
+    "step_names": [
+     [
+      "execute_context_#(#)_generation_#(#)",
+      12
+     ]
+    ],
+    "gpu_window_ms_per_step": 518.489909342448,
+    "gpu_busy_ms_per_step": 499.8946871744792,
+    "gpu_busy_ms_total": 5998.73624609375,
+    "kernel_sum_ms_per_step": 499.9017649166667,
+    "kernels_per_step": 2245.8333333333335,
+    "by_category_ms_per_step": {
+     "moe_gemm": 199.6867,
+     "comm": 92.3103,
+     "dense_gemm": 86.9212,
+     "other": 54.064,
+     "act_quant": 33.829,
+     "norm_act": 29.6934,
+     "moe_route": 1.8728,
+     "sampling": 1.5243
+    },
+    "by_category_ms_total": {
+     "moe_gemm": 2396.24,
+     "comm": 1107.72,
+     "dense_gemm": 1043.05,
+     "other": 648.77,
+     "act_quant": 405.95,
+     "norm_act": 356.32,
+     "moe_route": 22.47,
+     "sampling": 18.29
+    },
+    "top_kernels_ms_per_step": [
+     [
+      "void humming<MmaOpClass, Shape<0u, 3072u, 4096u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      124.1449,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "ncclDevKernel_AllReduce_bf16_RING(ncclDevKernelArgsStorage<4096ul>)",
+      92.2086,
+      "comm",
+      [
+       [
+        "[24, 1, 1]",
+        1890
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 1536u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      75.5418,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4608u, 4096u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      43.3973,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::int8_prefill_kernel<128, 8, 2, true, true>(__nv_bfloat16 const*, signed char const",
+      40.8472,
+      "other",
+      [
+       [
+        "[2, 512, 1]",
+        658
+       ],
+       [
+        "[2, 64, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      38.8128,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0>(void const*, void*, float co",
+      32.3386,
+      "act_quant",
+      [
+       [
+        "[2048, 1, 1]",
+        1974
+       ],
+       [
+        "[8192, 1, 1]",
+        658
+       ]
+      ]
+     ],
+     [
+      "void finalizeMoeRoutingKernel<__nv_bfloat16, __nv_bfloat16, true>(__nv_bfloat16 const*, __nv_bfloat16*, float ",
+      12.4314,
+      "other",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_1",
+      11.7506,
+      "norm_act",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_moe_forward_0",
+      9.1007,
+      "norm_act",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+      7.86,
+      "norm_act",
+      [
+       [
+        "[32768, 1, 1]",
+        651
+       ],
+       [
+        "[4096, 1, 1]",
+        186
+       ]
+      ]
+     ],
+     [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      4.3259,
+      "dense_gemm",
+      [
+       [
+        "[1, 64, 1]",
+        658
+       ],
+       [
+        "[1, 8, 8]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::quant_cache_kernel<128, true, true>(__nv_bfloat16 const*, __nv_bfloat16 const*, si",
+      1.4099,
+      "act_quant",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0>(__nv_bfloat16 con",
+      1.1242,
+      "moe_route",
+      [
+       [
+        "[1024, 1, 1]",
+        658
+       ],
+       [
+        "[128, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void cub::CUB_300001_SM_750_800_860_890_900_1000_1200::detail::radix_sort::DeviceRadixSortOnesweepKernel<cub::",
+      1.0216,
+      "sampling",
+      [
+       [
+        "[11, 1, 1]",
+        658
+       ],
+       [
+        "[2, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_3",
+      0.8976,
+      "norm_act",
+      [
+       [
+        "[2048, 1, 1]",
+        651
+       ],
+       [
+        "[256, 1, 1]",
+        186
+       ]
+      ]
+     ],
+     [
+      "computeExpertOffsetsAndInverseKernel(int const*, long, int, long*, int const*, int*)",
+      0.5473,
+      "moe_route",
+      [
+       [
+        "[256, 1, 1]",
+        658
+       ],
+       [
+        "[32, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "Memset (Device)",
+      0.4575,
+      "other",
+      [
+       [
+        "None",
+        2914
+       ]
+      ]
+     ],
+     [
+      "void cub::CUB_300001_SM_750_800_860_890_900_1000_1200::detail::radix_sort::DeviceRadixSortHistogramKernel<cub:",
+      0.3064,
+      "sampling",
+      [
+       [
+        "[1296, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      0.2621,
+      "dense_gemm",
+      [
+       [
+        "[1187, 1, 1]",
+        8
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "trace": "prefill_dp0_pp0_tp1_dcp0_ep1_rank1.1795488838926153642.pt.trace.json.gz",
+    "steps": 12,
+    "step_names": [
+     [
+      "execute_context_#(#)_generation_#(#)",
+      12
+     ]
+    ],
+    "gpu_window_ms_per_step": 518.4896145833333,
+    "gpu_busy_ms_per_step": 497.5947053222656,
+    "gpu_busy_ms_total": 5971.136463867188,
+    "kernel_sum_ms_per_step": 497.601054,
+    "kernels_per_step": 2245.8333333333335,
+    "by_category_ms_per_step": {
+     "moe_gemm": 193.3174,
+     "comm": 97.0708,
+     "dense_gemm": 87.0561,
+     "other": 53.7293,
+     "act_quant": 33.3215,
+     "norm_act": 29.6964,
+     "moe_route": 1.8814,
+     "sampling": 1.5281
+    },
+    "by_category_ms_total": {
+     "moe_gemm": 2319.81,
+     "comm": 1164.85,
+     "dense_gemm": 1044.67,
+     "other": 644.75,
+     "act_quant": 399.86,
+     "norm_act": 356.36,
+     "moe_route": 22.58,
+     "sampling": 18.34
+    },
+    "top_kernels_ms_per_step": [
+     [
+      "void humming<MmaOpClass, Shape<0u, 3072u, 4096u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      120.1499,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "ncclDevKernel_AllReduce_bf16_RING(ncclDevKernelArgsStorage<4096ul>)",
+      96.9685,
+      "comm",
+      [
+       [
+        "[24, 1, 1]",
+        1890
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 1536u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      73.1676,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4608u, 4096u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      43.4359,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::int8_prefill_kernel<128, 8, 2, true, true>(__nv_bfloat16 const*, signed char const",
+      40.8904,
+      "other",
+      [
+       [
+        "[2, 512, 1]",
+        658
+       ],
+       [
+        "[2, 64, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 256u, 128u>, Shape<64u, 32u, 128u>, Shape<0u, 0u,",
+      38.8673,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0>(void const*, void*, float co",
+      31.8276,
+      "act_quant",
+      [
+       [
+        "[2048, 1, 1]",
+        1974
+       ],
+       [
+        "[8192, 1, 1]",
+        658
+       ]
+      ]
+     ],
+     [
+      "void finalizeMoeRoutingKernel<__nv_bfloat16, __nv_bfloat16, true>(__nv_bfloat16 const*, __nv_bfloat16*, float ",
+      12.0682,
+      "other",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_1",
+      11.7422,
+      "norm_act",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_moe_forward_0",
+      9.0997,
+      "norm_act",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+      7.8699,
+      "norm_act",
+      [
+       [
+        "[32768, 1, 1]",
+        651
+       ],
+       [
+        "[4096, 1, 1]",
+        186
+       ]
+      ]
+     ],
+     [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+      4.3661,
+      "dense_gemm",
+      [
+       [
+        "[1, 64, 1]",
+        658
+       ],
+       [
+        "[1, 8, 8]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::quant_cache_kernel<128, true, true>(__nv_bfloat16 const*, __nv_bfloat16 const*, si",
+      1.4139,
+      "act_quant",
+      [
+       [
+        "[8192, 1, 1]",
+        658
+       ],
+       [
+        "[1024, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0>(__nv_bfloat16 con",
+      1.1263,
+      "moe_route",
+      [
+       [
+        "[1024, 1, 1]",
+        658
+       ],
+       [
+        "[128, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "void cub::CUB_300001_SM_750_800_860_890_900_1000_1200::detail::radix_sort::DeviceRadixSortOnesweepKernel<cub::",
+      1.0238,
+      "sampling",
+      [
+       [
+        "[11, 1, 1]",
+        658
+       ],
+       [
+        "[2, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_3",
+      0.8998,
+      "norm_act",
+      [
+       [
+        "[2048, 1, 1]",
+        651
+       ],
+       [
+        "[256, 1, 1]",
+        186
+       ]
+      ]
+     ],
+     [
+      "computeExpertOffsetsAndInverseKernel(int const*, long, int, long*, int const*, int*)",
+      0.5537,
+      "moe_route",
+      [
+       [
+        "[256, 1, 1]",
+        658
+       ],
+       [
+        "[32, 1, 1]",
+        188
+       ]
+      ]
+     ],
+     [
+      "Memset (Device)",
+      0.4551,
+      "other",
+      [
+       [
+        "None",
+        2914
+       ]
+      ]
+     ],
+     [
+      "void cub::CUB_300001_SM_750_800_860_890_900_1000_1200::detail::radix_sort::DeviceRadixSortHistogramKernel<cub:",
+      0.3076,
+      "sampling",
+      [
+       [
+        "[1296, 1, 1]",
+        940
+       ]
+      ]
+     ],
+     [
+      "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+      0.2654,
+      "dense_gemm",
+      [
+       [
+        "[1187, 1, 1]",
+        8
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "decode": [
+   {
+    "trace": "decode_dp0_pp0_tp0_dcp0_ep0_rank0.1795488875073656655.pt.trace.json.gz",
+    "steps": 12,
+    "step_names": [
+     [
+      "execute_context_#(#)_generation_#(#)",
+      12
+     ]
+    ],
+    "gpu_window_ms_per_step": 45.229268391927086,
+    "gpu_busy_ms_per_step": 44.84759969075521,
+    "gpu_busy_ms_total": 538.1711962890626,
+    "kernel_sum_ms_per_step": 44.899203,
+    "kernels_per_step": 2377.8333333333335,
+    "by_category_ms_per_step": {
+     "moe_gemm": 24.9181,
+     "attention": 5.7642,
+     "dense_gemm": 4.7278,
+     "comm": 3.2834,
+     "act_quant": 1.9101,
+     "norm_act": 1.35,
+     "other": 1.2181,
+     "moe_route": 1.0625,
+     "sampling": 0.6651
+    },
+    "by_category_ms_total": {
+     "moe_gemm": 299.02,
+     "attention": 69.17,
+     "dense_gemm": 56.73,
+     "comm": 39.4,
+     "act_quant": 22.92,
+     "norm_act": 16.2,
+     "other": 14.62,
+     "moe_route": 12.75,
+     "sampling": 7.98
+    },
+    "top_kernels_ms_per_step": [
+     [
+      "void humming<MmaOpClass, Shape<0u, 3072u, 4096u>, Shape<16u, 256u, 128u>, Shape<16u, 32u, 128u>, Shape<0u, 0u,",
+      15.8071,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 1536u>, Shape<16u, 256u, 128u>, Shape<16u, 32u, 128u>, Shape<0u, 0u,",
+      9.1109,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::int8_decode_attn_kernel<128, true, true, true>(__nv_bfloat16 const*, signed char c",
+      4.8478,
+      "attention",
+      [
+       [
+        "[64, 2, 4]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void vllm::cross_device_reduce_1stage<__nv_bfloat16, 2>(vllm::RankData*, vllm::RankSignals, vllm::Signal*, __n",
+      3.1744,
+      "comm",
+      [
+       [
+        "[36, 1, 1]",
+        2268
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4608u, 4096u>, Shape<64u, 64u, 256u>, Shape<64u, 32u, 64u>, Shape<0u, 0u, 0",
+      1.9041,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 64u, 256u>, Shape<64u, 32u, 64u>, Shape<0u, 0u, 0",
+      1.7081,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0>(void const*, void*, float co",
+      1.5152,
+      "act_quant",
+      [
+       [
+        "[64, 1, 1]",
+        4512
+       ]
+      ]
+     ],
+     [
+      "void finalizeMoeRoutingKernel<__nv_bfloat16, __nv_bfloat16, true>(__nv_bfloat16 const*, __nv_bfloat16*, float ",
+      0.9533,
+      "other",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::split_reduce_kernel<128>(__nv_bfloat16*, float const*, float const*, float const*,",
+      0.9164,
+      "attention",
+      [
+       [
+        "[64, 32, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0>(__nv_bfloat16 con",
+      0.6061,
+      "moe_route",
+      [
+       [
+        "[8, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void cub::CUB_300001_SM_750_800_860_890_900_1000_1200::detail::radix_sort::DeviceRadixSortSingleTileKernel<cub",
+      0.5911,
+      "sampling",
+      [
+       [
+        "[1, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_64x6_tn_align8>(cutlass_80_tensorop_s16816gemm",
+      0.4405,
+      "dense_gemm",
+      [
+       [
+        "[2, 1, 32]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::quant_cache_kernel<128, true, true>(__nv_bfloat16 const*, __nv_bfloat16 const*, si",
+      0.3921,
+      "act_quant",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "ampere_bf16_s16816gemm_bf16_256x64_ldg8_f2f_stages_64x3_tn",
+      0.3841,
+      "dense_gemm",
+      [
+       [
+        "[297, 1, 1]",
+        12
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+      0.3596,
+      "norm_act",
+      [
+       [
+        "[256, 1, 1]",
+        1116
+       ],
+       [
+        "[16, 1, 1]",
+        12
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_1",
+      0.3398,
+      "norm_act",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_3",
+      0.3258,
+      "norm_act",
+      [
+       [
+        "[16, 1, 1]",
+        1116
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_moe_forward_0",
+      0.3209,
+      "norm_act",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, __nv_bfloat",
+      0.291,
+      "dense_gemm",
+      [
+       [
+        "[4, 4, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "computeExpertOffsetsAndInverseKernel(int const*, long, int, long*, int const*, int*)",
+      0.2749,
+      "moe_route",
+      [
+       [
+        "[2, 1, 1]",
+        1128
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "trace": "decode_dp0_pp0_tp1_dcp0_ep1_rank1.1795488875075679540.pt.trace.json.gz",
+    "steps": 12,
+    "step_names": [
+     [
+      "execute_context_#(#)_generation_#(#)",
+      12
+     ]
+    ],
+    "gpu_window_ms_per_step": 45.226004069010415,
+    "gpu_busy_ms_per_step": 44.83733032226562,
+    "gpu_busy_ms_total": 538.0479638671875,
+    "kernel_sum_ms_per_step": 44.88341533333334,
+    "kernels_per_step": 2377.8333333333335,
+    "by_category_ms_per_step": {
+     "moe_gemm": 24.9205,
+     "attention": 5.7773,
+     "dense_gemm": 4.725,
+     "comm": 3.2698,
+     "act_quant": 1.9029,
+     "norm_act": 1.3531,
+     "other": 1.2118,
+     "moe_route": 1.0628,
+     "sampling": 0.6603
+    },
+    "by_category_ms_total": {
+     "moe_gemm": 299.05,
+     "attention": 69.33,
+     "dense_gemm": 56.7,
+     "comm": 39.24,
+     "act_quant": 22.83,
+     "norm_act": 16.24,
+     "other": 14.54,
+     "moe_route": 12.75,
+     "sampling": 7.92
+    },
+    "top_kernels_ms_per_step": [
+     [
+      "void humming<MmaOpClass, Shape<0u, 3072u, 4096u>, Shape<16u, 256u, 128u>, Shape<16u, 32u, 128u>, Shape<0u, 0u,",
+      15.8031,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 1536u>, Shape<16u, 256u, 128u>, Shape<16u, 32u, 128u>, Shape<0u, 0u,",
+      9.1173,
+      "moe_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::int8_decode_attn_kernel<128, true, true, true>(__nv_bfloat16 const*, signed char c",
+      4.8576,
+      "attention",
+      [
+       [
+        "[64, 2, 4]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void vllm::cross_device_reduce_1stage<__nv_bfloat16, 2>(vllm::RankData*, vllm::RankSignals, vllm::Signal*, __n",
+      3.1619,
+      "comm",
+      [
+       [
+        "[36, 1, 1]",
+        2268
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4608u, 4096u>, Shape<64u, 64u, 256u>, Shape<64u, 32u, 64u>, Shape<0u, 0u, 0",
+      1.9051,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void humming<MmaOpClass, Shape<0u, 4096u, 4096u>, Shape<64u, 64u, 256u>, Shape<64u, 32u, 64u>, Shape<0u, 0u, 0",
+      1.7017,
+      "dense_gemm",
+      [
+       [
+        "[108, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void process_input_kernel<Config, TuningConfig, (ProcessInputQuantizationPhase)0>(void const*, void*, float co",
+      1.5065,
+      "act_quant",
+      [
+       [
+        "[64, 1, 1]",
+        4512
+       ]
+      ]
+     ],
+     [
+      "void finalizeMoeRoutingKernel<__nv_bfloat16, __nv_bfloat16, true>(__nv_bfloat16 const*, __nv_bfloat16*, float ",
+      0.9451,
+      "other",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::split_reduce_kernel<128>(__nv_bfloat16*, float const*, float const*, float const*,",
+      0.9197,
+      "attention",
+      [
+       [
+        "[64, 32, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void vllm::moe::topkGating<8, 128, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0>(__nv_bfloat16 con",
+      0.6097,
+      "moe_route",
+      [
+       [
+        "[8, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void cub::CUB_300001_SM_750_800_860_890_900_1000_1200::detail::radix_sort::DeviceRadixSortSingleTileKernel<cub",
+      0.5906,
+      "sampling",
+      [
+       [
+        "[1, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_64x6_tn_align8>(cutlass_80_tensorop_s16816gemm",
+      0.4416,
+      "dense_gemm",
+      [
+       [
+        "[2, 1, 32]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void (anonymous namespace)::quant_cache_kernel<128, true, true>(__nv_bfloat16 const*, __nv_bfloat16 const*, si",
+      0.3931,
+      "act_quant",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "ampere_bf16_s16816gemm_bf16_256x64_ldg8_f2f_stages_64x3_tn",
+      0.3843,
+      "dense_gemm",
+      [
+       [
+        "[297, 1, 1]",
+        12
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+      0.3628,
+      "norm_act",
+      [
+       [
+        "[256, 1, 1]",
+        1116
+       ],
+       [
+        "[16, 1, 1]",
+        12
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_1",
+      0.3404,
+      "norm_act",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_3",
+      0.3257,
+      "norm_act",
+      [
+       [
+        "[16, 1, 1]",
+        1116
+       ]
+      ]
+     ],
+     [
+      "triton_red_fused_fused_add_rms_norm_moe_forward_0",
+      0.3203,
+      "norm_act",
+      [
+       [
+        "[64, 1, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, __nv_bfloat",
+      0.2923,
+      "dense_gemm",
+      [
+       [
+        "[4, 4, 1]",
+        1128
+       ]
+      ]
+     ],
+     [
+      "computeExpertOffsetsAndInverseKernel(int const*, long, int, long*, int const*, int*)",
+      0.2724,
+      "moe_route",
+      [
+       [
+        "[2, 1, 1]",
+        1128
+       ]
+      ]
+     ]
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+235B. rho_tok linear -> eplb (same workload), rho_dist linear -> eplb, saturation; then S = f*(1-rho_eplb/rho_lin) on rho_time
+decode_b1        gsm8k steps 2250 sat 0.06 | EP2 tok 1.261->1.249 dist 1.261->1.249 S 0.3% | EP4 tok 1.747->1.688 dist 1.747->1.688 S 1.0% | EP8 tok 2.530->2.405 dist 2.530->2.405 S 1.5%
+decode_b1        chat  steps 2250 sat 0.06 | EP2 tok 1.257->1.260 dist 1.257->1.260 S -0.1% | EP4 tok 1.732->1.721 dist 1.732->1.721 S 0.2% | EP8 tok 2.519->2.498 dist 2.519->2.498 S 0.3%
+decode_b1        code  steps 2250 sat 0.06 | EP2 tok 1.263->1.256 dist 1.263->1.256 S 0.2% | EP4 tok 1.736->1.714 dist 1.736->1.714 S 0.4% | EP8 tok 2.511->2.462 dist 2.511->2.462 S 0.6%
+decode_b16       gsm8k steps 2250 sat 0.45 | EP2 tok 1.105->1.064 dist 1.076->1.058 S 0.6% cross +0.1% | EP4 tok 1.305->1.167 dist 1.195->1.150 S 1.2% cross +0.1% | EP8 tok 1.645->1.333 dist 1.375->1.308 S 1.7% cross +0.1%
+decode_b16       chat  steps 2250 sat 0.48 | EP2 tok 1.097->1.066 dist 1.069->1.055 S 0.5% | EP4 tok 1.260->1.173 dist 1.182->1.142 S 1.1% | EP8 tok 1.534->1.345 dist 1.363->1.275 S 2.1%
+decode_b16       code  steps 1923 sat 0.48 | EP2 tok 1.099->1.068 dist 1.069->1.058 S 0.4% cross -0.0% | EP4 tok 1.253->1.177 dist 1.180->1.151 S 0.8% cross +0.1% | EP8 tok 1.546->1.355 dist 1.356->1.304 S 1.3% cross +0.2%
+decode_b64       gsm8k steps 2250 sat 0.69 | EP2 tok 1.089->1.033 dist 1.043->1.029 S 0.5% cross -0.1% | EP4 tok 1.267->1.085 dist 1.118->1.075 S 1.4% cross +0.1% | EP8 tok 1.576->1.167 dist 1.221->1.158 S 2.1% cross +0.1%
+decode_b64       chat  steps 1530 sat 0.72 | EP2 tok 1.078->1.036 dist 1.040->1.031 S 0.4% | EP4 tok 1.209->1.094 dist 1.103->1.080 S 0.9% | EP8 tok 1.433->1.185 dist 1.199->1.154 S 1.6%
+decode_b64       code  steps  574 sat 0.69 | EP2 tok 1.082->1.043 dist 1.042->1.033 S 0.3% cross +0.1% | EP4 tok 1.212->1.114 dist 1.117->1.085 S 1.0% cross +0.2% | EP8 tok 1.469->1.228 dist 1.220->1.174 S 1.4% cross +0.2%
+decode_b256      gsm8k steps  662 sat 0.75 | EP2 tok 1.085->1.019 dist 1.034->1.021 S 0.7% cross -0.2% | EP4 tok 1.256->1.052 dist 1.099->1.057 S 2.0% cross +0.1% | EP8 tok 1.558->1.103 dist 1.177->1.126 S 3.3% cross +0.3%
+decode_b256      chat  steps  383 sat 0.87 | EP2 tok 1.074->1.027 dist 1.025->1.018 S 0.5% | EP4 tok 1.201->1.069 dist 1.065->1.047 S 1.2% | EP8 tok 1.412->1.133 dist 1.113->1.087 S 2.4%
+decode_b256      code  steps  192 sat 0.85 | EP2 tok 1.076->1.046 dist 1.026->1.021 S 0.3% cross +0.1% | EP4 tok 1.188->1.106 dist 1.078->1.052 S 0.9% cross +0.1% | EP8 tok 1.417->1.225 dist 1.137->1.109 S 1.4% cross +0.1%
+prefill_uncached gsm8k steps   33 sat 0.86 | EP2 tok 1.108->1.015 dist 1.025->1.015 S 3.1% cross +0.2% | EP4 tok 1.305->1.037 dist 1.069->1.045 S 7.8% cross +0.6% | EP8 tok 1.666->1.077 dist 1.121->1.109 S 13.8% cross +1.9%
+prefill_uncached chat  steps   35 sat 0.90 | EP2 tok 1.087->1.047 dist 1.020->1.015 S 1.4% | EP4 tok 1.231->1.123 dist 1.056->1.038 S 3.3% | EP8 tok 1.474->1.257 dist 1.096->1.073 S 5.8%
+prefill_uncached code  steps    9 sat 0.91 | EP2 tok 1.094->1.040 dist 1.019->1.016 S 1.7% cross -0.2% | EP4 tok 1.276->1.100 dist 1.054->1.041 S 5.1% cross -0.5% | EP8 tok 1.604->1.183 dist 1.090->1.084 S 10.2% cross +1.0%

@@ -1,0 +1,24 @@
+{
+ "label": "qda1_a8",
+ "workload": "gsm8k",
+ "model": "/cache/ckpt/moe_qda1_w4pc_a8attn",
+ "llm": {
+  "moe_backend": "humming",
+  "linear_backend": "humming"
+ },
+ "env": [],
+ "requests": 1319,
+ "missing_routing": 0,
+ "path": "/cache/routing/qda1_a8_gsm8k.npz",
+ "shape": [
+  1108929,
+  48,
+  8
+ ],
+ "rows_match_prompt_plus_gen_minus_1": 1319,
+ "rows_diff_examples": [],
+ "max_expert_id": 127,
+ "mean_prompt_len": 723.0310841546626,
+ "mean_generated": 118.7035633055345,
+ "wall_s": 45.54128883500002
+}

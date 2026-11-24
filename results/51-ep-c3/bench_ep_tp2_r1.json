@@ -1,0 +1,115 @@
+{
+ "label": "tp2_r1",
+ "llm": {
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  },
+  "tensor_parallel_size": 2
+ },
+ "env": [
+  "VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}",
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda"
+ ],
+ "dp": 1,
+ "replicas": false,
+ "ctx": 1024,
+ "out_len": 128,
+ "kv_tokens_per_engine": [
+  2448400
+ ],
+ "ranks": [
+  {
+   "rank": 0,
+   "kv_tokens": 2448400,
+   "points": [
+    {
+     "batch": 2,
+     "per_engine": 2,
+     "reps": [
+      {
+       "t1": 0.13184926700000688,
+       "tn": 0.8455901699999799
+      },
+      {
+       "t1": 0.13281657100003486,
+       "tn": 0.8276250470000264
+      }
+     ]
+    },
+    {
+     "batch": 32,
+     "per_engine": 32,
+     "reps": [
+      {
+       "t1": 0.6640521439999816,
+       "tn": 1.7885467329999756
+      },
+      {
+       "t1": 0.6605769559999999,
+       "tn": 1.7865090669999972
+      }
+     ]
+    },
+    {
+     "batch": 128,
+     "per_engine": 128,
+     "reps": [
+      {
+       "t1": 2.469106379999971,
+       "tn": 4.186834384999997
+      },
+      {
+       "t1": 2.4536684880000053,
+       "tn": 4.169889753999996
+      }
+     ]
+    },
+    {
+     "batch": 512,
+     "per_engine": 512,
+     "reps": [
+      {
+       "t1": 9.700681938999992,
+       "tn": 13.275184111999977
+      },
+      {
+       "t1": 9.697368095000002,
+       "tn": 13.24780984299997
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "points": [
+  {
+   "batch": 2,
+   "prefill_s": 0.1328,
+   "decode_ms_per_step": 5.4709,
+   "decode_tok_s": 365.6
+  },
+  {
+   "batch": 32,
+   "prefill_s": 0.6641,
+   "decode_ms_per_step": 8.8543,
+   "decode_tok_s": 3614.1
+  },
+  {
+   "batch": 128,
+   "prefill_s": 2.4537,
+   "decode_ms_per_step": 13.5136,
+   "decode_tok_s": 9472.0
+  },
+  {
+   "batch": 512,
+   "prefill_s": 9.6974,
+   "decode_ms_per_step": 27.9562,
+   "decode_tok_s": 18314.3
+  }
+ ]
+}

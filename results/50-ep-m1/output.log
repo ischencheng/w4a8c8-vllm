@@ -1,0 +1,79 @@
++ SUITE=m1
++ BF16=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ QA8=/cache/ckpt/moe_qda1_w4pc_a8attn
++ HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
++ '[' -f /cache/ckpt/moe_qda1_w4pc_a8attn/DONE ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+++ python3 -c 'import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_wna16 as m; print(m.__file__)'
+W1124 00:11:43.972000 10 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1124 00:11:43.973000 10 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1124 00:11:43.973000 10 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
++ F=/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_ep.sh, test only/' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_ep.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+1
++ '[' m1 = m1 ']'
++ for w in gsm8k chat code
++ n=0
++ '[' gsm8k = chat ']'
++ env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' python3 scripts/capture_routing.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label qda1_a8 --workload gsm8k --n 0 --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ show /tmp/out/log_routing_gsm8k.txt 4
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_routing_gsm8k.txt
++ grep -vE 'Processed prompts'
++ cut -c1-400
++ tail -4
+(EngineCore pid=147) INFO 11-24 00:12:43 [fused_humming_moe.py:125] Using indexed gemm for humming moe
+(EngineCore pid=147) INFO 11-24 00:12:43 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(EngineCore pid=147) INFO 11-24 00:13:04 [int_wna16.py:472] Using HummingIndexedExperts
+[routing] {"label": "qda1_a8", "workload": "gsm8k", "model": "/cache/ckpt/moe_qda1_w4pc_a8attn", "llm": {"moe_backend": "humming", "linear_backend": "humming"}, "env": [], "requests": 1319, "missing_routing": 0, "path": "/cache/routing/qda1_a8_gsm8k.npz", "shape": [1108929, 48, 8], "rows_match_prompt_plus_gen_minus_1": 1319, "rows_diff_examples": [], "max_expert_id": 127, "mean_prompt_len": 723.03
++ for w in gsm8k chat code
++ n=0
++ '[' chat = chat ']'
++ n=512
++ env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' python3 scripts/capture_routing.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label qda1_a8 --workload chat --n 512 --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ show /tmp/out/log_routing_chat.txt 4
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_routing_chat.txt
++ grep -vE 'Processed prompts'
++ cut -c1-400
++ tail -4
+(EngineCore pid=469) INFO 11-24 00:16:19 [fused_humming_moe.py:125] Using indexed gemm for humming moe
+(EngineCore pid=469) INFO 11-24 00:16:19 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(EngineCore pid=469) INFO 11-24 00:16:32 [int_wna16.py:472] Using HummingIndexedExperts
+[routing] {"label": "qda1_a8", "workload": "chat", "model": "/cache/ckpt/moe_qda1_w4pc_a8attn", "llm": {"moe_backend": "humming", "linear_backend": "humming"}, "env": [], "requests": 512, "missing_routing": 0, "path": "/cache/routing/qda1_a8_chat.npz", "shape": [212383, 48, 8], "rows_match_prompt_plus_gen_minus_1": 512, "rows_diff_examples": [], "max_expert_id": 127, "mean_prompt_len": 183.0195312
++ for w in gsm8k chat code
++ n=0
++ '[' code = chat ']'
++ env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' python3 scripts/capture_routing.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label qda1_a8 --workload code --n 0 --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ show /tmp/out/log_routing_code.txt 4
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_routing_code.txt
++ grep -vE 'Processed prompts'
++ cut -c1-400
++ tail -4
+(EngineCore pid=788) INFO 11-24 00:18:43 [fused_humming_moe.py:125] Using indexed gemm for humming moe
+(EngineCore pid=788) INFO 11-24 00:18:43 [int_wna16.py:313] Using 'HUMMING' WNA16 MoE backend.
+(EngineCore pid=788) INFO 11-24 00:18:55 [int_wna16.py:472] Using HummingIndexedExperts
+[routing] {"label": "qda1_a8", "workload": "code", "model": "/cache/ckpt/moe_qda1_w4pc_a8attn", "llm": {"moe_backend": "humming", "linear_backend": "humming"}, "env": [], "requests": 164, "missing_routing": 0, "path": "/cache/routing/qda1_a8_code.npz", "shape": [63442, 48, 8], "rows_match_prompt_plus_gen_minus_1": 164, "rows_diff_examples": [], "max_expert_id": 127, "mean_prompt_len": 134.09146341
++ python3 scripts/capture_routing.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16 --workload gsm8k --n 100
++ show /tmp/out/log_routing_bf16.txt 4
++ grep -E '^\[routing\]|^\[ep_smoke\]|Using .* gemm for humming|Using .*Experts|MoE backend|EP rank|expert_map|all2all|Traceback|Error' /tmp/out/log_routing_bf16.txt
++ grep -vE 'Processed prompts'
++ cut -c1-400
++ tail -4
+(EngineCore pid=1004) INFO 11-24 00:20:25 [parallel_state.py:2385] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(EngineCore pid=1004) INFO 11-24 00:20:28 [unquantized.py:365] Using TRITON Unquantized MoE backend out of potential backends: ['FlashInfer TRTLLM', 'FlashInfer CUTLASS', 'TRITON', 'BATCHED_TRITON'].
+(EngineCore pid=1004) INFO 11-24 00:21:12 [unquantized.py:530] Using TritonExperts MoE backend
+[routing] {"label": "bf16", "workload": "gsm8k", "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39", "llm": {}, "env": [], "requests": 100, "missing_routing": 0, "path": "/cache/routing/bf16_gsm8k.npz", "shape": [82809, 48, 8], "rows_match_prompt_plus_gen_minus_1": 100, "rows_diff_examples": [], "max_expert_id": 127, "mean_prompt_len": 720.91, "mea
++ ls -la /cache/routing
+total 550392
+drwxr-xr-x 1 root root        63 Nov 24 00:22 .
+drwxr-xr-x 1 root root        40 Nov 24 00:15 ..
+-rw-r--r-- 1 root root  31802066 Nov 24 00:22 bf16_gsm8k.npz
+-rw-r--r-- 1 root root  81568370 Nov 24 00:18 qda1_a8_chat.npz
+-rw-r--r-- 1 root root  24366674 Nov 24 00:19 qda1_a8_code.npz
+-rw-r--r-- 1 root root 425861402 Nov 24 00:15 qda1_a8_gsm8k.npz
++ '[' m1 = c1 ']'
+
+[modal_app] exit=0 wall=673s
