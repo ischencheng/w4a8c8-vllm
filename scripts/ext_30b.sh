@@ -127,7 +127,9 @@ for s in ("推理如下。\nAnswer: C", "所以答案是 B。\nAnswer：B", "Ans
     print("[choice]", repr(s), evaluate.choice_pred(s))
 EOF
 fi
-if [ "$SUITE" = evals ]; then
+if [ "$SUITE" = evals ] || [ "$SUITE" = mmlu_o1 ]; then
+  # mmlu_o1 ARM: noise control, MMLU again with the prompts shuffled (--order-seed 1: same inputs, other batches),
+  # label <arm>_o1; c8_aime / c8_chat reuse the scales evals wrote to /cache
   # Accuracy beyond GSM8K and 32k NLL, non-thinking (user, 11-24, through the forked session; only 30B, 235B not
   # run). ARM = bf16 | c8_math | c8_aime | c8_chat | w4a8 | w4a8c8, one A100-80GB each.
   # c8_math is the C8 scales of every earlier run (GSM8K train, 512 questions); c8_aime / c8_chat calibrate first,
@@ -149,17 +151,21 @@ if [ "$SUITE" = evals ]; then
     c8_math) MODEL=$M; c8env $SC; L="{$C8,$G}" ;;
     c8_aime|c8_chat)
       K=${ARM#c8_}; N=512; TH=0
-      if [ $K = aime ]; then N=128; TH=1; fi
-      KVQ_THINKING=$TH python3 scripts/calibrate.py --model $M --tag qwen3-30b-a3b --calib $K --n $N \
-        > $OUT/calib_$K.log 2>&1 || { echo "CALIB FAILED: $K"; tail -20 $OUT/calib_$K.log; exit 1; }
-      grep -E "^\[calib|tokens|WARNING" $OUT/calib_$K.log | grep -v "Processed prompts" | cut -c1-200 | tail -4
-      SK=/cache/scales/qwen3-30b-a3b/${K}_per_channel_rope_pair.safetensors
-      python3 scripts/compare_scales.py $SC $SK math_vs_$K | tail -3
-      mkdir -p $OUT/scales && cp $SK $OUT/scales/
-      MODEL=$M; c8env $SK; L="{$C8,$G}"
-      env KVQ_SCALES=$SK KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda python3 scripts/eval_wa.py --model $M \
-        --label $ARM --tasks gsm8k --llm "{$C8}" > $OUT/log_${ARM}_gsm8k.txt 2>&1 || echo "GSM8K FAILED"
-      grep -E "\[eval\]|Traceback|Error" $OUT/log_${ARM}_gsm8k.txt | grep -v "Processed prompts" | cut -c1-200 | tail -4 ;;
+      if [ "$SUITE" = mmlu_o1 ]; then
+        MODEL=$M; c8env /cache/scales/qwen3-30b-a3b/${K}_per_channel_rope_pair.safetensors; L="{$C8,$G}"
+      else
+        if [ $K = aime ]; then N=128; TH=1; fi
+        KVQ_THINKING=$TH python3 scripts/calibrate.py --model $M --tag qwen3-30b-a3b --calib $K --n $N \
+          > $OUT/calib_$K.log 2>&1 || { echo "CALIB FAILED: $K"; tail -20 $OUT/calib_$K.log; exit 1; }
+        grep -E "^\[calib|tokens|WARNING" $OUT/calib_$K.log | grep -v "Processed prompts" | cut -c1-200 | tail -4
+        SK=/cache/scales/qwen3-30b-a3b/${K}_per_channel_rope_pair.safetensors
+        python3 scripts/compare_scales.py $SC $SK math_vs_$K | tail -3
+        mkdir -p $OUT/scales && cp $SK $OUT/scales/
+        MODEL=$M; c8env $SK; L="{$C8,$G}"
+        env KVQ_SCALES=$SK KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda python3 scripts/eval_wa.py --model $M \
+          --label $ARM --tasks gsm8k --llm "{$C8}" > $OUT/log_${ARM}_gsm8k.txt 2>&1 || echo "GSM8K FAILED"
+        grep -E "\[eval\]|Traceback|Error" $OUT/log_${ARM}_gsm8k.txt | grep -v "Processed prompts" | cut -c1-200 | tail -4
+      fi ;;
     w4a8|w4a8c8)
       F=$(python3 -c "import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.\
 compressed_tensors_moe_wna16 as m; print(m.__file__)")
@@ -171,13 +177,19 @@ compressed_tensors_moe_wna16 as m; print(m.__file__)")
   esac
   ev() {  # task [run_eval args...]
     local t=$1; shift
-    python3 scripts/run_eval.py --model $MODEL --label $ARM --task $t "$@" "${E[@]}" --llm "$L" \
-      > $OUT/log_${ARM}_$t.txt 2>&1 || echo "EVAL FAILED: $t"
+    python3 scripts/run_eval.py --model $MODEL --label $LABEL --task $t "$@" "${E[@]}" --llm "$L" \
+      > $OUT/log_${LABEL}_$t.txt 2>&1 || echo "EVAL FAILED: $t"
     grep -E '^ "(accuracy|unparsed|truncated|wall_s|gen_tokens)"|Traceback|Error|KV cache size|backend' \
-      $OUT/log_${ARM}_$t.txt | grep -v "Processed prompts" | cut -c1-200 | tail -8
+      $OUT/log_${LABEL}_$t.txt | grep -v "Processed prompts" | cut -c1-200 | tail -8
   }
-  ev humaneval --max-tokens 1024
-  ev mmlu --n 3000 --max-tokens 1024
-  ev ceval --max-tokens 1024
-  ev gpqa --samples 8 --temperature 0.6 --max-tokens 2048
+  if [ "$SUITE" = mmlu_o1 ]; then
+    LABEL=${ARM}_o1
+    ev mmlu --n 3000 --max-tokens 1024 --order-seed 1
+  else
+    LABEL=$ARM
+    ev humaneval --max-tokens 1024
+    ev mmlu --n 3000 --max-tokens 1024
+    ev ceval --max-tokens 1024
+    ev gpqa --samples 8 --temperature 0.6 --max-tokens 2048
+  fi
 fi

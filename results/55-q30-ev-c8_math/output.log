@@ -1,0 +1,95 @@
++ SUITE=evals
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
++ '[' evals = speed ']'
++ '[' evals = pure32k ']'
++ '[' evals = aime ']'
++ '[' evals = sd ']'
++ '[' evals = pd ']'
++ '[' evals = datacheck ']'
++ '[' evals = evals ']'
++ ARM=c8_math
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ G='"gpu_memory_utilization":0.92'
++ QA8=/cache/ckpt/moe_qda1_w4pc_a8attn
++ SQ=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
++ HUMENV='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ case $ARM in
++ MODEL=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ c8env /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E=(--env KVQ_SCALES=$1 --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda)
++ L='{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ ev humaneval --max-tokens 1024
++ local t=humaneval
++ shift
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label c8_math --task humaneval --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^ "(accuracy|unparsed|truncated|wall_s|gen_tokens)"|Traceback|Error|KV cache size|backend' /tmp/out/log_c8_math_humaneval.txt
++ grep -v 'Processed prompts'
++ cut -c1-200
++ tail -8
+(EngineCore pid=73) INFO 11-24 16:21:27 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9200 is equivalent to --gpu-memory-ut
+(EngineCore pid=73) INFO 11-24 16:21:27 [kv_cache_utils.py:1147] GPU KV cache size: 310,096 tokens, Maximum concurrency for 4,096 tokens per request: 75.71x
+(EngineCore pid=73) INFO 11-24 16:21:27 [backend.py:115] kvq: static INT8 scales for 48 layers from /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel_qgroup32, 
+ "accuracy": 0.9207317073170732,
+ "wall_s": 269.00320959091187,
+ "gen_tokens": 34029,
+ "truncated": 0,
+   "backend": "CUSTOM"
++ ev mmlu --n 3000 --max-tokens 1024
++ local t=mmlu
++ shift
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label c8_math --task mmlu --n 3000 --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^ "(accuracy|unparsed|truncated|wall_s|gen_tokens)"|Traceback|Error|KV cache size|backend' /tmp/out/log_c8_math_mmlu.txt
++ grep -v 'Processed prompts'
++ cut -c1-200
++ tail -8
+(EngineCore pid=514) INFO 11-24 16:22:48 [kv_cache_utils.py:1147] GPU KV cache size: 310,272 tokens, Maximum concurrency for 4,096 tokens per request: 75.75x
+(EngineCore pid=514) INFO 11-24 16:22:48 [backend.py:115] kvq: static INT8 scales for 48 layers from /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel_qgroup32,
+ "accuracy": 0.8323333333333334,
+ "wall_s": 310.04833698272705,
+ "gen_tokens": 1273203,
+ "truncated": 83,
+   "backend": "CUSTOM"
+ "unparsed": 73,
++ ev ceval --max-tokens 1024
++ local t=ceval
++ shift
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label c8_math --task ceval --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^ "(accuracy|unparsed|truncated|wall_s|gen_tokens)"|Traceback|Error|KV cache size|backend' /tmp/out/log_c8_math_ceval.txt
++ grep -v 'Processed prompts'
++ cut -c1-200
++ tail -8
+(EngineCore pid=722) INFO 11-24 16:29:15 [kv_cache_utils.py:1147] GPU KV cache size: 310,272 tokens, Maximum concurrency for 4,096 tokens per request: 75.75x
+(EngineCore pid=722) INFO 11-24 16:29:15 [backend.py:115] kvq: static INT8 scales for 48 layers from /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel_qgroup32,
+ "accuracy": 0.8172362555720654,
+ "wall_s": 161.820396900177,
+ "gen_tokens": 473624,
+ "truncated": 57,
+   "backend": "CUSTOM"
+ "unparsed": 57,
++ ev gpqa --samples 8 --temperature 0.6 --max-tokens 2048
++ local t=gpqa
++ shift
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label c8_math --task gpqa --samples 8 --temperature 0.6 --max-tokens 2048 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^ "(accuracy|unparsed|truncated|wall_s|gen_tokens)"|Traceback|Error|KV cache size|backend' /tmp/out/log_c8_math_gpqa.txt
++ grep -v 'Processed prompts'
++ cut -c1-200
++ tail -8
+(EngineCore pid=877) INFO 11-24 16:32:09 [kv_cache_utils.py:1147] GPU KV cache size: 310,272 tokens, Maximum concurrency for 4,096 tokens per request: 75.75x
+(EngineCore pid=877) INFO 11-24 16:32:09 [backend.py:115] kvq: static INT8 scales for 48 layers from /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_channel_qgroup32,
+ "accuracy": 0.4861111111111111,
+ "wall_s": 470.6126630306244,
+ "gen_tokens": 2008226,
+ "truncated": 289,
+   "backend": "CUSTOM"
+ "unparsed": 268,
+
+[modal_app] exit=0 wall=1306s

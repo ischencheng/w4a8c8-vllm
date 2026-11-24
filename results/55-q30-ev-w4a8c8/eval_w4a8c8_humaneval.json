@@ -1,0 +1,35 @@
+{
+ "label": "w4a8c8",
+ "task": "humaneval",
+ "model": "/cache/ckpt/moe_qda1_w4pc_a8attn",
+ "n_prompts": 164,
+ "n_samples": 164,
+ "accuracy": 0.8719512195121951,
+ "wall_s": 363.4753043651581,
+ "dp": 1,
+ "gen_tokens": 34331,
+ "truncated": 0,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda",
+  "VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.92,
+  "seed": 0,
+  "disable_log_stats": false,
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ }
+}

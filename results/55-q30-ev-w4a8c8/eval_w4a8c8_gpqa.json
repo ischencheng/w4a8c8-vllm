@@ -1,0 +1,50 @@
+{
+ "label": "w4a8c8",
+ "task": "gpqa",
+ "model": "/cache/ckpt/moe_qda1_w4pc_a8attn",
+ "n_prompts": 198,
+ "n_samples": 1584,
+ "accuracy": 0.46654040404040403,
+ "wall_s": 296.7935757637024,
+ "dp": 1,
+ "gen_tokens": 1904591,
+ "truncated": 193,
+ "sampling": {
+  "temperature": 0.6,
+  "samples": 8,
+  "max_tokens": 2048
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda",
+  "VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.92,
+  "seed": 0,
+  "disable_log_stats": false,
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "unparsed": 174,
+ "by_category": {
+  "Biology": {
+   "n": 152,
+   "accuracy": 0.5986842105263158
+  },
+  "Chemistry": {
+   "n": 744,
+   "accuracy": 0.3131720430107527
+  },
+  "Physics": {
+   "n": 688,
+   "accuracy": 0.6031976744186046
+  }
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "label": "w4a8",
+ "task": "mmlu",
+ "model": "/cache/ckpt/moe_qda1_w4pc_a8attn",
+ "n_prompts": 3000,
+ "n_samples": 3000,
+ "accuracy": 0.8306666666666667,
+ "wall_s": 324.0703740119934,
+ "dp": 1,
+ "gen_tokens": 1251381,
+ "truncated": 63,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [
+  "VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.92,
+  "seed": 0,
+  "disable_log_stats": false,
+  "moe_backend": "humming",
+  "linear_backend": "humming"
+ },
+ "unparsed": 55,
+ "by_category": {
+  "STEM": {
+   "n": 646,
+   "accuracy": 0.9009287925696594
+  },
+  "humanities": {
+   "n": 1017,
+   "accuracy": 0.7394296951819076
+  },
+  "other": {
+   "n": 718,
+   "accuracy": 0.8398328690807799
+  },
+  "social sciences": {
+   "n": 619,
+   "accuracy": 0.8966074313408724
+  }
+ }
+}

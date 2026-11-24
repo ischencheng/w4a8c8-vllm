@@ -1,0 +1,243 @@
+{
+ "label": "c8_aime",
+ "task": "ceval",
+ "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+ "n_prompts": 1346,
+ "n_samples": 1346,
+ "accuracy": 0.8179791976225854,
+ "wall_s": 190.6861448287964,
+ "dp": 1,
+ "gen_tokens": 471460,
+ "truncated": 52,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b/aime_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.92,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  }
+ },
+ "unparsed": 52,
+ "by_category": {
+  "accountant": {
+   "n": 49,
+   "accuracy": 0.7959183673469388
+  },
+  "advanced_mathematics": {
+   "n": 19,
+   "accuracy": 0.5263157894736842
+  },
+  "art_studies": {
+   "n": 33,
+   "accuracy": 0.7878787878787878
+  },
+  "basic_medicine": {
+   "n": 19,
+   "accuracy": 0.8421052631578947
+  },
+  "business_administration": {
+   "n": 33,
+   "accuracy": 0.8484848484848485
+  },
+  "chinese_language_and_literature": {
+   "n": 23,
+   "accuracy": 0.7391304347826086
+  },
+  "civil_servant": {
+   "n": 47,
+   "accuracy": 0.7446808510638298
+  },
+  "clinical_medicine": {
+   "n": 22,
+   "accuracy": 0.7272727272727273
+  },
+  "college_chemistry": {
+   "n": 24,
+   "accuracy": 0.7916666666666666
+  },
+  "college_economics": {
+   "n": 55,
+   "accuracy": 0.7636363636363637
+  },
+  "college_physics": {
+   "n": 19,
+   "accuracy": 0.8421052631578947
+  },
+  "college_programming": {
+   "n": 37,
+   "accuracy": 0.8918918918918919
+  },
+  "computer_architecture": {
+   "n": 21,
+   "accuracy": 0.9047619047619048
+  },
+  "computer_network": {
+   "n": 19,
+   "accuracy": 0.7894736842105263
+  },
+  "discrete_mathematics": {
+   "n": 16,
+   "accuracy": 0.5625
+  },
+  "education_science": {
+   "n": 29,
+   "accuracy": 0.8620689655172413
+  },
+  "electrical_engineer": {
+   "n": 37,
+   "accuracy": 0.6486486486486487
+  },
+  "environmental_impact_assessment_engineer": {
+   "n": 31,
+   "accuracy": 0.8064516129032258
+  },
+  "fire_engineer": {
+   "n": 31,
+   "accuracy": 0.7096774193548387
+  },
+  "high_school_biology": {
+   "n": 19,
+   "accuracy": 0.9473684210526315
+  },
+  "high_school_chemistry": {
+   "n": 19,
+   "accuracy": 0.8947368421052632
+  },
+  "high_school_chinese": {
+   "n": 19,
+   "accuracy": 0.7368421052631579
+  },
+  "high_school_geography": {
+   "n": 19,
+   "accuracy": 0.9473684210526315
+  },
+  "high_school_history": {
+   "n": 20,
+   "accuracy": 0.95
+  },
+  "high_school_mathematics": {
+   "n": 18,
+   "accuracy": 0.6111111111111112
+  },
+  "high_school_physics": {
+   "n": 19,
+   "accuracy": 0.8947368421052632
+  },
+  "high_school_politics": {
+   "n": 19,
+   "accuracy": 0.8947368421052632
+  },
+  "ideological_and_moral_cultivation": {
+   "n": 19,
+   "accuracy": 0.9473684210526315
+  },
+  "law": {
+   "n": 24,
+   "accuracy": 0.75
+  },
+  "legal_professional": {
+   "n": 23,
+   "accuracy": 0.6956521739130435
+  },
+  "logic": {
+   "n": 22,
+   "accuracy": 0.7272727272727273
+  },
+  "mao_zedong_thought": {
+   "n": 24,
+   "accuracy": 0.9166666666666666
+  },
+  "marxism": {
+   "n": 19,
+   "accuracy": 0.8947368421052632
+  },
+  "metrology_engineer": {
+   "n": 24,
+   "accuracy": 0.75
+  },
+  "middle_school_biology": {
+   "n": 21,
+   "accuracy": 0.9523809523809523
+  },
+  "middle_school_chemistry": {
+   "n": 20,
+   "accuracy": 0.95
+  },
+  "middle_school_geography": {
+   "n": 12,
+   "accuracy": 0.9166666666666666
+  },
+  "middle_school_history": {
+   "n": 22,
+   "accuracy": 0.9545454545454546
+  },
+  "middle_school_mathematics": {
+   "n": 19,
+   "accuracy": 1.0
+  },
+  "middle_school_physics": {
+   "n": 19,
+   "accuracy": 1.0
+  },
+  "middle_school_politics": {
+   "n": 21,
+   "accuracy": 1.0
+  },
+  "modern_chinese_history": {
+   "n": 23,
+   "accuracy": 0.8260869565217391
+  },
+  "operating_system": {
+   "n": 19,
+   "accuracy": 0.8421052631578947
+  },
+  "physician": {
+   "n": 49,
+   "accuracy": 0.7959183673469388
+  },
+  "plant_protection": {
+   "n": 22,
+   "accuracy": 0.9090909090909091
+  },
+  "probability_and_statistics": {
+   "n": 18,
+   "accuracy": 0.7777777777777778
+  },
+  "professional_tour_guide": {
+   "n": 29,
+   "accuracy": 0.9310344827586207
+  },
+  "sports_science": {
+   "n": 19,
+   "accuracy": 0.9473684210526315
+  },
+  "tax_accountant": {
+   "n": 49,
+   "accuracy": 0.6530612244897959
+  },
+  "teacher_qualification": {
+   "n": 44,
+   "accuracy": 0.9318181818181818
+  },
+  "urban_and_rural_planner": {
+   "n": 46,
+   "accuracy": 0.7391304347826086
+  },
+  "veterinary_medicine": {
+   "n": 23,
+   "accuracy": 0.8260869565217391
+  }
+ }
+}

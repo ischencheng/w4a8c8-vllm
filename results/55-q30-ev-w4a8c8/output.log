@@ -1,0 +1,103 @@
++ SUITE=evals
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
++ '[' evals = speed ']'
++ '[' evals = pure32k ']'
++ '[' evals = aime ']'
++ '[' evals = sd ']'
++ '[' evals = pd ']'
++ '[' evals = datacheck ']'
++ '[' evals = evals ']'
++ ARM=w4a8c8
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ G='"gpu_memory_utilization":0.92'
++ QA8=/cache/ckpt/moe_qda1_w4pc_a8attn
++ SQ=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
++ HUMENV='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ case $ARM in
+++ python3 -c 'import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_wna16 as m; print(m.__file__)'
+W1124 16:45:40.808000 10 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1124 16:45:40.808000 10 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1124 16:45:40.809000 10 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
++ F=/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_30b.sh, test only/' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ MODEL=/cache/ckpt/moe_qda1_w4pc_a8attn
++ '[' w4a8c8 = w4a8c8 ']'
++ c8env /cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors
++ E=(--env KVQ_SCALES=$1 --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda)
++ E+=(--env "$HUMENV")
++ L='{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ ev humaneval --max-tokens 1024
++ local t=humaneval
++ shift
++ python3 scripts/run_eval.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label w4a8c8 --task humaneval --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^ "(accuracy|unparsed|truncated|wall_s|gen_tokens)"|Traceback|Error|KV cache size|backend' /tmp/out/log_w4a8c8_humaneval.txt
++ grep -v 'Processed prompts'
++ cut -c1-200
++ tail -8
+(EngineCore pid=148) INFO 11-24 16:51:41 [backend.py:115] kvq: static INT8 scales for 48 layers from /cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors (tp 0/1, cfg B_
+ "accuracy": 0.8719512195121951,
+ "wall_s": 363.4753043651581,
+ "gen_tokens": 34331,
+ "truncated": 0,
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+   "backend": "CUSTOM"
++ ev mmlu --n 3000 --max-tokens 1024
++ local t=mmlu
++ shift
++ python3 scripts/run_eval.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label w4a8c8 --task mmlu --n 3000 --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^ "(accuracy|unparsed|truncated|wall_s|gen_tokens)"|Traceback|Error|KV cache size|backend' /tmp/out/log_w4a8c8_mmlu.txt
++ grep -v 'Processed prompts'
++ cut -c1-200
++ tail -8
+ "accuracy": 0.8263333333333334,
+ "wall_s": 225.91897869110107,
+ "gen_tokens": 1261290,
+ "truncated": 67,
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+   "backend": "CUSTOM"
+ "unparsed": 59,
++ ev ceval --max-tokens 1024
++ local t=ceval
++ shift
++ python3 scripts/run_eval.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label w4a8c8 --task ceval --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^ "(accuracy|unparsed|truncated|wall_s|gen_tokens)"|Traceback|Error|KV cache size|backend' /tmp/out/log_w4a8c8_ceval.txt
++ grep -v 'Processed prompts'
++ cut -c1-200
++ tail -8
+ "accuracy": 0.8053491827637445,
+ "wall_s": 137.83367204666138,
+ "gen_tokens": 458482,
+ "truncated": 45,
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+   "backend": "CUSTOM"
+ "unparsed": 45,
++ ev gpqa --samples 8 --temperature 0.6 --max-tokens 2048
++ local t=gpqa
++ shift
++ python3 scripts/run_eval.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label w4a8c8 --task gpqa --samples 8 --temperature 0.6 --max-tokens 2048 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^ "(accuracy|unparsed|truncated|wall_s|gen_tokens)"|Traceback|Error|KV cache size|backend' /tmp/out/log_w4a8c8_gpqa.txt
++ grep -v 'Processed prompts'
++ cut -c1-200
++ tail -8
+ "accuracy": 0.46654040404040403,
+ "wall_s": 296.7935757637024,
+ "gen_tokens": 1904591,
+ "truncated": 193,
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+   "backend": "CUSTOM"
+ "unparsed": 174,
+
+[modal_app] exit=0 wall=1179s
