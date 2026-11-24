@@ -1,0 +1,93 @@
++ SUITE=dense
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ KV='--env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
++ '[' dense = dense ']'
++ M=Qwen/Qwen3-8B
++ Q=/wq/ckpt/qda2_w4pc_down8_w4a8
++ KC='"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}}'
++ nll bf16 Qwen/Qwen3-8B
++ local label=bf16 model=Qwen/Qwen3-8B
++ shift 2
++ python3 scripts/eval_long_nll.py --model Qwen/Qwen3-8B --label bf16
++ grep -E '^\{"label"|Traceback|Error' /tmp/out/log_bf16.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -4
+{"label": "bf16", "docs": 26, "tokens": 712092, "nll": 0.88807749279461}
++ nll bf16_c8 Qwen/Qwen3-8B --env KVQ_SCALES=/cache/scales/qwen3-8b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ local label=bf16_c8 model=Qwen/Qwen3-8B
++ shift 2
++ python3 scripts/eval_long_nll.py --model Qwen/Qwen3-8B --label bf16_c8 --env KVQ_SCALES=/cache/scales/qwen3-8b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ grep -E '^\{"label"|Traceback|Error' /tmp/out/log_bf16_c8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -4
+{"label": "bf16_c8", "docs": 26, "tokens": 712092, "nll": 0.8875762943655988}
++ nll w4a8 /wq/ckpt/qda2_w4pc_down8_w4a8 --llm '{"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}}}'
++ local label=w4a8 model=/wq/ckpt/qda2_w4pc_down8_w4a8
++ shift 2
++ python3 scripts/eval_long_nll.py --model /wq/ckpt/qda2_w4pc_down8_w4a8 --label w4a8 --llm '{"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}}}'
++ grep -E '^\{"label"|Traceback|Error' /tmp/out/log_w4a8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -4
+{"label": "w4a8", "docs": 26, "tokens": 712092, "nll": 0.8811856092137336}
++ nll w4a8_c8 /wq/ckpt/qda2_w4pc_down8_w4a8 --env KVQ_SCALES=/cache/scales/qwen3-8b-qda2-w4a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}},"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ local label=w4a8_c8 model=/wq/ckpt/qda2_w4pc_down8_w4a8
++ shift 2
++ python3 scripts/eval_long_nll.py --model /wq/ckpt/qda2_w4pc_down8_w4a8 --label w4a8_c8 --env KVQ_SCALES=/cache/scales/qwen3-8b-qda2-w4a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kernel_config":{"linear_backend_per_quant":{"mixed_precision":"humming"}},"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ grep -E '^\{"label"|Traceback|Error' /tmp/out/log_w4a8_c8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -4
+{"label": "w4a8_c8", "docs": 26, "tokens": 712092, "nll": 0.8808577572334441}
++ python3 scripts/eval_long_nll.py --compare bf16 bf16_c8 w4a8 w4a8_c8
++ tail -40 /tmp/out/compare.txt
+     "delta_w4a8": -0.002147236038082867,
+     "delta_w4a8_c8": -0.0022658913170108264
+    },
+    {
+     "bucket": "4096-8192",
+     "nll_bf16": 0.42548950092546517,
+     "nll_bf16_c8": 0.42553068663761967,
+     "nll_w4a8": 0.4231750742861654,
+     "nll_w4a8_c8": 0.4226064454972617,
+     "tokens": 81920,
+     "delta_bf16_c8": 4.1185712154501175e-05,
+     "delta_w4a8": -0.0023144266392997603,
+     "delta_w4a8_c8": -0.002883055428203496
+    },
+    {
+     "bucket": "8192-16384",
+     "nll_bf16": 0.429615771355801,
+     "nll_bf16_c8": 0.4291309959211788,
+     "nll_w4a8": 0.4220575131919434,
+     "nll_w4a8_c8": 0.4213374992624,
+     "tokens": 163840,
+     "delta_bf16_c8": -0.00048477543462216444,
+     "delta_w4a8": -0.0075582581638575785,
+     "delta_w4a8_c8": -0.008278272093400985
+    },
+    {
+     "bucket": "16384-32768",
+     "nll_bf16": 0.4624553537612272,
+     "nll_bf16_c8": 0.461687404510233,
+     "nll_w4a8": 0.44082265906925844,
+     "nll_w4a8_c8": 0.4402428089181227,
+     "tokens": 192418,
+     "delta_bf16_c8": -0.0007679492509942154,
+     "delta_w4a8": -0.021632694691968768,
+     "delta_w4a8_c8": -0.02221254484310453
+    }
+   ]
+  }
+ }
+}
++ '[' dense = moe30 ']'
++ '[' dense = q235 ']'
+
+[modal_app] exit=0 wall=1026s

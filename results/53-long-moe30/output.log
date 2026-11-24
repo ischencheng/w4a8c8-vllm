@@ -1,0 +1,101 @@
++ SUITE=moe30
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ KV='--env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
++ '[' moe30 = dense ']'
++ '[' moe30 = moe30 ']'
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ Q=/cache/ckpt/moe_qda1_w4pc_a8attn
++ drop_assert
+++ python3 -c 'import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_wna16 as m; print(m.__file__)'
+W1124 05:10:51.204000 8 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1124 05:10:51.205000 8 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1124 05:10:51.206000 8 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
++ F=/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_long.sh, test only/' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_long.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+1
++ nll bf16 /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ local label=bf16 model=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ shift 2
++ python3 scripts/eval_long_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16
++ grep -E '^\{"label"|Traceback|Error' /tmp/out/log_bf16.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -4
+{"label": "bf16", "docs": 26, "tokens": 712092, "nll": 0.906069567793505}
++ nll bf16_c8 /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ local label=bf16_c8 model=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ shift 2
++ python3 scripts/eval_long_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16_c8 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ grep -E '^\{"label"|Traceback|Error' /tmp/out/log_bf16_c8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -4
+{"label": "bf16_c8", "docs": 26, "tokens": 712092, "nll": 0.9058704068059665}
++ nll w4a8 /cache/ckpt/moe_qda1_w4pc_a8attn --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ local label=w4a8 model=/cache/ckpt/moe_qda1_w4pc_a8attn
++ shift 2
++ python3 scripts/eval_long_nll.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label w4a8 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --llm '{"moe_backend":"humming","linear_backend":"humming"}'
++ grep -E '^\{"label"|Traceback|Error' /tmp/out/log_w4a8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -4
+{"label": "w4a8", "docs": 26, "tokens": 712092, "nll": 0.9075972891989847}
++ nll w4a8_c8 /cache/ckpt/moe_qda1_w4pc_a8attn --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ local label=w4a8_c8 model=/cache/ckpt/moe_qda1_w4pc_a8attn
++ shift 2
++ python3 scripts/eval_long_nll.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label w4a8_c8 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ grep -E '^\{"label"|Traceback|Error' /tmp/out/log_w4a8_c8.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -4
+{"label": "w4a8_c8", "docs": 26, "tokens": 712092, "nll": 0.9091457464803195}
++ python3 scripts/eval_long_nll.py --compare bf16 bf16_c8 w4a8 w4a8_c8
++ tail -40 /tmp/out/compare.txt
+     "delta_w4a8": 0.003412974390458401,
+     "delta_w4a8_c8": 0.0044121262118893
+    },
+    {
+     "bucket": "4096-8192",
+     "nll_bf16": 0.44738961868249627,
+     "nll_bf16_c8": 0.44740752129509254,
+     "nll_w4a8": 0.445234381190342,
+     "nll_w4a8_c8": 0.44549264730776506,
+     "tokens": 81920,
+     "delta_bf16_c8": 1.7902612596265577e-05,
+     "delta_w4a8": -0.002155237492154294,
+     "delta_w4a8_c8": -0.0018969713747312156
+    },
+    {
+     "bucket": "8192-16384",
+     "nll_bf16": 0.4849381905012784,
+     "nll_bf16_c8": 0.4845105694500016,
+     "nll_w4a8": 0.47843224906829784,
+     "nll_w4a8_c8": 0.4792102885798485,
+     "tokens": 163840,
+     "delta_bf16_c8": -0.0004276210512768053,
+     "delta_w4a8": -0.006505941432980555,
+     "delta_w4a8_c8": -0.005727901921429912
+    },
+    {
+     "bucket": "16384-32768",
+     "nll_bf16": 0.562607796337406,
+     "nll_bf16_c8": 0.5614918703445572,
+     "nll_w4a8": 0.5527350762955666,
+     "nll_w4a8_c8": 0.5540039706859967,
+     "tokens": 192418,
+     "delta_bf16_c8": -0.0011159259928488208,
+     "delta_w4a8": -0.009872720041839367,
+     "delta_w4a8_c8": -0.00860382565140927
+    }
+   ]
+  }
+ }
+}
++ '[' moe30 = q235 ']'
+
+[modal_app] exit=0 wall=1179s
