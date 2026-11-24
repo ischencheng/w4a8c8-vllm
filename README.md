@@ -21,7 +21,7 @@ Attention and every expert run on Humming with dynamic per-token INT8 inputs, an
 model. gsm8k 5-shot strict on all 1319 questions is paired per question with the BF16 run: runs of one configuration
 are averaged per question, and the 95% interval comes from a bootstrap over questions (`scripts/paired_runs.py`).
 Speed: 1024-token prompts, 128 generated tokens, the whole batch sent at once, memory utilization 0.9, CUDA graphs on,
-two interleaved runs averaged (`results/44-v033-speed4`). The gsm8k and speed runs got the SXM4 card.
+two interleaved runs averaged (`results/44-v033-speed4`). The table's gsm8k and speed runs got the SXM4 card.
 
 | | BF16 | W4A8C8 |
 |---|---|---|
