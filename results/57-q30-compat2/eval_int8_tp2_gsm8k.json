@@ -1,0 +1,33 @@
+{
+ "label": "int8_tp2",
+ "task": "gsm8k",
+ "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+ "n_prompts": 1319,
+ "n_samples": 1319,
+ "accuracy": 0.9552691432903715,
+ "wall_s": 121.60153484344482,
+ "dp": 1,
+ "gen_tokens": 383774,
+ "truncated": 3,
+ "sampling": {
+  "temperature": 0.0,
+  "samples": 1,
+  "max_tokens": 1024
+ },
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda"
+ ],
+ "llm": {
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.85,
+  "seed": 0,
+  "disable_log_stats": false,
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  },
+  "tensor_parallel_size": 2
+ }
+}

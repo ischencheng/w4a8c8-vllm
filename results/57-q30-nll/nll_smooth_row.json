@@ -1,0 +1,20 @@
+{
+ "label": "smooth_row",
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max_smooth.safetensors",
+  "KVQ_CFG=B_channel_smooth",
+  "KVQ_KERNEL=cuda"
+ ],
+ "nll": {
+  "gsm8k": 0.06740091259299105,
+  "aime24": 0.11516461121887174
+ },
+ "tokens": {
+  "gsm8k": 57975,
+  "aime24": 83640
+ },
+ "ppl": {
+  "gsm8k": 1.0697242581433302,
+  "aime24": 1.1220581257263709
+ }
+}

@@ -1,0 +1,171 @@
++ SUITE=nll
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100 80GB PCIe, 81920 MiB
++ '[' nll = speed ']'
++ '[' nll = pure32k ']'
++ '[' nll = aime ']'
++ '[' nll = sd ']'
++ '[' nll = pd ']'
++ '[' nll = datacheck ']'
++ '[' nll = evals ']'
++ '[' nll = mmlu_o1 ']'
++ T30=qwen3-30b-a3b
++ R30=/cache/refs/qwen3-30b-a3b
++ S30=/cache/scales/qwen3-30b-a3b
++ REFS30='/cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl'
++ G92='"gpu_memory_utilization":0.92'
++ '[' nll = refs ']'
++ '[' nll = kvstudy ']'
++ '[' nll = nll ']'
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ step nll_fa2 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label fa2 --llm '{"gpu_memory_utilization":0.92}'
++ local label=nll_fa2
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label fa2 --llm '{"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_fa2.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ step nll_ref python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label ref --env KVQ_ATTN=ref --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ local label=nll_ref
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label ref --env KVQ_ATTN=ref --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_ref.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ for c in A_token_head A_head A_channel A_channel_smooth B_channel_qgroup32 B_channel_smooth_qgroup32
++ step nll_dyn_A_token_head python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label dyn_A_token_head --env KVQ_ATTN=A_token_head --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ local label=nll_dyn_A_token_head
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label dyn_A_token_head --env KVQ_ATTN=A_token_head --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_dyn_A_token_head.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ for c in A_token_head A_head A_channel A_channel_smooth B_channel_qgroup32 B_channel_smooth_qgroup32
++ step nll_dyn_A_head python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label dyn_A_head --env KVQ_ATTN=A_head --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ local label=nll_dyn_A_head
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label dyn_A_head --env KVQ_ATTN=A_head --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_dyn_A_head.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ for c in A_token_head A_head A_channel A_channel_smooth B_channel_qgroup32 B_channel_smooth_qgroup32
++ step nll_dyn_A_channel python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label dyn_A_channel --env KVQ_ATTN=A_channel --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ local label=nll_dyn_A_channel
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label dyn_A_channel --env KVQ_ATTN=A_channel --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_dyn_A_channel.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ for c in A_token_head A_head A_channel A_channel_smooth B_channel_qgroup32 B_channel_smooth_qgroup32
++ step nll_dyn_A_channel_smooth python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label dyn_A_channel_smooth --env KVQ_ATTN=A_channel_smooth --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ local label=nll_dyn_A_channel_smooth
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label dyn_A_channel_smooth --env KVQ_ATTN=A_channel_smooth --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_dyn_A_channel_smooth.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ for c in A_token_head A_head A_channel A_channel_smooth B_channel_qgroup32 B_channel_smooth_qgroup32
++ step nll_dyn_B_channel_qgroup32 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label dyn_B_channel_qgroup32 --env KVQ_ATTN=B_channel_qgroup32 --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ local label=nll_dyn_B_channel_qgroup32
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label dyn_B_channel_qgroup32 --env KVQ_ATTN=B_channel_qgroup32 --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_dyn_B_channel_qgroup32.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ for c in A_token_head A_head A_channel A_channel_smooth B_channel_qgroup32 B_channel_smooth_qgroup32
++ step nll_dyn_B_channel_smooth_qgroup32 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label dyn_B_channel_smooth_qgroup32 --env KVQ_ATTN=B_channel_smooth_qgroup32 --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ local label=nll_dyn_B_channel_smooth_qgroup32
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label dyn_B_channel_smooth_qgroup32 --env KVQ_ATTN=B_channel_smooth_qgroup32 --llm '{"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_dyn_B_channel_smooth_qgroup32.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ for c in pair_g32 max_g32 smooth_row
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step nll_pair_g32 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label pair_g32 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ local label=nll_pair_g32
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label pair_g32 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_pair_g32.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step nll_pair_g32_allshort python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label pair_g32_allshort --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --env KVQ_SHORT_Q=1000000 --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ local label=nll_pair_g32_allshort
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label pair_g32_allshort --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --env KVQ_SHORT_Q=1000000 --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_pair_g32_allshort.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ for c in pair_g32 max_g32 smooth_row
+++ cfg30 max_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step nll_max_g32 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label max_g32 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ local label=nll_max_g32
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label max_g32 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_max_g32.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+++ cfg30 max_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step nll_max_g32_allshort python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label max_g32_allshort --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --env KVQ_SHORT_Q=1000000 --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ local label=nll_max_g32_allshort
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label max_g32_allshort --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --env KVQ_SHORT_Q=1000000 --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_max_g32_allshort.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ for c in pair_g32 max_g32 smooth_row
+++ cfg30 smooth_row
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max_smooth.safetensors --env KVQ_CFG=B_channel_smooth --env KVQ_KERNEL=cuda'
++ step nll_smooth_row python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label smooth_row --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max_smooth.safetensors --env KVQ_CFG=B_channel_smooth --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ local label=nll_smooth_row
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label smooth_row --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max_smooth.safetensors --env KVQ_CFG=B_channel_smooth --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_smooth_row.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+++ cfg30 smooth_row
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max_smooth.safetensors --env KVQ_CFG=B_channel_smooth --env KVQ_KERNEL=cuda'
++ step nll_smooth_row_allshort python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label smooth_row_allshort --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max_smooth.safetensors --env KVQ_CFG=B_channel_smooth --env KVQ_KERNEL=cuda --env KVQ_SHORT_Q=1000000 --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ local label=nll_smooth_row_allshort
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label smooth_row_allshort --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max_smooth.safetensors --env KVQ_CFG=B_channel_smooth --env KVQ_KERNEL=cuda --env KVQ_SHORT_Q=1000000 --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92,"enforce_eager":true}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_smooth_row_allshort.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ '[' nll = longscales ']'
++ '[' nll = compat1 ']'
++ '[' nll = compat2 ']'
+
+[modal_app] exit=0 wall=1537s

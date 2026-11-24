@@ -210,3 +210,118 @@ compressed_tensors_moe_wna16 as m; print(m.__file__)")
     ev gpqa --samples 8 --temperature 0.6 --max-tokens 2048
   fi
 fi
+
+# --- Step 23: the first round's C8 study, repeated on Qwen3-30B-A3B (user, 11-24: "补跑吧，都在 30B 上测一遍"), so every
+# step of the write-up has 30B evidence: KV analysis, dynamic vs static, the static scale variants at long positions,
+# and PP2 / prefix caching / chunked prefill. Non-thinking throughout, as the math calibration.
+#   refs       A100:1  BF16 greedy GSM8K 1319 (1024 tokens) and AIME24 (3584 tokens, fits eval_nll's 4096) answers,
+#                      the teacher-forcing references, kept in /cache/refs/qwen3-30b-a3b; the GSM8K run is also the
+#                      TP1 BF16 baseline of compat2
+#   kvstudy    A100:1  stage 2: capture_kv.py (AIME24 + GSM8K 200 answers, decode dumps of layers 0/12/24/36/47 at
+#                      1536 keys) and analyze_kv.py; stage 4: int8_error_table.py (dynamic A / B at each granularity) and
+#                      static_error_table.py on those dumps; eval_long_kv.py (clip fraction and error by position of each
+#                      static scales file) on a 32k wikitext document and on 30B's own thinking AIME24 answers
+#   nll        A100:1  short teacher-forced NLL on the refs: BF16, the PyTorch reference (KVQ_ATTN=ref, eager), dynamic
+#                      INT8 at each granularity (KVQ_ATTN=<cfg>, eager), and the static CUDA path with the RoPE-pair,
+#                      plain per-channel max and smooth-K scales, default routing and every row on the decode kernel
+#   longscales A100:1  32k teacher-forced NLL (eval_long_nll.py) of BF16 and the three static scale variants
+#   compat1    A100:1  prefix caching and chunked prefill (check_cache_paths.py; NLL with 512-token chunks), and the
+#                      TP1 C8 GSM8K 1319 baseline of compat2
+#   compat2    A100:2  TP2 and PP2 with C8: short NLL and GSM8K 1319 against BF16 run the same way
+T30=qwen3-30b-a3b
+R30=/cache/refs/$T30
+S30=/cache/scales/$T30
+REFS30="$R30/eval_fa2_gsm8k.jsonl $R30/eval_fa2_aime24.jsonl"
+G92='"gpu_memory_utilization":0.92'
+cfg30() {  # static configuration label -> env (scales file, q layout), CUDA kernels
+  case $1 in
+    pair_g32) echo "--env KVQ_SCALES=$S30/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda" ;;
+    max_g32) echo "--env KVQ_SCALES=$S30/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda" ;;
+    smooth_row) echo "--env KVQ_SCALES=$S30/math_per_channel_max_smooth.safetensors --env KVQ_CFG=B_channel_smooth --env KVQ_KERNEL=cuda" ;;
+    *) echo "unknown configuration $1" >&2; exit 1 ;;
+  esac
+}
+step() {  # label command...: run, keep the log, print the result lines
+  local label=$1; shift
+  "$@" > $OUT/log_$label.txt 2>&1 || echo "FAILED: $label"
+  grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' $OUT/log_$label.txt | grep -v "Processed prompts" \
+    | cut -c1-260 | tail -6
+}
+longkv_chain() {  # long reasoning text: the R1-distill AIME answers on the volume (eval_long_nll.py's default chains)
+  step longkv_chain python3 scripts/eval_long_kv.py --model $M --tag $T30 --calib math --label chain \
+    --text-jsonl /cache/refs/r1-distill-qwen-7b/eval_r1_bf16_aime24.jsonl
+}
+if [ "$SUITE" = refs ]; then
+  export KVQ_THINKING=0
+  step refs_gsm8k python3 scripts/run_eval.py --model $M --label fa2 --task gsm8k --max-tokens 1024 --llm "{$G92}"
+  step refs_aime24 python3 scripts/run_eval.py --model $M --label fa2 --task aime24 --max-tokens 3584 --max-model-len 4096 \
+    --llm "{$G92}"
+  mkdir -p $R30 && cp $OUT/eval_fa2_gsm8k.jsonl $OUT/eval_fa2_aime24.jsonl $R30/ && ls -la $R30
+fi
+if [ "$SUITE" = kvstudy ]; then
+  export KVQ_THINKING=0
+  step capture env KVQ_DUMP_AT_SEQLEN=1536 KVQ_DUMP_LAYERS=0,12,24,36,47 python3 scripts/capture_kv.py --model $M --tag $T30
+  step analyze python3 scripts/analyze_kv.py --tag $T30
+  step errtab_dynamic env KVQ_DUMP_TAGS=$T30 python3 scripts/int8_error_table.py
+  step errtab_static python3 scripts/static_error_table.py --tag $T30
+  step longkv_wikitext python3 scripts/eval_long_kv.py --model $M --tag $T30 --calib math --label wikitext
+  longkv_chain
+fi
+if [ "$SUITE" = longkvchain ]; then  # the chain half of kvstudy alone (results/ is not mounted in the container)
+  longkv_chain
+fi
+if [ "$SUITE" = nll ]; then
+  export KVQ_THINKING=0
+  step nll_fa2 python3 scripts/eval_nll.py --model $M --refs $REFS30 --label fa2 --llm "{$G92}"
+  step nll_ref python3 scripts/eval_nll.py --model $M --refs $REFS30 --label ref --env KVQ_ATTN=ref \
+    --llm "{$G92,\"enforce_eager\":true}"
+  for c in A_token_head A_head A_channel A_channel_smooth B_channel_qgroup32 B_channel_smooth_qgroup32; do
+    step nll_dyn_$c python3 scripts/eval_nll.py --model $M --refs $REFS30 --label dyn_$c --env KVQ_ATTN=$c \
+      --llm "{$G92,\"enforce_eager\":true}"
+  done
+  for c in pair_g32 max_g32 smooth_row; do
+    step nll_$c python3 scripts/eval_nll.py --model $M --refs $REFS30 --label $c $(cfg30 $c) --llm "{$C8,$G92}"
+    step nll_${c}_allshort python3 scripts/eval_nll.py --model $M --refs $REFS30 --label ${c}_allshort $(cfg30 $c) \
+      --env KVQ_SHORT_Q=1000000 --llm "{$C8,$G92,\"enforce_eager\":true}"
+  done
+fi
+if [ "$SUITE" = longscales ]; then
+  export KVQ_THINKING=0
+  step long_bf16 python3 scripts/eval_long_nll.py --model $M --label bf16
+  for c in pair_g32 max_g32 smooth_row; do
+    step long_$c python3 scripts/eval_long_nll.py --model $M --label $c $(cfg30 $c) --llm "{$C8}"
+  done
+  python3 scripts/eval_long_nll.py --compare bf16 pair_g32 max_g32 smooth_row > $OUT/compare.txt 2>&1; tail -40 $OUT/compare.txt
+fi
+if [ "$SUITE" = compat1 ]; then
+  export KVQ_THINKING=0
+  for m in plain prefix chunk; do
+    step cache_bf16_$m python3 scripts/check_cache_paths.py --model $M --label bf16 --mode $m --llm "{$G92}"
+    step cache_int8_$m python3 scripts/check_cache_paths.py --model $M --label int8 --mode $m $(cfg30 pair_g32) \
+      --llm "{$C8,$G92}"
+  done
+  python3 scripts/check_cache_paths.py --compare bf16 int8
+  step nll_fa2 python3 scripts/eval_nll.py --model $M --refs $REFS30 --label fa2 --llm "{$G92}"
+  step nll_int8 python3 scripts/eval_nll.py --model $M --refs $REFS30 --label int8 $(cfg30 pair_g32) --llm "{$C8,$G92}"
+  step nll_fa2_chunk512 python3 scripts/eval_nll.py --model $M --refs $REFS30 --label fa2_chunk512 \
+    --llm "{$G92,\"max_num_batched_tokens\":512}"
+  step nll_int8_chunk512 python3 scripts/eval_nll.py --model $M --refs $REFS30 --label int8_chunk512 $(cfg30 pair_g32) \
+    --llm "{$C8,$G92,\"max_num_batched_tokens\":512}"
+  step gsm8k_int8 python3 scripts/run_eval.py --model $M --label int8 --task gsm8k --max-tokens 1024 $(cfg30 pair_g32) \
+    --llm "{$C8,$G92}"
+  cp $R30/eval_fa2_gsm8k.jsonl $OUT/eval_fa2_gsm8k.jsonl && summ fa2 int8
+fi
+if [ "$SUITE" = compat2 ]; then
+  export KVQ_THINKING=0
+  for par in tp pp; do
+    P='"tensor_parallel_size":2'; [ $par = pp ] && P='"pipeline_parallel_size":2'
+    step nll_fa2_${par}2 python3 scripts/eval_nll.py --model $M --refs $REFS30 --label fa2_${par}2 --llm "{$P}"
+    step nll_int8_${par}2 python3 scripts/eval_nll.py --model $M --refs $REFS30 --label int8_${par}2 $(cfg30 pair_g32) \
+      --llm "{$C8,$P}"
+    step gsm8k_fa2_${par}2 python3 scripts/run_eval.py --model $M --label fa2_${par}2 --task gsm8k --max-tokens 1024 \
+      --llm "{$P}"
+    step gsm8k_int8_${par}2 python3 scripts/run_eval.py --model $M --label int8_${par}2 --task gsm8k --max-tokens 1024 \
+      $(cfg30 pair_g32) --llm "{$C8,$P}"
+    summ fa2_${par}2 int8_${par}2
+  done
+fi

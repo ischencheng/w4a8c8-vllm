@@ -1,6 +1,6 @@
 """Prefix caching and chunked prefill with the KV cache under test: greedy outputs of each path against a plain run.
 
-    python3 scripts/check_cache_paths.py --label int8 --mode plain|prefix|chunk [--env K=V ...] [--llm '{...}']
+    python3 scripts/check_cache_paths.py --label int8 --mode plain|prefix|chunk [--model M] [--env K=V ...] [--llm '{...}']
     python3 scripts/check_cache_paths.py --compare bf16 int8
 
 256 GSM8K test questions behind one shared 5-shot prefix (the first 5 train examples, ~900 tokens, ~55 KV blocks),
@@ -51,8 +51,9 @@ def run(a):
     mode = {"plain": {"enable_prefix_caching": False},
             "prefix": {"enable_prefix_caching": True, "disable_log_stats": False},
             "chunk": {"enable_prefix_caching": False, "max_num_batched_tokens": 256, "max_num_seqs": 64}}[a.mode]
-    llm = LLM("Qwen/Qwen2.5-7B-Instruct", max_model_len=4096, gpu_memory_utilization=0.85, seed=0,
-              **mode, **json.loads(a.llm))
+    kwargs = dict(max_model_len=4096, gpu_memory_utilization=0.85, seed=0, **mode)
+    kwargs.update(json.loads(a.llm))  # --llm may override the defaults (e.g. a larger model's memory utilization)
+    llm = LLM(a.model, **kwargs)
     sp = SamplingParams(temperature=0, max_tokens=MAX_TOKENS, stop=["Question:"])
     out = Path(os.environ.get("OUT", "."))
     passes = 2 if a.mode == "prefix" else 1
@@ -96,6 +97,7 @@ def compare(labels):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
     ap.add_argument("--label")
     ap.add_argument("--mode", choices=["plain", "prefix", "chunk"])
     ap.add_argument("--env", action="append", default=[])

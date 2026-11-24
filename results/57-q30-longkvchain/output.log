@@ -1,0 +1,41 @@
++ SUITE=longkvchain
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100 80GB PCIe, 81920 MiB
++ '[' longkvchain = speed ']'
++ '[' longkvchain = pure32k ']'
++ '[' longkvchain = aime ']'
++ '[' longkvchain = sd ']'
++ '[' longkvchain = pd ']'
++ '[' longkvchain = datacheck ']'
++ '[' longkvchain = evals ']'
++ '[' longkvchain = mmlu_o1 ']'
++ T30=qwen3-30b-a3b
++ R30=/cache/refs/qwen3-30b-a3b
++ S30=/cache/scales/qwen3-30b-a3b
++ REFS30='/cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl'
++ G92='"gpu_memory_utilization":0.92'
++ '[' longkvchain = refs ']'
++ '[' longkvchain = kvstudy ']'
++ '[' longkvchain = longkvchain ']'
++ longkv_chain
++ step longkv_chain python3 scripts/eval_long_kv.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --tag qwen3-30b-a3b --calib math --label chain --text-jsonl /cache/refs/r1-distill-qwen-7b/eval_r1_bf16_aime24.jsonl
++ local label=longkv_chain
++ shift
++ python3 scripts/eval_long_kv.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --tag qwen3-30b-a3b --calib math --label chain --text-jsonl /cache/refs/r1-distill-qwen-7b/eval_r1_bf16_aime24.jsonl
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_longkv_chain.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (3222464 > 131072). Running this sequence through the model will result in indexing errors
++ '[' longkvchain = nll ']'
++ '[' longkvchain = longscales ']'
++ '[' longkvchain = compat1 ']'
++ '[' longkvchain = compat2 ']'
+
+[modal_app] exit=0 wall=112s

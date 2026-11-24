@@ -1,0 +1,126 @@
++ SUITE=longscales
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
++ '[' longscales = speed ']'
++ '[' longscales = pure32k ']'
++ '[' longscales = aime ']'
++ '[' longscales = sd ']'
++ '[' longscales = pd ']'
++ '[' longscales = datacheck ']'
++ '[' longscales = evals ']'
++ '[' longscales = mmlu_o1 ']'
++ T30=qwen3-30b-a3b
++ R30=/cache/refs/qwen3-30b-a3b
++ S30=/cache/scales/qwen3-30b-a3b
++ REFS30='/cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl'
++ G92='"gpu_memory_utilization":0.92'
++ '[' longscales = refs ']'
++ '[' longscales = kvstudy ']'
++ '[' longscales = nll ']'
++ '[' longscales = longscales ']'
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ step long_bf16 python3 scripts/eval_long_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16
++ local label=long_bf16
++ shift
++ python3 scripts/eval_long_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_long_bf16.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (298938 > 131072). Running this sequence through the model will result in indexing errors
+{"label": "bf16", "docs": 26, "tokens": 712092, "nll": 0.906069567793505}
++ for c in pair_g32 max_g32 smooth_row
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step long_pair_g32 python3 scripts/eval_long_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label pair_g32 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ local label=long_pair_g32
++ shift
++ python3 scripts/eval_long_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label pair_g32 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_long_pair_g32.txt
++ grep -v 'Processed prompts'
++ tail -6
++ cut -c1-260
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (298938 > 131072). Running this sequence through the model will result in indexing errors
+{"label": "pair_g32", "docs": 26, "tokens": 712092, "nll": 0.9058704068059665}
++ for c in pair_g32 max_g32 smooth_row
+++ cfg30 max_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step long_max_g32 python3 scripts/eval_long_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label max_g32 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ local label=long_max_g32
++ shift
++ python3 scripts/eval_long_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label max_g32 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_long_max_g32.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (298938 > 131072). Running this sequence through the model will result in indexing errors
+{"label": "max_g32", "docs": 26, "tokens": 712092, "nll": 2.6620265248821315}
++ for c in pair_g32 max_g32 smooth_row
+++ cfg30 smooth_row
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max_smooth.safetensors --env KVQ_CFG=B_channel_smooth --env KVQ_KERNEL=cuda'
++ step long_smooth_row python3 scripts/eval_long_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label smooth_row --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max_smooth.safetensors --env KVQ_CFG=B_channel_smooth --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ local label=long_smooth_row
++ shift
++ python3 scripts/eval_long_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label smooth_row --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max_smooth.safetensors --env KVQ_CFG=B_channel_smooth --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ grep -v 'Processed prompts'
++ cut -c1-260
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_long_smooth_row.txt
++ tail -6
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (298938 > 131072). Running this sequence through the model will result in indexing errors
+{"label": "smooth_row", "docs": 26, "tokens": 712092, "nll": 2.9605414553263203}
++ python3 scripts/eval_long_nll.py --compare bf16 pair_g32 max_g32 smooth_row
++ tail -40 /tmp/out/compare.txt
+     "delta_max_g32": 0.011286062825240695,
+     "delta_smooth_row": 0.02935785433807725
+    },
+    {
+     "bucket": "4096-8192",
+     "nll_bf16": 0.44738961868249627,
+     "nll_pair_g32": 0.44740752129509254,
+     "nll_max_g32": 0.4958158664175098,
+     "nll_smooth_row": 0.5330933764321184,
+     "tokens": 81920,
+     "delta_pair_g32": 1.7902612596265577e-05,
+     "delta_max_g32": 0.04842624773501353,
+     "delta_smooth_row": 0.08570375774962213
+    },
+    {
+     "bucket": "8192-16384",
+     "nll_bf16": 0.4849381905012784,
+     "nll_pair_g32": 0.4845105694500016,
+     "nll_max_g32": 0.9478258994225618,
+     "nll_smooth_row": 1.2494646843197432,
+     "tokens": 163840,
+     "delta_pair_g32": -0.0004276210512768053,
+     "delta_max_g32": 0.4628877089212834,
+     "delta_smooth_row": 0.7645264938184648
+    },
+    {
+     "bucket": "16384-32768",
+     "nll_bf16": 0.562607796337406,
+     "nll_pair_g32": 0.5614918703445572,
+     "nll_max_g32": 3.941066523003239,
+     "nll_smooth_row": 4.392548267218721,
+     "tokens": 192418,
+     "delta_pair_g32": -0.0011159259928488208,
+     "delta_max_g32": 3.378458726665833,
+     "delta_smooth_row": 3.8299404708813145
+    }
+   ]
+  }
+ }
+}
++ '[' longscales = compat1 ']'
++ '[' longscales = compat2 ']'
+
+[modal_app] exit=0 wall=895s
