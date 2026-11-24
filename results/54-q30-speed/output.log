@@ -1,0 +1,95 @@
++ SUITE=speed
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
++ '[' speed = speed ']'
++ python3 scripts/bench_kernels.py --tag a100_q30b --hq 32 --hkv 4
++ grep -E '"batch"|Traceback|Error' /tmp/out/log_kernels.txt
++ grep -v tokens
++ cut -c1-260
++ head -30
+{"batch": 1, "ctx": 1024, "fa2_bf16": 30.9, "vllm_triton_bf16": 28.9, "vllm_int8_pth": 24.4, "cuda_int8": 24.9, "kv_bytes_bf16": 2097152, "kv_bytes_int8": 1048576}
+{"batch": 1, "ctx": 4096, "fa2_bf16": 44.9, "vllm_triton_bf16": 38.6, "vllm_int8_pth": 40.4, "cuda_int8": 25.4, "kv_bytes_bf16": 8388608, "kv_bytes_int8": 4194304}
+{"batch": 1, "ctx": 16384, "fa2_bf16": 66.0, "vllm_triton_bf16": 113.1, "vllm_int8_pth": 118.4, "cuda_int8": 39.6, "kv_bytes_bf16": 33554432, "kv_bytes_int8": 16777216}
+{"batch": 1, "ctx": 32768, "fa2_bf16": 90.9, "vllm_triton_bf16": 203.0, "vllm_int8_pth": 223.4, "cuda_int8": 59.6, "kv_bytes_bf16": 67108864, "kv_bytes_int8": 33554432}
+{"batch": 8, "ctx": 1024, "fa2_bf16": 48.2, "vllm_triton_bf16": 34.0, "vllm_int8_pth": 35.4, "cuda_int8": 40.3, "kv_bytes_bf16": 16777216, "kv_bytes_int8": 8388608}
+{"batch": 8, "ctx": 4096, "fa2_bf16": 89.4, "vllm_triton_bf16": 76.0, "vllm_int8_pth": 84.8, "cuda_int8": 62.0, "kv_bytes_bf16": 67108864, "kv_bytes_int8": 33554432}
+{"batch": 8, "ctx": 16384, "fa2_bf16": 212.6, "vllm_triton_bf16": 199.8, "vllm_int8_pth": 258.8, "cuda_int8": 135.4, "kv_bytes_bf16": 268435456, "kv_bytes_int8": 134217728}
+{"batch": 8, "ctx": 32768, "fa2_bf16": 372.0, "vllm_triton_bf16": 361.0, "vllm_int8_pth": 495.6, "cuda_int8": 215.5, "kv_bytes_bf16": 536870912, "kv_bytes_int8": 268435456}
+{"batch": 32, "ctx": 1024, "fa2_bf16": 91.7, "vllm_triton_bf16": 84.3, "vllm_int8_pth": 84.1, "cuda_int8": 64.9, "kv_bytes_bf16": 67108864, "kv_bytes_int8": 33554432}
+{"batch": 32, "ctx": 4096, "fa2_bf16": 214.2, "vllm_triton_bf16": 217.6, "vllm_int8_pth": 222.2, "cuda_int8": 133.5, "kv_bytes_bf16": 268435456, "kv_bytes_int8": 134217728}
+{"batch": 32, "ctx": 16384, "fa2_bf16": 691.5, "vllm_triton_bf16": 708.9, "vllm_int8_pth": 756.7, "cuda_int8": 371.1, "kv_bytes_bf16": 1073741824, "kv_bytes_int8": 536870912}
+{"batch": 32, "ctx": 32768, "fa2_bf16": 1323.3, "vllm_triton_bf16": 1354.5, "vllm_int8_pth": 1470.4, "cuda_int8": 686.7, "kv_bytes_bf16": 2147483648, "kv_bytes_int8": 1073741824}
+{"batch": 64, "ctx": 1024, "fa2_bf16": 150.6, "vllm_triton_bf16": 112.6, "vllm_int8_pth": 109.3, "cuda_int8": 86.9, "kv_bytes_bf16": 134217728, "kv_bytes_int8": 67108864}
+{"batch": 64, "ctx": 4096, "fa2_bf16": 462.6, "vllm_triton_bf16": 363.8, "vllm_int8_pth": 388.0, "cuda_int8": 230.7, "kv_bytes_bf16": 536870912, "kv_bytes_int8": 268435456}
+{"batch": 64, "ctx": 16384, "fa2_bf16": 1758.4, "vllm_triton_bf16": 1359.5, "vllm_int8_pth": 1507.6, "cuda_int8": 810.1, "kv_bytes_bf16": 2147483648, "kv_bytes_int8": 1073741824}
+{"batch": 64, "ctx": 32768, "fa2_bf16": 3476.7, "vllm_triton_bf16": 2670.1, "vllm_int8_pth": 3000.2, "cuda_int8": 1548.1, "kv_bytes_bf16": 4294967296, "kv_bytes_int8": 2147483648}
+{"batch": 128, "ctx": 1024, "fa2_bf16": 220.4, "vllm_triton_bf16": 182.4, "vllm_int8_pth": 171.6, "cuda_int8": 122.8, "kv_bytes_bf16": 268435456, "kv_bytes_int8": 134217728}
+{"batch": 128, "ctx": 4096, "fa2_bf16": 736.2, "vllm_triton_bf16": 635.3, "vllm_int8_pth": 581.0, "cuda_int8": 356.8, "kv_bytes_bf16": 1073741824, "kv_bytes_int8": 536870912}
+{"batch": 128, "ctx": 16384, "fa2_bf16": 2802.8, "vllm_triton_bf16": 2440.2, "vllm_int8_pth": 2253.8, "cuda_int8": 1298.3, "kv_bytes_bf16": 4294967296, "kv_bytes_int8": 2147483648}
+{"batch": 128, "ctx": 32768, "fa2_bf16": 5562.8, "vllm_triton_bf16": 4827.1, "vllm_int8_pth": 4485.8, "cuda_int8": 2553.3, "kv_bytes_bf16": 8589934592, "kv_bytes_int8": 4294967296}
+{"batch": 256, "ctx": 1024, "fa2_bf16": 372.3, "vllm_triton_bf16": 334.5, "vllm_int8_pth": 269.8, "cuda_int8": 200.7, "kv_bytes_bf16": 536870912, "kv_bytes_int8": 268435456}
+{"batch": 256, "ctx": 4096, "fa2_bf16": 1303.5, "vllm_triton_bf16": 1236.7, "vllm_int8_pth": 984.1, "cuda_int8": 670.8, "kv_bytes_bf16": 2147483648, "kv_bytes_int8": 1073741824}
+{"batch": 256, "ctx": 16384, "fa2_bf16": 5028.0, "vllm_triton_bf16": 4817.3, "vllm_int8_pth": 3843.3, "cuda_int8": 2540.8, "kv_bytes_bf16": 8589934592, "kv_bytes_int8": 4294967296}
+{"batch": 32, "ctx": 4096, "cuda_quant_q": 11.43339790445389, "cuda_attn_fused_q": 133.49141402769897}
+{"batch": 128, "ctx": 4096, "cuda_quant_q": 15.863155404502622, "cuda_attn_fused_q": 356.9082452191247}
+{"batch": 256, "ctx": 1024, "cuda_quant_q": 19.765438604544457, "cuda_attn_fused_q": 201.52924653095536}
++ P='1024:32,96;4096:8,24;16384:2,6;32768:1,3'
++ for arm in bf16 c8
++ '[' bf16 = c8 ']'
++ E=
++ L='{}'
++ python3 scripts/bench_e2e.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16 --points '1024:32,96;4096:8,24;16384:2,6;32768:1,3' --out-len 128 --pure --repeat 3 --llm '{}'
++ echo 'PURE FAILED: bf16'
+PURE FAILED: bf16
++ grep -E '^\{"ctx"|Traceback|Error' /tmp/out/log_pure_bf16.txt
++ cut -c1-200
+{"ctx": 1024, "batch": 32, "t_L_s": [4.026394567000011, 4.02721324700002, 3.9416516550000438], "t_2L_s": [6.900489932000028, 6.903403852999986, 6.8877714019999985], "tpot_pure_ms": 22.470239109374734,
+{"ctx": 1024, "batch": 96, "t_L_s": [8.061010529999976, 8.06289002799997, 8.064556050000022], "t_2L_s": [12.616138428999989, 12.622732010999982, 12.632533537000029], "tpot_pure_ms": 35.6237654921876, 
+{"ctx": 4096, "batch": 8, "t_L_s": [3.1654758639999727, 3.16542423300001, 3.1627037199999677], "t_2L_s": [4.839342239999951, 4.871846828999992, 4.871737242999984], "tpot_pure_ms": 13.331426531249857, 
+{"ctx": 4096, "batch": 24, "t_L_s": [6.980524401000025, 6.9759505709999985, 6.975330263999922], "t_2L_s": [9.504154397999969, 9.504324191000023, 9.498156636999965], "tpot_pure_ms": 19.71585935156206, 
+{"ctx": 16384, "batch": 2, "t_L_s": [3.749483705999978, 3.7494691389999844, 3.7453998199999887], "t_2L_s": [5.211317376000011, 5.190508975999933, 5.191208340999992], "tpot_pure_ms": 11.295379070312528
+{"ctx": 16384, "batch": 6, "t_L_s": [9.152485822000017, 9.148909023999977, 9.147815214999923], "t_2L_s": [11.269864633999987, 11.273344753999936, 11.275032690999979], "tpot_pure_ms": 16.59715414062468
+Traceback (most recent call last):
+    raise VLLMValidationError(
+vllm.exceptions.VLLMValidationError: The decoder prompt (length 32768) plus the number of requested output tokens (at least 1) is longer than the maximum model length of 32768. Make sure that `max_mod
++ python3 scripts/bench_e2e.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16 --throughput 64 --llm '{}'
++ grep -E '^\{"requests"|Traceback|Error' /tmp/out/log_tput_bf16.txt
++ cut -c1-200
+{"requests": 64, "ctx": 6144, "out": 1024, "wall_s": 102.09868551500006, "output_tok_per_s": 641.8887732924987, "max_concurrent_by_kv": 19}
++ python3 -c 'import json; print('\''[kv] bf16'\'', json.load(open('\''/tmp/out/e2e_bf16_tput.json'\''))['\''kv_capacity_tokens'\''])'
+[kv] bf16 137376
++ for arm in bf16 c8
++ '[' c8 = c8 ']'
++ E='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ L='{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ python3 scripts/bench_e2e.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label c8 --points '1024:32,96;4096:8,24;16384:2,6;32768:1,3' --out-len 128 --pure --repeat 3 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ echo 'PURE FAILED: c8'
+PURE FAILED: c8
++ grep -E '^\{"ctx"|Traceback|Error' /tmp/out/log_pure_c8.txt
++ cut -c1-200
+{"ctx": 1024, "batch": 32, "t_L_s": [4.8295690459999605, 3.727322124000011, 3.730976970000029], "t_2L_s": [6.194374064000158, 6.197540844000059, 6.204935308000131], "tpot_pure_ms": 19.298583750000375,
+{"ctx": 1024, "batch": 96, "t_L_s": [7.590239356999973, 7.590654329000017, 7.601685090000046], "t_2L_s": [11.774022268999943, 11.782393975999867, 11.853905648999898], "tpot_pure_ms": 32.74796599218632
+{"ctx": 4096, "batch": 8, "t_L_s": [3.0755692440000075, 3.06865160700022, 3.0872607799999514], "t_2L_s": [4.700185684999951, 4.69800748900002, 4.698375865999878], "tpot_pure_ms": 12.69231594531206, "s
+{"ctx": 4096, "batch": 24, "t_L_s": [6.464311815999963, 6.461382108999942, 6.4625155880000875], "t_2L_s": [8.589534602000185, 8.592790793999939, 8.592402763999871], "tpot_pure_ms": 16.63974356249831, 
+{"ctx": 16384, "batch": 2, "t_L_s": [3.6304390039999817, 3.628432875000044, 3.626708912999902], "t_2L_s": [4.912098502999925, 4.91303369100001, 4.910948155999904], "tpot_pure_ms": 10.033119085937514, 
+{"ctx": 16384, "batch": 6, "t_L_s": [8.858642304000114, 8.858069128999887, 8.858756720999963], "t_2L_s": [10.570618836000222, 10.569645132000005, 10.575257426000007], "tpot_pure_ms": 13.37481665625084
+Traceback (most recent call last):
+    raise VLLMValidationError(
+vllm.exceptions.VLLMValidationError: The decoder prompt (length 32768) plus the number of requested output tokens (at least 1) is longer than the maximum model length of 32768. Make sure that `max_mod
++ python3 scripts/bench_e2e.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label c8 --throughput 64 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ grep -E '^\{"requests"|Traceback|Error' /tmp/out/log_tput_c8.txt
++ cut -c1-200
+{"requests": 64, "ctx": 6144, "out": 1024, "wall_s": 62.98582171499993, "output_tok_per_s": 1040.4881323377695, "max_concurrent_by_kv": 38}
++ python3 -c 'import json; print('\''[kv] c8'\'', json.load(open('\''/tmp/out/e2e_c8_tput.json'\''))['\''kv_capacity_tokens'\''])'
+[kv] c8 275536
++ '[' speed = aime ']'
++ '[' speed = sd ']'
++ '[' speed = pd ']'
+
+[modal_app] exit=0 wall=1464s

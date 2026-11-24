@@ -44,6 +44,14 @@ if [ "$SUITE" = speed ]; then
     python3 -c "import json; print('[kv] $arm', json.load(open('$OUT/e2e_${arm}_tput.json'))['kv_capacity_tokens'])"
   done
 fi
+if [ "$SUITE" = pure32k ]; then   # the 32k points of speed: bench_e2e's max_model_len 32768 refused 32768 + 256 tokens
+  for arm in bf16 c8; do
+    if [ $arm = c8 ]; then E="$E8"; L="{$C8,\"max_model_len\":33280}"; else E=""; L='{"max_model_len":33280}'; fi
+    python3 scripts/bench_e2e.py --model $M --label ${arm}_32k --points "32768:1,3" --out-len 128 --pure --repeat 3 $E \
+      --llm "$L" > $OUT/log_pure32k_$arm.txt 2>&1 || echo "PURE FAILED: $arm"
+    grep -E '^\{"ctx"|Traceback|Error' $OUT/log_pure32k_$arm.txt | cut -c1-200
+  done
+fi
 if [ "$SUITE" = aime ]; then
   ARM=$2; TASK=$3
   export KVQ_THINKING=1
