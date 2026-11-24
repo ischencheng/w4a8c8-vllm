@@ -161,10 +161,11 @@ the same model. On the 235B they are against its W4A8, since BF16 needs eight GP
 - C8 adds no loss at 32k. C8 alone is −0.0002 on the 30B and −0.0005 on the 8B. No position bucket moves by more
   than 0.0031, and the 16k–32k bucket is no worse than the short ones. On top of W4A8, C8 adds +0.0015 (30B), +0.0004
   (235B) and −0.0003 (8B).
-- The weight quantization shows on wikitext: +0.0209 on the 30B (about 1%), +0.0034 on the 8B. It stays flat over
-  positions (+0.015 to +0.029 per bucket on the 30B).
+- W4A8 shows on wikitext: +0.0209 on the 30B (about 1%), +0.0034 on the 8B. It stays flat over positions (+0.015 to
+  +0.029 per bucket on the 30B). W4A8 quantizes both weights and activations, and W4A16 was not run here, so which
+  half this comes from is not separated.
 - On the R1 answers, W4A8 has a lower NLL than BF16, more so at later positions. The cause was not looked into, so
-  that column is not read as "no loss" from the weights. Wikitext is the column to read.
+  that column is not read as "no loss" from W4A8. Wikitext is the column to read.
 - Billed $4.35, plus $0.72 for an interrupted first start.
 
 ## Expert parallelism and EPLB (30B-A3B and 235B; `docs/ext/moe-w4a8.md` section 12)
