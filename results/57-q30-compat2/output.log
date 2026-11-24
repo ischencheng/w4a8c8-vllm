@@ -1,0 +1,141 @@
++ SUITE=compat2
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
++ '[' compat2 = speed ']'
++ '[' compat2 = pure32k ']'
++ '[' compat2 = aime ']'
++ '[' compat2 = sd ']'
++ '[' compat2 = pd ']'
++ '[' compat2 = datacheck ']'
++ '[' compat2 = evals ']'
++ '[' compat2 = mmlu_o1 ']'
++ T30=qwen3-30b-a3b
++ R30=/cache/refs/qwen3-30b-a3b
++ S30=/cache/scales/qwen3-30b-a3b
++ REFS30='/cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl'
++ G92='"gpu_memory_utilization":0.92'
++ '[' compat2 = refs ']'
++ '[' compat2 = kvstudy ']'
++ '[' compat2 = longkvchain ']'
++ '[' compat2 = nll ']'
++ '[' compat2 = longscales ']'
++ '[' compat2 = compat1 ']'
++ '[' compat2 = compat2 ']'
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ for par in tp pp
++ P='"tensor_parallel_size":2'
++ '[' tp = pp ']'
++ step nll_fa2_tp2 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label fa2_tp2 --llm '{"tensor_parallel_size":2}'
++ local label=nll_fa2_tp2
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label fa2_tp2 --llm '{"tensor_parallel_size":2}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_fa2_tp2.txt
++ tail -6
++ grep -v 'Processed prompts'
++ cut -c1-260
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step nll_int8_tp2 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label int8_tp2 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}'
++ local label=nll_int8_tp2
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label int8_tp2 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_int8_tp2.txt
++ grep -v 'Processed prompts'
++ tail -6
++ cut -c1-260
++ step gsm8k_fa2_tp2 python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label fa2_tp2 --task gsm8k --max-tokens 1024 --llm '{"tensor_parallel_size":2}'
++ local label=gsm8k_fa2_tp2
++ shift
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label fa2_tp2 --task gsm8k --max-tokens 1024 --llm '{"tensor_parallel_size":2}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_gsm8k_fa2_tp2.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+ "accuracy": 0.9492039423805914,
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step gsm8k_int8_tp2 python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label int8_tp2 --task gsm8k --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}'
++ local label=gsm8k_int8_tp2
++ shift
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label int8_tp2 --task gsm8k --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}'
++ cut -c1-260
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_gsm8k_int8_tp2.txt
++ tail -6
++ grep -v 'Processed prompts'
+ "accuracy": 0.9552691432903715,
++ summ fa2_tp2 int8_tp2
++ python3 scripts/eval_summary.py /tmp/out/eval_fa2_tp2_gsm8k.jsonl /tmp/out/eval_int8_tp2_gsm8k.jsonl
+++ grep -E '"(acc_a|acc_b|gained|lost|identical_outputs)"' /tmp/out/summary_int8_tp2_vs_fa2_tp2.json
+++ tr -d ' \n'
++ echo '[summary] int8_tp2 vs fa2_tp2: "acc_a":0.9492039423805914,"acc_b":0.9552691432903715,"gained":16,"lost":8,"identical_outputs":0.11599696739954511,'
+[summary] int8_tp2 vs fa2_tp2: "acc_a":0.9492039423805914,"acc_b":0.9552691432903715,"gained":16,"lost":8,"identical_outputs":0.11599696739954511,
++ for par in tp pp
++ P='"tensor_parallel_size":2'
++ '[' pp = pp ']'
++ P='"pipeline_parallel_size":2'
++ step nll_fa2_pp2 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label fa2_pp2 --llm '{"pipeline_parallel_size":2}'
++ local label=nll_fa2_pp2
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label fa2_pp2 --llm '{"pipeline_parallel_size":2}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_fa2_pp2.txt
++ grep -v 'Processed prompts'
++ tail -6
++ cut -c1-260
+[rank0]:[W1124 21:14:13.757631044 ProcessGroupNCCL.cpp:4207] Warning: An unbatched P2P op (send/recv) was called on this ProcessGroup with size 2.  In lazy initialization mode, this will result in a new 2-rank NCCL communicator to be created. (function operato
+[rank1]:[W1124 21:14:13.758557756 ProcessGroupNCCL.cpp:4207] Warning: An unbatched P2P op (send/recv) was called on this ProcessGroup with size 2.  In lazy initialization mode, this will result in a new 2-rank NCCL communicator to be created. (function operato
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step nll_int8_pp2 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label int8_pp2 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"pipeline_parallel_size":2}'
++ local label=nll_int8_pp2
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label int8_pp2 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"pipeline_parallel_size":2}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_int8_pp2.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+[rank0]:[W1124 21:15:54.755497312 ProcessGroupNCCL.cpp:4207] Warning: An unbatched P2P op (send/recv) was called on this ProcessGroup with size 2.  In lazy initialization mode, this will result in a new 2-rank NCCL communicator to be created. (function operato
+[rank1]:[W1124 21:15:54.756209596 ProcessGroupNCCL.cpp:4207] Warning: An unbatched P2P op (send/recv) was called on this ProcessGroup with size 2.  In lazy initialization mode, this will result in a new 2-rank NCCL communicator to be created. (function operato
++ step gsm8k_fa2_pp2 python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label fa2_pp2 --task gsm8k --max-tokens 1024 --llm '{"pipeline_parallel_size":2}'
++ local label=gsm8k_fa2_pp2
++ shift
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label fa2_pp2 --task gsm8k --max-tokens 1024 --llm '{"pipeline_parallel_size":2}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_gsm8k_fa2_pp2.txt
++ cut -c1-260
++ grep -v 'Processed prompts'
++ tail -6
+[rank0]:[W1124 21:17:03.419496034 ProcessGroupNCCL.cpp:4207] Warning: An unbatched P2P op (send/recv) was called on this ProcessGroup with size 2.  In lazy initialization mode, this will result in a new 2-rank NCCL communicator to be created. (function operato
+[rank1]:[W1124 21:17:03.421553657 ProcessGroupNCCL.cpp:4207] Warning: An unbatched P2P op (send/recv) was called on this ProcessGroup with size 2.  In lazy initialization mode, this will result in a new 2-rank NCCL communicator to be created. (function operato
+ "accuracy": 0.9484457922668689,
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step gsm8k_int8_pp2 python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label int8_pp2 --task gsm8k --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"pipeline_parallel_size":2}'
++ local label=gsm8k_int8_pp2
++ shift
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label int8_pp2 --task gsm8k --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"pipeline_parallel_size":2}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_gsm8k_int8_pp2.txt
++ grep -v 'Processed prompts'
++ tail -6
++ cut -c1-260
+[rank0]:[W1124 21:19:22.823419817 ProcessGroupNCCL.cpp:4207] Warning: An unbatched P2P op (send/recv) was called on this ProcessGroup with size 2.  In lazy initialization mode, this will result in a new 2-rank NCCL communicator to be created. (function operato
+[rank1]:[W1124 21:19:22.824019867 ProcessGroupNCCL.cpp:4207] Warning: An unbatched P2P op (send/recv) was called on this ProcessGroup with size 2.  In lazy initialization mode, this will result in a new 2-rank NCCL communicator to be created. (function operato
+ "accuracy": 0.954510993176649,
++ summ fa2_pp2 int8_pp2
++ python3 scripts/eval_summary.py /tmp/out/eval_fa2_pp2_gsm8k.jsonl /tmp/out/eval_int8_pp2_gsm8k.jsonl
+++ grep -E '"(acc_a|acc_b|gained|lost|identical_outputs)"' /tmp/out/summary_int8_pp2_vs_fa2_pp2.json
+++ tr -d ' \n'
++ echo '[summary] int8_pp2 vs fa2_pp2: "acc_a":0.9484457922668689,"acc_b":0.954510993176649,"gained":15,"lost":7,"identical_outputs":0.1068991660348749,'
+[summary] int8_pp2 vs fa2_pp2: "acc_a":0.9484457922668689,"acc_b":0.954510993176649,"gained":15,"lost":7,"identical_outputs":0.1068991660348749,
+
+[modal_app] exit=0 wall=1247s

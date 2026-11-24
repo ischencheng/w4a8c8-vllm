@@ -1,0 +1,204 @@
++ SUITE=compat1
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
++ '[' compat1 = speed ']'
++ '[' compat1 = pure32k ']'
++ '[' compat1 = aime ']'
++ '[' compat1 = sd ']'
++ '[' compat1 = pd ']'
++ '[' compat1 = datacheck ']'
++ '[' compat1 = evals ']'
++ '[' compat1 = mmlu_o1 ']'
++ T30=qwen3-30b-a3b
++ R30=/cache/refs/qwen3-30b-a3b
++ S30=/cache/scales/qwen3-30b-a3b
++ REFS30='/cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl'
++ G92='"gpu_memory_utilization":0.92'
++ '[' compat1 = refs ']'
++ '[' compat1 = kvstudy ']'
++ '[' compat1 = nll ']'
++ '[' compat1 = longscales ']'
++ '[' compat1 = compat1 ']'
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ for m in plain prefix chunk
++ step cache_bf16_plain python3 scripts/check_cache_paths.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16 --mode plain --llm '{"gpu_memory_utilization":0.92}'
++ local label=cache_bf16_plain
++ shift
++ python3 scripts/check_cache_paths.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16 --mode plain --llm '{"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_cache_bf16_plain.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+[cache_paths] cache_paths_bf16_plain: acc 0.9258, cached prompt tokens 0/184981 (0.0%)
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step cache_int8_plain python3 scripts/check_cache_paths.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label int8 --mode plain --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ local label=cache_int8_plain
++ shift
++ python3 scripts/check_cache_paths.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label int8 --mode plain --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_cache_int8_plain.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+[cache_paths] cache_paths_int8_plain: acc 0.9180, cached prompt tokens 0/184981 (0.0%)
++ for m in plain prefix chunk
++ step cache_bf16_prefix python3 scripts/check_cache_paths.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16 --mode prefix --llm '{"gpu_memory_utilization":0.92}'
++ local label=cache_bf16_prefix
++ shift
++ python3 scripts/check_cache_paths.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16 --mode prefix --llm '{"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_cache_bf16_prefix.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+[cache_paths] cache_paths_bf16_prefix: acc 0.9258, cached prompt tokens 167280/184981 (90.4%)
+[cache_paths] cache_paths_bf16_prefix_pass2: acc 0.9219, cached prompt tokens 182800/184981 (98.8%)
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step cache_int8_prefix python3 scripts/check_cache_paths.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label int8 --mode prefix --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ local label=cache_int8_prefix
++ shift
++ python3 scripts/check_cache_paths.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label int8 --mode prefix --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_cache_int8_prefix.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+[cache_paths] cache_paths_int8_prefix: acc 0.9297, cached prompt tokens 167280/184981 (90.4%)
+[cache_paths] cache_paths_int8_prefix_pass2: acc 0.9297, cached prompt tokens 182800/184981 (98.8%)
++ for m in plain prefix chunk
++ step cache_bf16_chunk python3 scripts/check_cache_paths.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16 --mode chunk --llm '{"gpu_memory_utilization":0.92}'
++ local label=cache_bf16_chunk
++ shift
++ python3 scripts/check_cache_paths.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label bf16 --mode chunk --llm '{"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_cache_bf16_chunk.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+[cache_paths] cache_paths_bf16_chunk: acc 0.9219, cached prompt tokens 0/184981 (0.0%)
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step cache_int8_chunk python3 scripts/check_cache_paths.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label int8 --mode chunk --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ local label=cache_int8_chunk
++ shift
++ python3 scripts/check_cache_paths.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label int8 --mode chunk --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_cache_int8_chunk.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+[cache_paths] cache_paths_int8_chunk: acc 0.9297, cached prompt tokens 0/184981 (0.0%)
++ python3 scripts/check_cache_paths.py --compare bf16 int8
+{
+ "bf16": {
+  "plain": {
+   "acc": 0.9258,
+   "identical_to_plain": 1.0,
+   "cached_frac": 0.0
+  },
+  "prefix": {
+   "acc": 0.9258,
+   "identical_to_plain": 0.5625,
+   "cached_frac": 0.9043
+  },
+  "prefix_pass2": {
+   "acc": 0.9219,
+   "identical_to_plain": 0.5586,
+   "cached_frac": 0.9882
+  },
+  "chunk": {
+   "acc": 0.9219,
+   "identical_to_plain": 0.4727,
+   "cached_frac": 0.0
+  }
+ },
+ "int8": {
+  "plain": {
+   "acc": 0.918,
+   "identical_to_plain": 1.0,
+   "cached_frac": 0.0
+  },
+  "prefix": {
+   "acc": 0.9297,
+   "identical_to_plain": 0.4141,
+   "cached_frac": 0.9043
+  },
+  "prefix_pass2": {
+   "acc": 0.9297,
+   "identical_to_plain": 0.4414,
+   "cached_frac": 0.9882
+  },
+  "chunk": {
+   "acc": 0.9297,
+   "identical_to_plain": 0.4102,
+   "cached_frac": 0.0
+  }
+ }
+}
++ step nll_fa2 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label fa2 --llm '{"gpu_memory_utilization":0.92}'
++ local label=nll_fa2
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label fa2 --llm '{"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_fa2.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step nll_int8 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label int8 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ local label=nll_int8
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label int8 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_int8.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ step nll_fa2_chunk512 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label fa2_chunk512 --llm '{"gpu_memory_utilization":0.92,"max_num_batched_tokens":512}'
++ local label=nll_fa2_chunk512
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label fa2_chunk512 --llm '{"gpu_memory_utilization":0.92,"max_num_batched_tokens":512}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_fa2_chunk512.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step nll_int8_chunk512 python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label int8_chunk512 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92,"max_num_batched_tokens":512}'
++ local label=nll_int8_chunk512
++ shift
++ python3 scripts/eval_nll.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --refs /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl --label int8_chunk512 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92,"max_num_batched_tokens":512}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_nll_int8_chunk512.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+++ cfg30 pair_g32
+++ case $1 in
+++ echo '--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ step gsm8k_int8 python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label int8 --task gsm8k --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ local label=gsm8k_int8
++ shift
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label int8 --task gsm8k --max-tokens 1024 --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda --llm '{"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_gsm8k_int8.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+ "accuracy": 0.9507202426080363,
++ cp /cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /tmp/out/eval_fa2_gsm8k.jsonl
++ summ fa2 int8
++ python3 scripts/eval_summary.py /tmp/out/eval_fa2_gsm8k.jsonl /tmp/out/eval_int8_gsm8k.jsonl
+++ grep -E '"(acc_a|acc_b|gained|lost|identical_outputs)"' /tmp/out/summary_int8_vs_fa2.json
+++ tr -d ' \n'
++ echo '[summary] int8 vs fa2: "acc_a":0.9469294920394238,"acc_b":0.9507202426080363,"gained":15,"lost":10,"identical_outputs":0.10462471569370735,'
+[summary] int8 vs fa2: "acc_a":0.9469294920394238,"acc_b":0.9507202426080363,"gained":15,"lost":10,"identical_outputs":0.10462471569370735,
++ '[' compat1 = compat2 ']'
+
+[modal_app] exit=0 wall=1562s

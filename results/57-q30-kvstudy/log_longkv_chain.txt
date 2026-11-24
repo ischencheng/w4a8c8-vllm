@@ -1,0 +1,13 @@
+W1124 20:49:01.129000 383 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1124 20:49:01.130000 383 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1124 20:49:01.131000 383 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+Traceback (most recent call last):
+  File "/root/repo/scripts/eval_long_kv.py", line 131, in <module>
+    main()
+  File "/root/repo/scripts/eval_long_kv.py", line 87, in main
+    ids = document(tok, args.tokens, args.text_jsonl)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/repo/scripts/eval_long_kv.py", line 48, in document
+    text = "\n\n".join(json.loads(line)["text"] for line in open(path))
+                                                            ^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'results/54-q30-aime-bf16-aime24/eval_bf16_think_aime24.jsonl'

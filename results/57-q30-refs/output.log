@@ -1,0 +1,58 @@
++ SUITE=refs
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
++ '[' refs = speed ']'
++ '[' refs = pure32k ']'
++ '[' refs = aime ']'
++ '[' refs = sd ']'
++ '[' refs = pd ']'
++ '[' refs = datacheck ']'
++ '[' refs = evals ']'
++ '[' refs = mmlu_o1 ']'
++ T30=qwen3-30b-a3b
++ R30=/cache/refs/qwen3-30b-a3b
++ S30=/cache/scales/qwen3-30b-a3b
++ REFS30='/cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl'
++ G92='"gpu_memory_utilization":0.92'
++ '[' refs = refs ']'
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ step refs_gsm8k python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label fa2 --task gsm8k --max-tokens 1024 --llm '{"gpu_memory_utilization":0.92}'
++ local label=refs_gsm8k
++ shift
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label fa2 --task gsm8k --max-tokens 1024 --llm '{"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_refs_gsm8k.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+ "accuracy": 0.9469294920394238,
++ step refs_aime24 python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label fa2 --task aime24 --max-tokens 3584 --max-model-len 4096 --llm '{"gpu_memory_utilization":0.92}'
++ local label=refs_aime24
++ shift
++ python3 scripts/run_eval.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --label fa2 --task aime24 --max-tokens 3584 --max-model-len 4096 --llm '{"gpu_memory_utilization":0.92}'
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_refs_aime24.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+ "accuracy": 0.16666666666666666,
++ mkdir -p /cache/refs/qwen3-30b-a3b
++ cp /tmp/out/eval_fa2_gsm8k.jsonl /tmp/out/eval_fa2_aime24.jsonl /cache/refs/qwen3-30b-a3b/
++ ls -la /cache/refs/qwen3-30b-a3b
+total 1530
+drwxr-xr-x 1 root root      41 Nov 24 20:48 .
+drwxr-xr-x 1 root root      57 Nov 24 20:48 ..
+-rw-r--r-- 1 root root  226635 Nov 24 20:48 eval_fa2_aime24.jsonl
+-rw-r--r-- 1 root root 1338589 Nov 24 20:48 eval_fa2_gsm8k.jsonl
++ '[' refs = kvstudy ']'
++ '[' refs = nll ']'
++ '[' refs = longscales ']'
++ '[' refs = compat1 ']'
++ '[' refs = compat2 ']'
+
+[modal_app] exit=0 wall=469s

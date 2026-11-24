@@ -1,0 +1,85 @@
++ SUITE=kvstudy
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
++ '[' kvstudy = speed ']'
++ '[' kvstudy = pure32k ']'
++ '[' kvstudy = aime ']'
++ '[' kvstudy = sd ']'
++ '[' kvstudy = pd ']'
++ '[' kvstudy = datacheck ']'
++ '[' kvstudy = evals ']'
++ '[' kvstudy = mmlu_o1 ']'
++ T30=qwen3-30b-a3b
++ R30=/cache/refs/qwen3-30b-a3b
++ S30=/cache/scales/qwen3-30b-a3b
++ REFS30='/cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl'
++ G92='"gpu_memory_utilization":0.92'
++ '[' kvstudy = refs ']'
++ '[' kvstudy = kvstudy ']'
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ step capture env KVQ_DUMP_AT_SEQLEN=1536 KVQ_DUMP_LAYERS=0,12,24,36,47 python3 scripts/capture_kv.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --tag qwen3-30b-a3b
++ local label=capture
++ shift
++ env KVQ_DUMP_AT_SEQLEN=1536 KVQ_DUMP_LAYERS=0,12,24,36,47 python3 scripts/capture_kv.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --tag qwen3-30b-a3b
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_capture.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ step analyze python3 scripts/analyze_kv.py --tag qwen3-30b-a3b
++ local label=analyze
++ shift
++ python3 scripts/analyze_kv.py --tag qwen3-30b-a3b
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_analyze.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ step errtab_dynamic env KVQ_DUMP_TAGS=qwen3-30b-a3b python3 scripts/int8_error_table.py
++ local label=errtab_dynamic
++ shift
++ env KVQ_DUMP_TAGS=qwen3-30b-a3b python3 scripts/int8_error_table.py
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_errtab_dynamic.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ step errtab_static python3 scripts/static_error_table.py --tag qwen3-30b-a3b
++ local label=errtab_static
++ shift
++ python3 scripts/static_error_table.py --tag qwen3-30b-a3b
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_errtab_static.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
++ step longkv_wikitext python3 scripts/eval_long_kv.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --tag qwen3-30b-a3b --calib math --label wikitext
++ local label=longkv_wikitext
++ shift
++ python3 scripts/eval_long_kv.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --tag qwen3-30b-a3b --calib math --label wikitext
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_longkv_wikitext.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (298938 > 131072). Running this sequence through the model will result in indexing errors
++ step longkv_chain python3 scripts/eval_long_kv.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --tag qwen3-30b-a3b --calib math --label chain --text-jsonl results/54-q30-aime-bf16-aime24/eval_bf16_think_aime24.jsonl
++ local label=longkv_chain
++ shift
++ python3 scripts/eval_long_kv.py --model /wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 --tag qwen3-30b-a3b --calib math --label chain --text-jsonl results/54-q30-aime-bf16-aime24/eval_bf16_think_aime24.jsonl
++ echo 'FAILED: longkv_chain'
+FAILED: longkv_chain
++ grep -E '^\{"label"|^\[|"accuracy"|mean_nll|Traceback|Error' /tmp/out/log_longkv_chain.txt
++ grep -v 'Processed prompts'
++ cut -c1-260
++ tail -6
+Traceback (most recent call last):
+FileNotFoundError: [Errno 2] No such file or directory: 'results/54-q30-aime-bf16-aime24/eval_bf16_think_aime24.jsonl'
++ '[' kvstudy = nll ']'
++ '[' kvstudy = longscales ']'
++ '[' kvstudy = compat1 ']'
++ '[' kvstudy = compat2 ']'
+
+[modal_app] exit=0 wall=487s

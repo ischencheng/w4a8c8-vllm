@@ -1,0 +1,538 @@
+W1124 20:50:53.019000 10 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1124 20:50:53.019000 10 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1124 20:50:53.020000 10 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (3222464 > 131072). Running this sequence through the model will result in indexing errors
+(MainProcess pid=10) INFO 11-24 20:51:05 [startup.py:96] non-default args: {'max_model_len': 32016, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.85, 'max_num_batched_tokens': 8192, 'disable_log_stats': True, 'enforce_eager': True, 'model': '/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39'}
+(MainProcess pid=10) WARNING 11-24 20:51:05 [arg_utils.py:1984] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+(MainProcess pid=10) INFO 11-24 20:51:20 [model.py:744] Resolved architecture: Qwen3MoeForCausalLM
+(MainProcess pid=10) INFO 11-24 20:51:20 [model.py:2170] Using max model len 32016
+(MainProcess pid=10) INFO 11-24 20:51:20 [scheduler.py:310] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=10) WARNING 11-24 20:51:20 [vllm.py:1778] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=10) WARNING 11-24 20:51:20 [vllm.py:1802] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=10) INFO 11-24 20:51:20 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=10) INFO 11-24 20:51:20 [vllm.py:2005] Cudagraph is disabled under eager mode
+(MainProcess pid=10) INFO 11-24 20:51:20 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+(MainProcess pid=10) INFO 11-24 20:51:23 [core.py:139] Initializing a V1 LLM engine (v0.33.0) with config: model='/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39', speculative_config=None, tokenizer='/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=32016, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(MainProcess pid=10) INFO 11-24 20:51:26 [parallel_state.py:1929] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_735a2a17d08b471fbe57767460696fbd backend=nccl
+(MainProcess pid=10) INFO 11-24 20:51:26 [parallel_state.py:2385] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(MainProcess pid=10) INFO 11-24 20:51:26 [gpu_worker.py:513] Using V2 Model Runner
+(MainProcess pid=10) INFO 11-24 20:51:27 [model_runner.py:399] Loading model from scratch...
+(MainProcess pid=10) INFO 11-24 20:51:28 [cuda.py:508] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(MainProcess pid=10) INFO 11-24 20:51:28 [flash_attn.py:1122] Using FlashAttention version 2
+(MainProcess pid=10) INFO 11-24 20:51:28 [unquantized.py:365] Using TRITON Unquantized MoE backend out of potential backends: ['FlashInfer TRTLLM', 'FlashInfer CUTLASS', 'TRITON', 'BATCHED_TRITON'].
+(MainProcess pid=10) INFO 11-24 20:51:28 [base_loader.py:82] Initializing model took 1.337693 seconds
+(MainProcess pid=10) INFO 11-24 20:51:28 [weight_utils.py:1144] Filesystem type for checkpoints: 9P. Checkpoint size: 56.87 GiB. Available RAM: 898.66 GiB.
+(MainProcess pid=10) INFO 11-24 20:51:28 [weight_utils.py:1167] Auto-prefetch is disabled because the filesystem (9P) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/16 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:   6% Completed | 1/16 [00:01<00:23,  1.54s/it]
+Loading safetensors checkpoint shards:  12% Completed | 2/16 [00:03<00:22,  1.58s/it]
+Loading safetensors checkpoint shards:  19% Completed | 3/16 [00:04<00:20,  1.60s/it]
+Loading safetensors checkpoint shards:  25% Completed | 4/16 [00:06<00:19,  1.59s/it]
+Loading safetensors checkpoint shards:  31% Completed | 5/16 [00:07<00:17,  1.60s/it]
+Loading safetensors checkpoint shards:  38% Completed | 6/16 [00:09<00:16,  1.61s/it]
+Loading safetensors checkpoint shards:  44% Completed | 7/16 [00:11<00:14,  1.61s/it]
+Loading safetensors checkpoint shards:  50% Completed | 8/16 [00:12<00:13,  1.63s/it]
+Loading safetensors checkpoint shards:  56% Completed | 9/16 [00:14<00:11,  1.63s/it]
+Loading safetensors checkpoint shards:  62% Completed | 10/16 [00:16<00:09,  1.63s/it]
+Loading safetensors checkpoint shards:  69% Completed | 11/16 [00:17<00:08,  1.64s/it]
+Loading safetensors checkpoint shards:  75% Completed | 12/16 [00:19<00:06,  1.65s/it]
+Loading safetensors checkpoint shards:  81% Completed | 13/16 [00:21<00:04,  1.65s/it]
+Loading safetensors checkpoint shards:  88% Completed | 14/16 [00:22<00:03,  1.65s/it]
+Loading safetensors checkpoint shards:  94% Completed | 15/16 [00:24<00:01,  1.64s/it]
+Loading safetensors checkpoint shards: 100% Completed | 16/16 [00:24<00:00,  1.28s/it]
+Loading safetensors checkpoint shards: 100% Completed | 16/16 [00:24<00:00,  1.55s/it]
+
+(MainProcess pid=10) INFO 11-24 20:51:53 [default_loader.py:506] Loading weights took 24.88 seconds
+(MainProcess pid=10) INFO 11-24 20:51:54 [unquantized.py:529] Using MoEPrepareAndFinalizeNoDPEPModular
+(MainProcess pid=10) INFO 11-24 20:51:54 [unquantized.py:530] Using TritonExperts MoE backend
+(MainProcess pid=10) INFO 11-24 20:51:55 [model_runner.py:428] Model loading took 56.88 GiB memory and 28.372623 seconds
+(MainProcess pid=10) INFO 11-24 20:51:55 [topk_topp_sampler.py:149] Using FlashInfer for top-p & top-k sampling.
+(MainProcess pid=10) WARNING 11-24 20:51:55 [torch_utils.py:269] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(MainProcess pid=10) INFO 11-24 20:51:55 [utils.py:381] Using LBNHC KV cache layout.
+(MainProcess pid=10) WARNING 11-24 20:51:56 [fused_moe.py:1165] Using default MoE config. Performance might be sub-optimal! Config file not found at /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/fused_moe/configs/E=128,N=768,device_name=NVIDIA_A100_80GB_PCIe.json
+(MainProcess pid=10) INFO 11-24 20:52:01 [gpu_worker.py:772] Available KV cache memory: 9.28 GiB
+(MainProcess pid=10) INFO 11-24 20:52:01 [kv_cache_utils.py:1147] GPU KV cache size: 101,344 tokens, Maximum concurrency for 32,016 tokens per request: 3.17x
+(MainProcess pid=10) INFO 11-24 20:52:01 [gpu_worker.py:1066] Free memory on device (78.75/79.28 GiB) on startup. Desired GPU memory utilization is (0.85, 67.39 GiB). Actual usage is 57.56 GiB for consumed memory (weights + non-torch), 0.55 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=9806047642` (9.13 GiB) to fit into requested memory, or `--kv-cache-memory=22013726720` (20.5 GiB) to fully utilize gpu memory. Current kv cache memory in use is 9.28 GiB.
+(MainProcess pid=10) INFO 11-24 20:52:01 [core.py:412] init engine (profile, create kv cache, warmup model) took 6.07 s
+(MainProcess pid=10) INFO 11-24 20:52:02 [hf.py:736] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 465.78it/s]
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts: 100%|██████████| 1/1 [00:05<00:00,  5.31s/it, est. speed input: 6025.66 toks/s, output: 0.19 toks/s]Processed prompts: 100%|██████████| 1/1 [00:05<00:00,  5.31s/it, est. speed input: 6025.66 toks/s, output: 0.19 toks/s]Processed prompts: 100%|██████████| 1/1 [00:05<00:00,  5.31s/it, est. speed input: 6025.66 toks/s, output: 0.19 toks/s]
+{
+ "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+ "document": "/cache/refs/r1-distill-qwen-7b/eval_r1_bf16_aime24.jsonl",
+ "tokens": 32000,
+ "variants": {
+  "max": {
+   "k": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 1.4225641886393229e-05,
+     "clip_frac_max": 3.4332275390625e-05,
+     "rel_err_mean": 0.006583441645489074,
+     "rel_err_max": 0.008939954452216625
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 0.0015824635823567708,
+     "clip_frac_max": 0.01006317138671875,
+     "rel_err_mean": 0.007995145463307077,
+     "rel_err_max": 0.018250521272420883
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 0.006998817125956218,
+     "clip_frac_max": 0.02982330322265625,
+     "rel_err_mean": 0.028961337132689852,
+     "rel_err_max": 0.1074831560254097
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 0.009934822718302408,
+     "clip_frac_max": 0.041756629943847656,
+     "rel_err_mean": 0.06466537318192422,
+     "rel_err_max": 0.19442303478717804
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 0.010790914297103882,
+     "clip_frac_max": 0.04836559295654297,
+     "rel_err_mean": 0.08209045662079006,
+     "rel_err_max": 0.19349263608455658
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 0.012655566136042276,
+     "clip_frac_max": 0.04786109924316406,
+     "rel_err_mean": 0.13728934425550202,
+     "rel_err_max": 0.32219889760017395
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 0.012959256768226624,
+     "clip_frac_max": 0.0507204532623291,
+     "rel_err_mean": 0.18198208949373415,
+     "rel_err_max": 0.5098643898963928
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 0.014961132993145535,
+     "clip_frac_max": 0.050282444804906845,
+     "rel_err_mean": 0.2543520200997591,
+     "rel_err_max": 0.6523877382278442
+    }
+   ],
+   "v": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 1.9868214925130207e-05,
+     "clip_frac_max": 0.00014495849609375,
+     "rel_err_mean": 0.01461636187741533,
+     "rel_err_max": 0.020114952698349953
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 3.735224405924479e-06,
+     "clip_frac_max": 3.814697265625e-05,
+     "rel_err_mean": 0.015730155476679403,
+     "rel_err_max": 0.023442400619387627
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 3.973642985026042e-06,
+     "clip_frac_max": 4.9591064453125e-05,
+     "rel_err_mean": 0.01577893572781856,
+     "rel_err_max": 0.02340191788971424
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 4.0729840596516924e-06,
+     "clip_frac_max": 0.00010776519775390625,
+     "rel_err_mean": 0.016714249291302014,
+     "rel_err_max": 0.025618860498070717
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 4.152456919352214e-06,
+     "clip_frac_max": 8.296966552734375e-05,
+     "rel_err_mean": 0.016989514406304806,
+     "rel_err_max": 0.025015750899910927
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 3.7103891372680664e-06,
+     "clip_frac_max": 6.4849853515625e-05,
+     "rel_err_mean": 0.01715074006157617,
+     "rel_err_max": 0.02546015754342079
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 4.74850336710612e-06,
+     "clip_frac_max": 6.318092346191406e-05,
+     "rel_err_mean": 0.017058169876690954,
+     "rel_err_max": 0.025331607088446617
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 7.94728601150041e-06,
+     "clip_frac_max": 7.576777716167271e-05,
+     "rel_err_mean": 0.016347970037410658,
+     "rel_err_max": 0.023632194846868515
+    }
+   ]
+  },
+  "max_smooth": {
+   "k": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 1.4225641886393229e-05,
+     "clip_frac_max": 3.4332275390625e-05,
+     "rel_err_mean": 0.009971776550325254,
+     "rel_err_max": 0.017690762877464294
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 0.003585974375406901,
+     "clip_frac_max": 0.020275115966796875,
+     "rel_err_mean": 0.03130385820986703,
+     "rel_err_max": 0.1463022083044052
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 0.013155182202657064,
+     "clip_frac_max": 0.04488182067871094,
+     "rel_err_mean": 0.08368227483394246,
+     "rel_err_max": 0.34198954701423645
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 0.018552859624226887,
+     "clip_frac_max": 0.06192779541015625,
+     "rel_err_mean": 0.13950512344793728,
+     "rel_err_max": 0.4941749572753906
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 0.022664447625478108,
+     "clip_frac_max": 0.07079792022705078,
+     "rel_err_mean": 0.19499532389454544,
+     "rel_err_max": 0.5966151356697083
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 0.024306947986284893,
+     "clip_frac_max": 0.07302570343017578,
+     "rel_err_mean": 0.24970898885900775,
+     "rel_err_max": 0.725757360458374
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 0.026070321599642437,
+     "clip_frac_max": 0.07946181297302246,
+     "rel_err_mean": 0.3120702118612826,
+     "rel_err_max": 0.8549181222915649
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 0.02600786592423295,
+     "clip_frac_max": 0.07688482850790024,
+     "rel_err_mean": 0.3542569759301841,
+     "rel_err_max": 0.8294519186019897
+    }
+   ],
+   "v": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 1.9868214925130207e-05,
+     "clip_frac_max": 0.00014495849609375,
+     "rel_err_mean": 0.01461636187741533,
+     "rel_err_max": 0.020114952698349953
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 3.735224405924479e-06,
+     "clip_frac_max": 3.814697265625e-05,
+     "rel_err_mean": 0.015730155476679403,
+     "rel_err_max": 0.023442400619387627
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 3.973642985026042e-06,
+     "clip_frac_max": 4.9591064453125e-05,
+     "rel_err_mean": 0.01577893572781856,
+     "rel_err_max": 0.02340191788971424
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 4.0729840596516924e-06,
+     "clip_frac_max": 0.00010776519775390625,
+     "rel_err_mean": 0.016714249291302014,
+     "rel_err_max": 0.025618860498070717
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 4.152456919352214e-06,
+     "clip_frac_max": 8.296966552734375e-05,
+     "rel_err_mean": 0.016989514406304806,
+     "rel_err_max": 0.025015750899910927
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 3.7103891372680664e-06,
+     "clip_frac_max": 6.4849853515625e-05,
+     "rel_err_mean": 0.01715074006157617,
+     "rel_err_max": 0.02546015754342079
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 4.74850336710612e-06,
+     "clip_frac_max": 6.318092346191406e-05,
+     "rel_err_mean": 0.017058169876690954,
+     "rel_err_max": 0.025331607088446617
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 7.94728601150041e-06,
+     "clip_frac_max": 7.576777716167271e-05,
+     "rel_err_mean": 0.016347970037410658,
+     "rel_err_max": 0.023632194846868515
+    }
+   ]
+  },
+  "rope_pair": {
+   "k": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 2.384185791015625e-07,
+     "clip_frac_max": 3.814697265625e-06,
+     "rel_err_mean": 0.009259660602159178,
+     "rel_err_max": 0.012636283412575722
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 7.947285970052084e-07,
+     "clip_frac_max": 7.62939453125e-06,
+     "rel_err_mean": 0.00900417515852799,
+     "rel_err_max": 0.012146352790296078
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 9.5367431640625e-07,
+     "clip_frac_max": 1.52587890625e-05,
+     "rel_err_mean": 0.009133749301933372,
+     "rel_err_max": 0.012550469487905502
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 3.516674041748047e-06,
+     "clip_frac_max": 3.814697265625e-05,
+     "rel_err_mean": 0.009029444840659076,
+     "rel_err_max": 0.012386766262352467
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 5.851189295450847e-06,
+     "clip_frac_max": 6.532669067382812e-05,
+     "rel_err_mean": 0.009040956191408137,
+     "rel_err_max": 0.012460007332265377
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 1.2407700220743815e-05,
+     "clip_frac_max": 0.0004322528839111328,
+     "rel_err_mean": 0.009055674793974807,
+     "rel_err_max": 0.013078554533421993
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 1.345078150431315e-05,
+     "clip_frac_max": 0.0004820823669433594,
+     "rel_err_mean": 0.00908913694244499,
+     "rel_err_max": 0.013486910611391068
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 1.0660324922066403e-05,
+     "clip_frac_max": 0.0001049699421855621,
+     "rel_err_mean": 0.009075890072078133,
+     "rel_err_max": 0.012237313203513622
+    }
+   ],
+   "v": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 1.9868214925130207e-05,
+     "clip_frac_max": 0.00014495849609375,
+     "rel_err_mean": 0.01461636187741533,
+     "rel_err_max": 0.020114952698349953
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 3.735224405924479e-06,
+     "clip_frac_max": 3.814697265625e-05,
+     "rel_err_mean": 0.015730155476679403,
+     "rel_err_max": 0.023442400619387627
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 3.973642985026042e-06,
+     "clip_frac_max": 4.9591064453125e-05,
+     "rel_err_mean": 0.01577893572781856,
+     "rel_err_max": 0.02340191788971424
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 4.0729840596516924e-06,
+     "clip_frac_max": 0.00010776519775390625,
+     "rel_err_mean": 0.016714249291302014,
+     "rel_err_max": 0.025618860498070717
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 4.152456919352214e-06,
+     "clip_frac_max": 8.296966552734375e-05,
+     "rel_err_mean": 0.016989514406304806,
+     "rel_err_max": 0.025015750899910927
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 3.7103891372680664e-06,
+     "clip_frac_max": 6.4849853515625e-05,
+     "rel_err_mean": 0.01715074006157617,
+     "rel_err_max": 0.02546015754342079
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 4.74850336710612e-06,
+     "clip_frac_max": 6.318092346191406e-05,
+     "rel_err_mean": 0.017058169876690954,
+     "rel_err_max": 0.025331607088446617
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 7.94728601150041e-06,
+     "clip_frac_max": 7.576777716167271e-05,
+     "rel_err_mean": 0.016347970037410658,
+     "rel_err_max": 0.023632194846868515
+    }
+   ]
+  },
+  "long": {
+   "k": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006821493201035385,
+     "rel_err_max": 0.009204914793372154
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.0066331074728320045,
+     "rel_err_max": 0.008838667534291744
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006726234166611296,
+     "rel_err_max": 0.009161978960037231
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.00664881994210494,
+     "rel_err_max": 0.009028514847159386
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006650162695829446,
+     "rel_err_max": 0.009081406518816948
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006631044113116029,
+     "rel_err_max": 0.008978862315416336
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006652166271427025,
+     "rel_err_max": 0.008975320495665073
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.006664425469352864,
+     "rel_err_max": 0.00889095664024353
+    }
+   ],
+   "v": [
+    {
+     "bucket": "0-512",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.01462188174870486,
+     "rel_err_max": 0.02011653408408165
+    },
+    {
+     "bucket": "512-1024",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.0156839444146802,
+     "rel_err_max": 0.02354549430310726
+    },
+    {
+     "bucket": "1024-2048",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.015766247059218585,
+     "rel_err_max": 0.02351091243326664
+    },
+    {
+     "bucket": "2048-4096",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.016731675306800753,
+     "rel_err_max": 0.02571919560432434
+    },
+    {
+     "bucket": "4096-8192",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.016995210549794137,
+     "rel_err_max": 0.02508072555065155
+    },
+    {
+     "bucket": "8192-16384",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.01716720691183582,
+     "rel_err_max": 0.025542166084051132
+    },
+    {
+     "bucket": "16384-24576",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.017037464422173798,
+     "rel_err_max": 0.025317233055830002
+    },
+    {
+     "bucket": "24576-32768",
+     "clip_frac_mean": 0.0,
+     "clip_frac_max": 0.0,
+     "rel_err_mean": 0.016298097422501694,
+     "rel_err_max": 0.02362150326371193
+    }
+   ]
+  }
+ }
+}

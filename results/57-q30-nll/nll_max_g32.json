@@ -1,0 +1,20 @@
+{
+ "label": "max_g32",
+ "env": [
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_max.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda"
+ ],
+ "nll": {
+  "gsm8k": 0.06707346701342097,
+  "aime24": 0.11262518412625169
+ },
+ "tokens": {
+  "gsm8k": 57975,
+  "aime24": 83640
+ },
+ "ppl": {
+  "gsm8k": 1.0693740390056257,
+  "aime24": 1.1192123557643678
+ }
+}
