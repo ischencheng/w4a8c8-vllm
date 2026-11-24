@@ -1,0 +1,21 @@
+{
+ "label": "bf16",
+ "workload": "gsm8k",
+ "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+ "llm": {},
+ "env": [],
+ "requests": 100,
+ "missing_routing": 0,
+ "path": "/cache/routing/bf16_gsm8k.npz",
+ "shape": [
+  82809,
+  48,
+  8
+ ],
+ "rows_match_prompt_plus_gen_minus_1": 100,
+ "rows_diff_examples": [],
+ "max_expert_id": 127,
+ "mean_prompt_len": 720.91,
+ "mean_generated": 108.18,
+ "wall_s": 8.145874413000001
+}

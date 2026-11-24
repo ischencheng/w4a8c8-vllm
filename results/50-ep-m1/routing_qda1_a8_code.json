@@ -1,0 +1,24 @@
+{
+ "label": "qda1_a8",
+ "workload": "code",
+ "model": "/cache/ckpt/moe_qda1_w4pc_a8attn",
+ "llm": {
+  "moe_backend": "humming",
+  "linear_backend": "humming"
+ },
+ "env": [],
+ "requests": 164,
+ "missing_routing": 0,
+ "path": "/cache/routing/qda1_a8_code.npz",
+ "shape": [
+  63442,
+  48,
+  8
+ ],
+ "rows_match_prompt_plus_gen_minus_1": 164,
+ "rows_diff_examples": [],
+ "max_expert_id": 127,
+ "mean_prompt_len": 134.09146341463415,
+ "mean_generated": 253.75,
+ "wall_s": 6.298695054000007
+}
