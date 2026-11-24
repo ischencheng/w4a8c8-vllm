@@ -8,7 +8,7 @@ against the real kernel names (the first run prints them; the regexes below were
 Categories are matched in order; a Humming or Marlin kernel that is not matched as MoE counts as a dense GEMM.
 Humming's kernel names carry no "moe" but do carry the GEMM shape, `Shape<0u, N, K>`: --moe-shapes lists the expert
 GEMMs' N x K (Qwen3-30B-A3B: gate_up 1536 x 2048, down 2048 x 768) and those count as MoE GEMMs. The MoE combine
-(`moe_fused_mul_sum_kernel`, `moe_sum`) counts as routing.
+(`moe_fused_mul_sum_kernel`, `moe_sum`) counts as routing. Collectives (NCCL, vLLM's custom all-reduce) come first, as comm.
 """
 import argparse
 import collections
@@ -23,6 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from profile_native_analyze import load, union  # noqa: E402
 
 CATS = [
+    ("comm", re.compile(r"nccl|all_?reduce|reduce_?scatter|all_?gather|cross_device|one_?shot|two_?shot|custom_ar|"
+                        r"multimem|symm", re.I)),
     ("moe_gemm", re.compile(r"fused_moe|marlin_moe|moe_wna16|MoeGemm|grouped_gemm|humming.*(moe|indexed|expert)",
                             re.I)),
     ("moe_route", re.compile(r"topk|moe_align|align_block|moe_sum|moe_fused_mul_sum|permute|count_and_sort|expert|"

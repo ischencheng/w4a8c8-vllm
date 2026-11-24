@@ -12,6 +12,9 @@
 #   bash scripts/ext_ep.sh c3   A100-80GB:2. W4A8C8 speed (bench_ep.py, 1024-token prompts, 128 generated, total batch
 #                               2 / 32 / 128 / 512): two independent replicas, TP2, TP2 + EP2, DP2 + EP2; two rounds in
 #                               opposite orders.
+#   bash scripts/ext_ep.sh c4   A100-80GB:2. Qwen3-235B-A22B W4A8C8: speed of TP2 / TP2 + EP2 / DP2 + EP2 (two rounds,
+#                               total batch 2 / 32 / 128), gsm8k 1319 under each (ep_smoke.py), torch-profiler step
+#                               breakdown of TP2 and TP2 + EP2 at batch 64 (comm share for the EP Mega MoE question).
 #   bash scripts/ext_ep.sh c1 [labels]  A100-80GB:2. EP smoke (ep_smoke.py, gsm8k 300 + routing of those requests):
 #                               TP1 on one GPU and TP2 without EP as references, TP2 + EP2 (Humming switches to its
 #                               grouped_contiguous gemm under EP), TP2 + EP2 with VLLM_HUMMING_MOE_GEMM_TYPE=indexed (the
@@ -109,4 +112,36 @@ if [ "$SUITE" = c3 ]; then   # A100-80GB:2: W4A8C8 speed, two replicas vs TP2 vs
       esac
     done
   done
+fi
+
+if [ "$SUITE" = c4 ]; then   # A100-80GB:2: Qwen3-235B-A22B W4A8C8 (49-235b variant + TP2 scales) under TP2 / TP2+EP2 / DP2+EP2
+  Q235=/cache/ckpt/moe235_qda1_w4pc_a8attn
+  SC235=/cache/scales/qwen3-235b-a22b-moe235_qda1_w4pc-a8/math_tp2_per_channel_rope_pair.safetensors
+  [ -f $SC235 ] || { echo "MISSING: $SC235"; exit 1; }
+  E235=(KVQ_SCALES=$SC235 KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda)
+  envs() { printf -- '--env %s ' "$HUM_INT8" "${E235[@]}"; }
+  T2="{$HUM,$C8LLM,\"tensor_parallel_size\":2}"
+  TE="{$HUM,$C8LLM,\"tensor_parallel_size\":2,\"enable_expert_parallel\":true}"; DE="{$HUM,$C8LLM,\"enable_expert_parallel\":true}"
+  b235() {  # label llm-json dp
+    timeout 2400 python3 scripts/bench_ep.py --model $Q235 --label $1 --llm "$2" --dp $3 --batch 2,32,128 \
+      --env "$HUM_INT8" $(printf -- '--env %s ' "${E235[@]}") > $OUT/log_$1.txt 2>&1 || echo "BENCH FAILED: $1"
+    grep -E "^\[bench_ep\]|Traceback|Error" $OUT/log_$1.txt | grep -v "Processed prompts" | cut -c1-300 | tail -5
+  }
+  a235() {  # label llm-json dp
+    timeout 2400 python3 scripts/ep_smoke.py --model $Q235 --label $1 --llm "$2" --dp $3 --n 1319 \
+      --env "$HUM_INT8" $(printf -- '--env %s ' "${E235[@]}") > $OUT/log_$1.txt 2>&1 || echo "ACC FAILED: $1"
+    show $OUT/log_$1.txt 3
+  }
+  p235() {  # label llm-json   (moe shapes: TP2 splits the 1536 intermediate, EP keeps it whole)
+    timeout 2400 python3 scripts/profile_moe.py --model $Q235 --label $1 --llm "$2" --batch 64 --ctx 1024 \
+      --env "$HUM_INT8" $(printf -- '--env %s ' "${E235[@]}") > $OUT/log_prof_$1.txt 2>&1 || echo "PROFILE FAILED: $1"
+    grep -E "^\[profile_moe\]|Traceback|Error" $OUT/log_prof_$1.txt | grep -v "Processed prompts" | cut -c1-200 | tail -3
+  }
+  b235 tp2_r1 "$T2" 1; b235 tp2ep2_r1 "$TE" 1; b235 dp2ep2_r1 "$DE" 2
+  b235 dp2ep2_r2 "$DE" 2; b235 tp2ep2_r2 "$TE" 1; b235 tp2_r2 "$T2" 1
+  a235 c8_tp2 "$T2" 1; a235 c8_tp2ep2 "$TE" 1; a235 c8_dp2ep2 "$DE" 2
+  p235 tp2 "$T2"; p235 tp2ep2 "$TE"
+  python3 scripts/profile_moe_analyze.py $OUT --moe-shapes 1536x4096,4096x768,3072x4096,4096x1536 \
+    --json $OUT/profile_moe_summary.json > $OUT/profile_moe_summary.txt 2>&1
+  grep -E "^== |by_category_ms_per_step|gpu_busy_ms_per_step" -A0 $OUT/profile_moe_summary.txt | head -24
 fi
