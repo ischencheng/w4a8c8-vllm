@@ -46,7 +46,34 @@ two interleaved runs averaged (`results/44-v033-speed4`).
   per step.
 - Speed was measured on the plain GPTQ weights. QDA's weights have the same format and kernels and were not timed
   separately.
-- Not measured on the whole-model W4A8C8: thinking-mode AIME (C8 alone only, next section) and MMLU.
+- Thinking-mode AIME was read only for C8 alone (next section).
+
+### Beyond gsm8k (QDA round-1 weights, non-thinking; `docs/ext/q30-evals.md`)
+
+Four more datasets, with C8 alone (BF16 weights) and W4A8 alone (BF16 KV) as the two halves of W4A8C8. Everything is
+greedy except GPQA (temperature 0.6, eight samples per question). Differences are paired per question, with a 95%
+bootstrap interval over questions (`scripts/q30_evals_summary.py`). Bold: the interval excludes zero. gsm8k here is
+round 1 alone (two runs each for W4A8 and W4A8C8), so it differs from the table above.
+
+| | BF16 | C8 | W4A8 | W4A8C8 | W4A8C8 vs BF16 | W4A8C8 vs W4A8 |
+|---|---|---|---|---|---|---|
+| HumanEval (164, pass@1) | 92.68 | 92.07 | 88.41 | 87.20 | **−5.49 [−9.15, −2.44]** | −1.22 [−3.66, +1.22] |
+| MMLU (3,000 of 14,042, two runs pooled) | 83.47 | 83.25 | 82.80 | 82.30 | **−1.17 [−2.02, −0.32]** | −0.50 [−1.18, +0.18] |
+| C-Eval val (1,346) | 81.35 | 81.72 | 80.31 | 80.53 | −0.82 [−2.38, +0.74] | +0.22 [−1.26, +1.78] |
+| GPQA-Diamond (198 x 8, avg@8) | 47.98 | 48.61 | 44.95 | 46.65 | −1.33 [−3.91, +1.14] | +1.70 [−0.44, +3.79] |
+| gsm8k strict (1,319) | 89.31 | 88.86 | 88.32 | 88.25 | −1.06 [−2.35, +0.23] | −0.08 [−0.99, +0.83] |
+
+- The loss is in the 4-bit weights, and code shows it most. W4A8 alone is already −4.27 [−7.32, −1.22] on HumanEval
+  (no problem gained, 7 lost) and −3.03 [−5.81, −0.32] on GPQA. W4A8C8 gains no HumanEval problem and loses 9. C8 on
+  top of W4A8 cannot be told apart on any of the five.
+- The plan's target, within 1 point of BF16, is missed on HumanEval and MMLU. The gsm8k, C-Eval and GPQA intervals are
+  too wide to say either way. The QDA recipes were chosen on gsm8k alone, and the drop on code showed up only here.
+- Greedy MMLU is not batch-invariant in vLLM. BF16 run again with the prompts shuffled moves 0.47 points (84 questions
+  gained, 98 lost), and only 5.3% of the outputs match word for word. So every configuration ran MMLU twice, and the
+  table pools both runs per question.
+- 2%–4% of the MMLU and C-Eval answers reach the 1024-token cap, and 12%–19% of the GPQA samples reach 2048. An answer
+  without a final "Answer: X" counts as wrong in every column.
+- Billed $9.04, plus about $2.9 for the MMLU reruns (estimated before that hour's bill closed).
 
 
 ## Qwen3-30B-A3B: C8 alone (BF16 weights; `docs/ext/q30-c8.md`)
@@ -75,6 +102,13 @@ q quantized in groups of 32 channels, on the CUDA kernels.
 - AIME does not drop: both tasks' intervals cross zero (Qwen3-8B was AIME24 −1.67 [−6.25, +2.92], AIME25 0). The
   30B's answers are long, 17.6k tokens on average on AIME25. Of 480 samples, 34 BF16 and 26 C8 samples hit the 32k
   cap and count as wrong.
+- Short tasks do not drop either (C8 column of the "Beyond gsm8k" table above). Every interval against BF16 crosses zero: HumanEval
+  −0.61 [−2.44, +1.22], MMLU −0.22 [−0.87, +0.42], C-Eval +0.37 [−1.04, +1.78], GPQA +0.63 [−1.45, +2.78], gsm8k
+  −0.45 [−1.59, +0.68].
+- The scales are calibrated on gsm8k train, and gsm8k test is one of the evaluations. Scales calibrated on 128 AIME
+  problems from 2015–2023 (thinking) or on 512 UltraChat first turns do no better. They cannot be told apart from the
+  gsm8k scales on HumanEval, C-Eval, GPQA and gsm8k, and are lower on MMLU (−0.83 [−1.53, −0.15] and
+  −1.02 [−1.70, −0.35] against BF16, two runs pooled). Why was not looked into. The default stays the gsm8k scales.
 - Spec decode ran on the V1 model runner. Paired flips against no speculation are single digits (BF16 +4 / −2, C8
   +2 / −5). PD covered BF16 KV, C8 and the whole-model W4A8C8. All three moved every page byte for byte, and consumer
   against colocated flips +4 / −2, +4 / −2 and +4 / −4.
@@ -205,10 +239,10 @@ the loop, scale_kd), with down_proj in INT8 W8A8 on CUTLASS as the fallback tier
 | step | write-up | state |
 |---|---|---|
 | 1. port to vLLM 0.33 (`register_kv_cache_dtype` instead of a source patch) | `docs/ext/vllm-033.md` | done; Qwen2.5-7B regression passes |
-| 2. C8 on Qwen3 (KV distribution to 32k, calibration, q groups, 32k NLL, thinking-mode AIME) | `docs/ext/qwen3-c8.md`, `docs/ext/q30-c8.md`, `docs/ext/long-context.md` | done. Qwen3-30B-A3B: AIME24 + AIME25 avg@8 74.58 / 76.67 (+2.08 [−1.04, +5.42]); KV 2.01x, KV-bound throughput 1.62x; pure decode 5%–23% shorter per step. Qwen3-8B: AIME24 avg@8 75.42 BF16 / 73.75 int8 (paired 95% CI [−6.25, +2.92]), AIME25 66.25 / 66.25; KV-bound generation about 2x faster. 32k NLL: C8 alone −0.0002 (30B) / −0.0005 (8B); on top of W4A8 within +0.0015 on 30B, 235B and 8B (tables above) |
+| 2. C8 on Qwen3 (KV distribution to 32k, calibration, q groups, 32k NLL, thinking-mode AIME) | `docs/ext/qwen3-c8.md`, `docs/ext/q30-c8.md`, `docs/ext/long-context.md` | done. Qwen3-30B-A3B: AIME24 + AIME25 avg@8 74.58 / 76.67 (+2.08 [−1.04, +5.42]); KV 2.01x, KV-bound throughput 1.62x; pure decode 5%–23% shorter per step. Qwen3-8B: AIME24 avg@8 75.42 BF16 / 73.75 int8 (paired 95% CI [−6.25, +2.92]), AIME25 66.25 / 66.25; KV-bound generation about 2x faster. 32k NLL: C8 alone −0.0002 (30B) / −0.0005 (8B); on top of W4A8 within +0.0015 on 30B, 235B and 8B (tables above). 30B on HumanEval, MMLU, C-Eval, GPQA and gsm8k: every interval against BF16 crosses zero; scales calibrated on AIME or UltraChat do no better than the gsm8k ones |
 | 3. W/A on A100 (ladder, Humming path, QDA recipes, fallback tier) | `../wa-quant/docs/LOG.md` steps 25–32, `waq/qda/` | done |
 | 4. dense W4A8C8 (accuracy, capacity, speed) | `docs/ext/w4a8c8.md` | done |
-| 5. MoE (Qwen3-30B-A3B, then 235B) | `docs/ext/moe-w4a8.md` | done. EP runs on Humming W4A8 but loses on two A100s: to two replicas on 30B-A3B, to TP2 on 235B (decode 6%–30% slower). EPLB measured and not added: a perfect dynamic EPLB saves at most 1.3% of decode and 3% of prefill at EP2, and an offline static placement gains about 0. EP Mega MoE not built: communication plus small kernels are about 21% of a 235B decode step (table above). 30B-A3B whole-model channelwise W4A8C8 (attention and experts on Humming with INT8 inputs) with QDA weights: gsm8k about 1.1 points under BF16 89.31 (four readings over two QDA recipes, −1.16 [−2.29, −0.02]; plain GPTQ −2.08 [−3.41, −0.72]); C8's cost inside the noise; weights 56.88 → 15.21 GiB, KV 8.7x, prefill time −29% (2.35 → 1.67 s), decode step time at batch 64 −55% (29.28 → 13.22 ms, about 2.2x). 235B (Qwen3-235B-A22B): W4A8C8 on 2x A100 against BF16 on 8x, gsm8k strict 86.13 (two runs) vs 86.50, −0.38 [−2.12, +1.36]; KV 282,000 vs 297,680 tokens (table above) |
+| 5. MoE (Qwen3-30B-A3B, then 235B) | `docs/ext/moe-w4a8.md` | done. EP runs on Humming W4A8 but loses on two A100s: to two replicas on 30B-A3B, to TP2 on 235B (decode 6%–30% slower). EPLB measured and not added: a perfect dynamic EPLB saves at most 1.3% of decode and 3% of prefill at EP2, and an offline static placement gains about 0. EP Mega MoE not built: communication plus small kernels are about 21% of a 235B decode step (table above). 30B-A3B whole-model channelwise W4A8C8 (attention and experts on Humming with INT8 inputs) with QDA weights: gsm8k about 1.1 points under BF16 89.31 (four readings over two QDA recipes, −1.16 [−2.29, −0.02]; plain GPTQ −2.08 [−3.41, −0.72]); C8's cost inside the noise; weights 56.88 → 15.21 GiB, KV 8.7x, prefill time −29% (2.35 → 1.67 s), decode step time at batch 64 −55% (29.28 → 13.22 ms, about 2.2x); on four more datasets (QDA round 1) HumanEval −5.49 [−9.15, −2.44] and MMLU −1.17 [−2.02, −0.32], nearly all from the 4-bit weights, with C8 on top of W4A8 inside the noise on all five. 235B (Qwen3-235B-A22B): W4A8C8 on 2x A100 against BF16 on 8x, gsm8k strict 86.13 (two runs) vs 86.50, −0.38 [−2.12, +1.36]; KV 282,000 vs 297,680 tokens (table above) |
 | 6. parallelism and compatibility | `docs/LOG.md` steps 17, 19 and 21, `docs/ext/moe-w4a8.md` section 12, `docs/ext/q30-c8.md` section 3 | C8 only: prefix caching, chunked prefill, ngram and draft-model spec decode, PD (ExampleConnector; NCCL with page checksums equal on 500/500 requests), TP2 / PP2 / DP2 pass; an int8 target with a BF16 draft passes on the V1 runner and fails on vLLM 0.33's default V2 runner (its draft speculator swaps the KV dtype but not the attention backend). W4A8C8: TP2 passes (paired against TP1 p = 0.16), CUDA graphs on in every run; PD passes (page checksums equal on 1000/1000 requests over two runs; consumer vs colocated +18 / −25 combined, inside the flips of one configuration run twice). MoE W4A8C8 under EP: TP2, TP2 + EP2 and DP2 + EP2 match TP1 on 30B-A3B gsm8k (within ±1.1); on 235B, EP matches TP2 once the experts' INT8 inputs are controlled for (W4A16 experts +0.27 [−0.80, +1.36]). On 30B-A3B: draft-model spec decode acceptance 76.4% with C8 against 76.1%; PD over NCCL page checksums equal on 500/500 for BF16 KV, C8 and whole-model W4A8C8 |
 
 ## C8 alone (first round)
@@ -295,7 +329,7 @@ last two rows were measured with one q scale per row (`docs/ext/serving.md`).
 | `scripts/w4a8c8_*.sh` | the step-4 runs: calibration on the W4A8 model, the four arms, speed |
 | `scripts/probe_moe.py`, `make_moe_proxy.py`, `ext_moe.sh` | step 5: MoE expert kernels and their real input format, the INT8 proxy of channelwise W4 experts |
 | `scripts/ext_ep.sh`, `bench_ep.py`, `ep_load_sim.py` | EP accuracy and speed on 2x A100, routing capture and the offline EPLB simulation |
-| `scripts/ext_30b.sh`, `ext_long.sh` | C8 alone on Qwen3-30B-A3B (speed, AIME, spec decode, PD); 32k NLL of every final configuration |
+| `scripts/ext_30b.sh`, `ext_long.sh`, `q30_evals_summary.py` | C8 alone on Qwen3-30B-A3B (speed, AIME, spec decode, PD); the 30B multi-dataset evals and their summary; 32k NLL of every final configuration |
 | `tests/` | golden-reference, INT8-reference, kernel and CUDA-graph tests |
 | `results/<step>/` | raw outputs of every GPU run (JSON, logs, plots) |
 
