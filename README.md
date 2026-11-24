@@ -67,7 +67,8 @@ round 1 alone (two runs each for W4A8 and W4A8C8), so it differs from the table 
   (no problem gained, 7 lost) and −3.03 [−5.81, −0.32] on GPQA. W4A8C8 gains no HumanEval problem and loses 9. C8 on
   top of W4A8 cannot be told apart on any of the five.
 - The plan's target, within 1 point of BF16, is missed on HumanEval and MMLU. The gsm8k, C-Eval and GPQA intervals are
-  too wide to say either way. The QDA recipes were chosen on gsm8k alone, and the drop on code showed up only here.
+  too wide to say either way. The QDA recipes were searched on Qwen3-8B by KL and checked there with gsm8k and MMLU;
+  on the 30B only gsm8k had been read, so the drop on code showed up only here.
 - Greedy MMLU is not batch-invariant in vLLM. BF16 run again with the prompts shuffled moves 0.47 points (84 questions
   gained, 98 lost), and only 5.3% of the outputs match word for word. So every configuration ran MMLU twice, and the
   table pools both runs per question.
