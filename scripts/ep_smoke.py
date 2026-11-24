@@ -26,6 +26,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
+def moe_inspect(model):
+    """probe_moe.inspect, imported inside the worker. vLLM's EngineCore re-pickles the function for the TP / EP workers
+    with cloudpickle, which sends a module-level function of an importable module by reference and then refuses the
+    by-value copy that arrived from the frontend; a function of __main__ always goes by value."""
+    import probe_moe  # the workers inherit sys.path, which has scripts/
+
+    return probe_moe.inspect(model)
+
+
 def ep_view(model):
     """Runs inside the worker; plain Python values only (defined in __main__, so cloudpickle sends it by value)."""
     for name, m in model.named_modules():
@@ -47,17 +56,14 @@ def ep_view(model):
 
 def engine(dp_rank, dp_size, a):
     import numpy as np
-    import cloudpickle
-    import probe_moe
     from capture_routing import gsm8k_correct, gsm8k_prompts
     from kvq import dp
     from vllm import LLM, SamplingParams
 
-    cloudpickle.register_pickle_by_value(probe_moe)
     llm = LLM(a.model, max_model_len=4096, gpu_memory_utilization=0.85, seed=0, enable_prefix_caching=True,
               enable_return_routed_experts=True, **json.loads(a.llm))
     res = {"dp_rank": dp_rank, "dp_size": dp_size,
-           "workers": [{"inspect": i, "ep": e} for i, e in zip(llm.apply_model(probe_moe.inspect),
+           "workers": [{"inspect": i, "ep": e} for i, e in zip(llm.apply_model(moe_inspect),
                                                                 llm.apply_model(ep_view))]}
     prompts, gold = gsm8k_prompts(a.n)
     idx = dp.shard(list(range(len(prompts))), dp_rank, dp_size)
@@ -108,8 +114,8 @@ def main():
             "gen_s": round(r["gen_s"], 1), "routing": r["routing"],
             "workers": [{"experts": x["inspect"]["moe"] and x["inspect"]["moe"].get("experts"),
                          "humming": x["inspect"]["moe"] and x["inspect"]["moe"].get("humming"),
-                         "ep": {k: x["ep"][k] for k in ("use_ep", "ep_rank", "ep_size", "tp_rank", "tp_size",
-                                                         "local_num_experts", "held_experts") if x["ep"]}}
+                         "ep": {k: x["ep"].get(k) for k in ("use_ep", "ep_rank", "ep_size", "tp_rank", "tp_size",
+                                                             "local_num_experts", "held_experts")} if x["ep"] else None}
                         for x in w]}, default=str), flush=True)
 
 
