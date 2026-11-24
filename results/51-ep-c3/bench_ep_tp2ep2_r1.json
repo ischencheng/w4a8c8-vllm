@@ -1,0 +1,116 @@
+{
+ "label": "tp2ep2_r1",
+ "llm": {
+  "moe_backend": "humming",
+  "linear_backend": "humming",
+  "kv_cache_dtype": "int8_static",
+  "attention_config": {
+   "backend": "CUSTOM"
+  },
+  "tensor_parallel_size": 2,
+  "enable_expert_parallel": true
+ },
+ "env": [
+  "VLLM_HUMMING_INPUT_QUANT_CONFIG={\"dtype\":\"int8\"}",
+  "KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors",
+  "KVQ_CFG=B_channel_qgroup32",
+  "KVQ_KERNEL=cuda"
+ ],
+ "dp": 1,
+ "replicas": false,
+ "ctx": 1024,
+ "out_len": 128,
+ "kv_tokens_per_engine": [
+  2442352
+ ],
+ "ranks": [
+  {
+   "rank": 0,
+   "kv_tokens": 2442352,
+   "points": [
+    {
+     "batch": 2,
+     "per_engine": 2,
+     "reps": [
+      {
+       "t1": 0.08298224099996787,
+       "tn": 0.904418122999914
+      },
+      {
+       "t1": 0.13700064500005738,
+       "tn": 0.9276576309999882
+      }
+     ]
+    },
+    {
+     "batch": 32,
+     "per_engine": 32,
+     "reps": [
+      {
+       "t1": 0.6528936779999412,
+       "tn": 1.848638578999953
+      },
+      {
+       "t1": 0.6364427839999962,
+       "tn": 1.8458144229999789
+      }
+     ]
+    },
+    {
+     "batch": 128,
+     "per_engine": 128,
+     "reps": [
+      {
+       "t1": 2.460775200999933,
+       "tn": 4.194747258000007
+      },
+      {
+       "t1": 2.4144973780000782,
+       "tn": 4.195607344999985
+      }
+     ]
+    },
+    {
+     "batch": 512,
+     "per_engine": 512,
+     "reps": [
+      {
+       "t1": 9.485481911999955,
+       "tn": 13.074943093000002
+      },
+      {
+       "t1": 9.483340086999988,
+       "tn": 13.036217340999997
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "points": [
+  {
+   "batch": 2,
+   "prefill_s": 0.137,
+   "decode_ms_per_step": 6.2256,
+   "decode_tok_s": 321.3
+  },
+  {
+   "batch": 32,
+   "prefill_s": 0.6529,
+   "decode_ms_per_step": 9.4153,
+   "decode_tok_s": 3398.7
+  },
+  {
+   "batch": 128,
+   "prefill_s": 2.4608,
+   "decode_ms_per_step": 13.6533,
+   "decode_tok_s": 9375.0
+  },
+  {
+   "batch": 512,
+   "prefill_s": 9.4833,
+   "decode_ms_per_step": 27.9754,
+   "decode_tok_s": 18301.8
+  }
+ ]
+}

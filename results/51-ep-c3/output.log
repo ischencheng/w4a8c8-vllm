@@ -1,0 +1,159 @@
++ SUITE=c3
++ BF16=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ QA8=/cache/ckpt/moe_qda1_w4pc_a8attn
++ HUM_INT8='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
++ '[' -f /cache/ckpt/moe_qda1_w4pc_a8attn/DONE ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+NVIDIA A100-SXM4-80GB, 81920 MiB
+++ python3 -c 'import vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors_moe.compressed_tensors_moe_wna16 as m; print(m.__file__)'
+W1124 01:16:17.744000 10 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1124 01:16:17.745000 10 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1124 01:16:17.746000 10 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
++ F=/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ sed -i 's/assert weight_quant.strategy == "group"/pass  # dropped by ext_ep.sh, test only/' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
++ grep -c 'dropped by ext_ep.sh' /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16.py
+1
++ '[' c3 = m1 ']'
++ '[' c3 = m2 ']'
++ '[' c3 = c1 ']'
++ SC30=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors
++ C8LLM='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ C8ENV=(KVQ_SCALES=$SC30 KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda)
++ '[' c3 = c2 ']'
++ '[' c3 = c3 ']'
++ '[' -f /cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors ']'
++ T1='{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}'
++ T2='{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}'
++ TE='{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2,"enable_expert_parallel":true}'
++ DE='{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"enable_expert_parallel":true}'
++ for r in 1 2
++ '[' 1 = 1 ']'
++ order='rep tp2 tp2ep2 dp2ep2'
++ for c in $order
++ case $c in
++ bench rep_r1 '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' 2 --replicas
++ local label=rep_r1 'llm={"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' dp=2
++ shift 3
+++ printf -- '--env %s ' KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ timeout 1500 python3 scripts/bench_ep.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label rep_r1 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' --dp 2 --replicas --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ grep -E '^\[bench_ep\]|Traceback|Error' /tmp/out/log_rep_r1.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -6
+[bench_ep] {"label": "rep_r1", "batch": 2, "prefill_s": 0.0622, "decode_ms_per_step": 5.2775, "decode_tok_s": 379.0}
+[bench_ep] {"label": "rep_r1", "batch": 32, "prefill_s": 0.4549, "decode_ms_per_step": 9.1132, "decode_tok_s": 3511.4}
+[bench_ep] {"label": "rep_r1", "batch": 128, "prefill_s": 1.6651, "decode_ms_per_step": 13.1272, "decode_tok_s": 9750.8}
+[bench_ep] {"label": "rep_r1", "batch": 512, "prefill_s": 6.5584, "decode_ms_per_step": 25.1464, "decode_tok_s": 20360.8}
++ for c in $order
++ case $c in
++ bench tp2_r1 '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}' 1
++ local label=tp2_r1 'llm={"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}' dp=1
++ shift 3
+++ printf -- '--env %s ' KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ timeout 1500 python3 scripts/bench_ep.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label tp2_r1 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}' --dp 1 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ grep -E '^\[bench_ep\]|Traceback|Error' /tmp/out/log_tp2_r1.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -6
+[bench_ep] {"label": "tp2_r1", "batch": 2, "prefill_s": 0.1328, "decode_ms_per_step": 5.4709, "decode_tok_s": 365.6}
+[bench_ep] {"label": "tp2_r1", "batch": 32, "prefill_s": 0.6641, "decode_ms_per_step": 8.8543, "decode_tok_s": 3614.1}
+[bench_ep] {"label": "tp2_r1", "batch": 128, "prefill_s": 2.4537, "decode_ms_per_step": 13.5136, "decode_tok_s": 9472.0}
+[bench_ep] {"label": "tp2_r1", "batch": 512, "prefill_s": 9.6974, "decode_ms_per_step": 27.9562, "decode_tok_s": 18314.3}
++ for c in $order
++ case $c in
++ bench tp2ep2_r1 '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2,"enable_expert_parallel":true}' 1
++ local label=tp2ep2_r1 'llm={"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2,"enable_expert_parallel":true}' dp=1
++ shift 3
+++ printf -- '--env %s ' KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ timeout 1500 python3 scripts/bench_ep.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label tp2ep2_r1 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2,"enable_expert_parallel":true}' --dp 1 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ grep -E '^\[bench_ep\]|Traceback|Error' /tmp/out/log_tp2ep2_r1.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -6
+[bench_ep] {"label": "tp2ep2_r1", "batch": 2, "prefill_s": 0.137, "decode_ms_per_step": 6.2256, "decode_tok_s": 321.3}
+[bench_ep] {"label": "tp2ep2_r1", "batch": 32, "prefill_s": 0.6529, "decode_ms_per_step": 9.4153, "decode_tok_s": 3398.7}
+[bench_ep] {"label": "tp2ep2_r1", "batch": 128, "prefill_s": 2.4608, "decode_ms_per_step": 13.6533, "decode_tok_s": 9375.0}
+[bench_ep] {"label": "tp2ep2_r1", "batch": 512, "prefill_s": 9.4833, "decode_ms_per_step": 27.9754, "decode_tok_s": 18301.8}
++ for c in $order
++ case $c in
++ bench dp2ep2_r1 '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"enable_expert_parallel":true}' 2
++ local label=dp2ep2_r1 'llm={"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"enable_expert_parallel":true}' dp=2
++ shift 3
+++ printf -- '--env %s ' KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ timeout 1500 python3 scripts/bench_ep.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label dp2ep2_r1 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"enable_expert_parallel":true}' --dp 2 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ grep -E '^\[bench_ep\]|Traceback|Error' /tmp/out/log_dp2ep2_r1.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -6
+[bench_ep] {"label": "dp2ep2_r1", "batch": 2, "prefill_s": 0.129, "decode_ms_per_step": 7.1765, "decode_tok_s": 278.7}
+[bench_ep] {"label": "dp2ep2_r1", "batch": 32, "prefill_s": 0.5812, "decode_ms_per_step": 10.4161, "decode_tok_s": 3072.2}
+[bench_ep] {"label": "dp2ep2_r1", "batch": 128, "prefill_s": 2.049, "decode_ms_per_step": 15.0609, "decode_tok_s": 8498.8}
+[bench_ep] {"label": "dp2ep2_r1", "batch": 512, "prefill_s": 8.1122, "decode_ms_per_step": 29.3545, "decode_tok_s": 17442.0}
++ for r in 1 2
++ '[' 2 = 1 ']'
++ order='dp2ep2 tp2ep2 tp2 rep'
++ for c in $order
++ case $c in
++ bench dp2ep2_r2 '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"enable_expert_parallel":true}' 2
++ local label=dp2ep2_r2 'llm={"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"enable_expert_parallel":true}' dp=2
++ shift 3
+++ printf -- '--env %s ' KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ timeout 1500 python3 scripts/bench_ep.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label dp2ep2_r2 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"enable_expert_parallel":true}' --dp 2 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ grep -E '^\[bench_ep\]|Traceback|Error' /tmp/out/log_dp2ep2_r2.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -6
+[bench_ep] {"label": "dp2ep2_r2", "batch": 2, "prefill_s": 0.1293, "decode_ms_per_step": 7.1935, "decode_tok_s": 278.0}
+[bench_ep] {"label": "dp2ep2_r2", "batch": 32, "prefill_s": 0.6559, "decode_ms_per_step": 10.46, "decode_tok_s": 3059.3}
+[bench_ep] {"label": "dp2ep2_r2", "batch": 128, "prefill_s": 2.0547, "decode_ms_per_step": 14.9371, "decode_tok_s": 8569.3}
+[bench_ep] {"label": "dp2ep2_r2", "batch": 512, "prefill_s": 8.0345, "decode_ms_per_step": 30.1448, "decode_tok_s": 16984.7}
++ for c in $order
++ case $c in
++ bench tp2ep2_r2 '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2,"enable_expert_parallel":true}' 1
++ local label=tp2ep2_r2 'llm={"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2,"enable_expert_parallel":true}' dp=1
++ shift 3
+++ printf -- '--env %s ' KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ timeout 1500 python3 scripts/bench_ep.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label tp2ep2_r2 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2,"enable_expert_parallel":true}' --dp 1 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ grep -E '^\[bench_ep\]|Traceback|Error' /tmp/out/log_tp2ep2_r2.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -6
+[bench_ep] {"label": "tp2ep2_r2", "batch": 2, "prefill_s": 0.1459, "decode_ms_per_step": 6.1272, "decode_tok_s": 326.4}
+[bench_ep] {"label": "tp2ep2_r2", "batch": 32, "prefill_s": 0.6536, "decode_ms_per_step": 9.3251, "decode_tok_s": 3431.6}
+[bench_ep] {"label": "tp2ep2_r2", "batch": 128, "prefill_s": 2.4214, "decode_ms_per_step": 14.0191, "decode_tok_s": 9130.4}
+[bench_ep] {"label": "tp2ep2_r2", "batch": 512, "prefill_s": 9.5176, "decode_ms_per_step": 27.7271, "decode_tok_s": 18465.7}
++ for c in $order
++ case $c in
++ bench tp2_r2 '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}' 1
++ local label=tp2_r2 'llm={"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}' dp=1
++ shift 3
+++ printf -- '--env %s ' KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ timeout 1500 python3 scripts/bench_ep.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label tp2_r2 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"},"tensor_parallel_size":2}' --dp 1 --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ grep -E '^\[bench_ep\]|Traceback|Error' /tmp/out/log_tp2_r2.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -6
+[bench_ep] {"label": "tp2_r2", "batch": 2, "prefill_s": 0.1337, "decode_ms_per_step": 4.9571, "decode_tok_s": 403.5}
+[bench_ep] {"label": "tp2_r2", "batch": 32, "prefill_s": 0.6769, "decode_ms_per_step": 8.8087, "decode_tok_s": 3632.8}
+[bench_ep] {"label": "tp2_r2", "batch": 128, "prefill_s": 2.4671, "decode_ms_per_step": 13.8405, "decode_tok_s": 9248.2}
+[bench_ep] {"label": "tp2_r2", "batch": 512, "prefill_s": 9.7261, "decode_ms_per_step": 27.4748, "decode_tok_s": 18635.2}
++ for c in $order
++ case $c in
++ bench rep_r2 '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' 2 --replicas
++ local label=rep_r2 'llm={"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' dp=2
++ shift 3
+++ printf -- '--env %s ' KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda
++ timeout 1500 python3 scripts/bench_ep.py --model /cache/ckpt/moe_qda1_w4pc_a8attn --label rep_r2 --llm '{"moe_backend":"humming","linear_backend":"humming","kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}}' --dp 2 --replicas --env 'VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}' --env KVQ_SCALES=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda
++ grep -E '^\[bench_ep\]|Traceback|Error' /tmp/out/log_rep_r2.txt
++ grep -v 'Processed prompts'
++ cut -c1-300
++ tail -6
+[bench_ep] {"label": "rep_r2", "batch": 2, "prefill_s": 0.0619, "decode_ms_per_step": 5.2745, "decode_tok_s": 379.2}
+[bench_ep] {"label": "rep_r2", "batch": 32, "prefill_s": 0.43, "decode_ms_per_step": 9.2683, "decode_tok_s": 3452.6}
+[bench_ep] {"label": "rep_r2", "batch": 128, "prefill_s": 1.6669, "decode_ms_per_step": 13.243, "decode_tok_s": 9665.5}
+[bench_ep] {"label": "rep_r2", "batch": 512, "prefill_s": 6.5439, "decode_ms_per_step": 24.9196, "decode_tok_s": 20546.1}
+
+[modal_app] exit=0 wall=1451s
