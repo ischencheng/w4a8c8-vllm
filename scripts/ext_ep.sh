@@ -5,7 +5,7 @@
 #                               W4A8 on gsm8k (1319, 5-shot), chat (ultrachat, 512), code (HumanEval, 164); BF16 on
 #                               the first 100 gsm8k questions, to see whether quantization changes the routing
 #                               statistics. The npz files stay on the Volume (/cache/routing); ep_load_sim.py reads them.
-#   bash scripts/ext_ep.sh c1   A100-80GB:2. EP smoke (ep_smoke.py, gsm8k 300 + routing of those requests):
+#   bash scripts/ext_ep.sh c1 [labels]  A100-80GB:2. EP smoke (ep_smoke.py, gsm8k 300 + routing of those requests):
 #                               TP1 on one GPU and TP2 without EP as references, TP2 + EP2 (Humming switches to its
 #                               grouped_contiguous gemm under EP), TP2 + EP2 with VLLM_HUMMING_MOE_GEMM_TYPE=indexed (the
 #                               path measured so far), DP2 + EP2 (two coordinated engines, kvq/dp.py).
@@ -37,8 +37,10 @@ if [ "$SUITE" = m1 ]; then
 fi
 if [ "$SUITE" = c1 ]; then
   nvidia-smi topo -m
+  ONLY=${2:-all}   # comma-separated labels to run, e.g. tp2,tp2ep2
   smoke() {  # label llm-json dp [ENV=value ...]
     local label=$1 llm=$2 dp=$3; shift 3
+    [ "$ONLY" = all ] || [[ ",$ONLY," == *",$label,"* ]] || return 0
     local envs=()
     for kv in "$@"; do envs+=(--env "$kv"); done
     python3 scripts/ep_smoke.py --model $QA8 --label $label --llm "$llm" --dp $dp "${envs[@]}" \

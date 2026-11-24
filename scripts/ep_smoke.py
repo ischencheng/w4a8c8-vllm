@@ -5,7 +5,9 @@
 One engine (or, with --dp N, N coordinated DP ranks through kvq/dp.py, each with enable_expert_parallel taken from
 --llm). Per engine:
   1. inside every worker (apply_model, so it also works in TP / EP worker processes; that needs
-     VLLM_ALLOW_INSECURE_SERIALIZATION=1, set here): the first MoE layer as built (probe_moe.inspect: quant method,
+     VLLM_ALLOW_INSECURE_SERIALIZATION=1, set here, and functions of an importable module: the EngineCore forwards
+     the function to the workers inside the RPC arguments with plain pickle, which sends functions by reference, so
+     a function of __main__ or one pickled by value fails with "not the same object as ..."): the first MoE layer as built (probe_moe.inspect: quant method,
      expert class, Humming's input_quant_mode per sublayer, dense layer-0 schemes) plus the EP view: ep / tp rank and
      size, local and global expert counts, which global experts this rank holds, and every parameter of the expert
      module with shape, dtype and contiguity (what EPLB's weight shuffling would move)
@@ -26,36 +28,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
-def moe_inspect(model):
-    """probe_moe.inspect, imported inside the worker. vLLM's EngineCore re-pickles the function for the TP / EP workers
-    with cloudpickle, which sends a module-level function of an importable module by reference and then refuses the
-    by-value copy that arrived from the frontend; a function of __main__ always goes by value."""
-    import probe_moe  # the workers inherit sys.path, which has scripts/
-
-    return probe_moe.inspect(model)
-
-
-def ep_view(model):
-    """Runs inside the worker; plain Python values only (defined in __main__, so cloudpickle sends it by value)."""
-    for name, m in model.named_modules():
-        if getattr(m, "quant_method", None) is not None and hasattr(m, "moe_config"):
-            pc = m.moe_config.moe_parallel_config
-            d = {"layer": name, "use_ep": bool(pc.use_ep), "ep_rank": pc.ep_rank, "ep_size": pc.ep_size,
-                 "tp_rank": pc.tp_rank, "tp_size": pc.tp_size, "dp_rank": pc.dp_rank, "dp_size": pc.dp_size,
-                 "local_num_experts": getattr(m, "local_num_experts", None),
-                 "global_num_experts": getattr(m, "global_num_experts", None)}
-            em = getattr(m, "expert_map", None)
-            if em is not None:
-                held = (em >= 0).nonzero().flatten().tolist()
-                d["held_experts"] = [held[0], held[-1], len(held)] if held else []
-            d["params"] = [(n, list(p.shape), str(p.dtype), bool(p.is_contiguous()))
-                           for n, p in m.named_parameters(recurse=False)]
-            return d
-    return None
-
-
 def engine(dp_rank, dp_size, a):
     import numpy as np
+    import probe_moe
     from capture_routing import gsm8k_correct, gsm8k_prompts
     from kvq import dp
     from vllm import LLM, SamplingParams
@@ -63,8 +38,8 @@ def engine(dp_rank, dp_size, a):
     llm = LLM(a.model, max_model_len=4096, gpu_memory_utilization=0.85, seed=0, enable_prefix_caching=True,
               enable_return_routed_experts=True, **json.loads(a.llm))
     res = {"dp_rank": dp_rank, "dp_size": dp_size,
-           "workers": [{"inspect": i, "ep": e} for i, e in zip(llm.apply_model(moe_inspect),
-                                                                llm.apply_model(ep_view))]}
+           "workers": [{"inspect": i, "ep": e} for i, e in zip(llm.apply_model(probe_moe.inspect),
+                                                                llm.apply_model(probe_moe.ep_view))]}
     prompts, gold = gsm8k_prompts(a.n)
     idx = dp.shard(list(range(len(prompts))), dp_rank, dp_size)
     t0 = time.perf_counter()

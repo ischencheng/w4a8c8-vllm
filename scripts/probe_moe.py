@@ -78,6 +78,25 @@ def inspect(model):
     return out
 
 
+def ep_view(model):
+    """The EP view of the first MoE layer, for ep_smoke.py; runs inside the worker (apply_model), plain values only."""
+    for name, m in model.named_modules():
+        if getattr(m, "quant_method", None) is not None and hasattr(m, "moe_config"):
+            pc = m.moe_config.moe_parallel_config
+            d = {"layer": name, "use_ep": bool(pc.use_ep), "ep_rank": pc.ep_rank, "ep_size": pc.ep_size,
+                 "tp_rank": pc.tp_rank, "tp_size": pc.tp_size, "dp_rank": pc.dp_rank, "dp_size": pc.dp_size,
+                 "local_num_experts": getattr(m, "local_num_experts", None),
+                 "global_num_experts": getattr(m, "global_num_experts", None)}
+            em = getattr(m, "expert_map", None)
+            if em is not None:
+                held = (em >= 0).nonzero().flatten().tolist()
+                d["held_experts"] = [held[0], held[-1], len(held)] if held else []
+            d["params"] = [(n, list(p.shape), str(p.dtype), bool(p.is_contiguous()))
+                           for n, p in m.named_parameters(recurse=False)]
+            return d
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
