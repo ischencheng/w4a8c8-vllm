@@ -1,0 +1,24 @@
+{
+ "label": "bf16_think",
+ "task": "aime24",
+ "model": "/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+ "n_prompts": 30,
+ "n_samples": 240,
+ "accuracy": 0.7916666666666666,
+ "wall_s": 3682.3121194839478,
+ "dp": 2,
+ "gen_tokens": 3272213,
+ "truncated": 4,
+ "sampling": {
+  "temperature": 0.6,
+  "samples": 8,
+  "max_tokens": 32768
+ },
+ "env": [],
+ "llm": {
+  "max_model_len": 34816,
+  "gpu_memory_utilization": 0.92,
+  "seed": 0,
+  "disable_log_stats": false
+ }
+}
