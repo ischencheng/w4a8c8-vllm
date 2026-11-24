@@ -82,6 +82,10 @@ def main():
            "gsm8k_strict": sum(correct.values()) / max(len(correct), 1), "ranks": ranks}
     with open(f"{os.environ.get('OUT', '.')}/ep_smoke_{a.label}.json", "w") as f:
         json.dump(out, f, indent=1, default=str)
+    qdir = Path(os.environ.get("OUT", ".")) / a.label  # paired_runs.py / flips_wa.py read this layout
+    qdir.mkdir(parents=True, exist_ok=True)
+    (qdir / "gsm8k_per_question.json").write_text(json.dumps(
+        {str(i): {"strict-match": float(c)} for i, c in sorted(correct.items())}))
     for r in ranks:
         w = r["workers"]
         print("[ep_smoke] " + json.dumps({

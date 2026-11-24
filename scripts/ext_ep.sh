@@ -6,6 +6,12 @@
 #                               the first 100 gsm8k questions, to see whether quantization changes the routing
 #                               statistics. The npz files stay on the Volume (/cache/routing); ep_load_sim.py reads them.
 #   bash scripts/ext_ep.sh m2   A100-80GB:2. The same capture on Qwen3-235B-A22B (TP2, the W4A8 variant of 49-235b).
+#   bash scripts/ext_ep.sh c2   A100-80GB:2. W4A8C8 (QDA round-1 scales of 46-v033-accqda) on all 1319 gsm8k questions:
+#                               TP1, TP2, TP2 + EP2, DP2 + EP2, the EP layouts and TP1 twice (ep_smoke.py; per-question
+#                               results for paired_runs.py).
+#   bash scripts/ext_ep.sh c3   A100-80GB:2. W4A8C8 speed (bench_ep.py, 1024-token prompts, 128 generated, total batch
+#                               2 / 32 / 128 / 512): two independent replicas, TP2, TP2 + EP2, DP2 + EP2; two rounds in
+#                               opposite orders.
 #   bash scripts/ext_ep.sh c1 [labels]  A100-80GB:2. EP smoke (ep_smoke.py, gsm8k 300 + routing of those requests):
 #                               TP1 on one GPU and TP2 without EP as references, TP2 + EP2 (Humming switches to its
 #                               grouped_contiguous gemm under EP), TP2 + EP2 with VLLM_HUMMING_MOE_GEMM_TYPE=indexed (the
@@ -65,4 +71,42 @@ if [ "$SUITE" = c1 ]; then
   smoke tp2ep2_indexed "{$HUM,\"tensor_parallel_size\":2,\"enable_expert_parallel\":true}" 1 "$HUM_INT8" \
     VLLM_HUMMING_MOE_GEMM_TYPE=indexed
   smoke dp2ep2 "{$HUM,\"enable_expert_parallel\":true}" 2 "$HUM_INT8"
+fi
+
+SC30=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors   # 46-v033-accqda
+C8LLM='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
+C8ENV=(KVQ_SCALES=$SC30 KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda)
+if [ "$SUITE" = c2 ]; then   # A100-80GB:2: W4A8C8 accuracy on all 1319 gsm8k questions under each parallel layout
+  [ -f $SC30 ] || { echo "MISSING: $SC30"; exit 1; }
+  acc() {  # label llm-json dp
+    timeout 1500 python3 scripts/ep_smoke.py --model $QA8 --label $1 --llm "$2" --dp $3 --n 1319 \
+      --env "$HUM_INT8" $(printf -- '--env %s ' "${C8ENV[@]}") > $OUT/log_$1.txt 2>&1 || echo "ACC FAILED: $1"
+    show $OUT/log_$1.txt 3
+  }
+  T1="{$HUM,$C8LLM}"; T2="{$HUM,$C8LLM,\"tensor_parallel_size\":2}"
+  TE="{$HUM,$C8LLM,\"tensor_parallel_size\":2,\"enable_expert_parallel\":true}"; DE="{$HUM,$C8LLM,\"enable_expert_parallel\":true}"
+  acc c8_tp1_r1 "$T1" 1; acc c8_tp2ep2_r1 "$TE" 1; acc c8_dp2ep2_r1 "$DE" 2; acc c8_tp2_r1 "$T2" 1
+  acc c8_tp1_r2 "$T1" 1; acc c8_tp2ep2_r2 "$TE" 1; acc c8_dp2ep2_r2 "$DE" 2
+fi
+if [ "$SUITE" = c3 ]; then   # A100-80GB:2: W4A8C8 speed, two replicas vs TP2 vs TP2 + EP2 vs DP2 + EP2, two rounds
+  [ -f $SC30 ] || { echo "MISSING: $SC30"; exit 1; }
+  bench() {  # label llm-json dp [--replicas]
+    local label=$1 llm=$2 dp=$3; shift 3
+    timeout 1500 python3 scripts/bench_ep.py --model $QA8 --label $label --llm "$llm" --dp $dp "$@" \
+      --env "$HUM_INT8" $(printf -- '--env %s ' "${C8ENV[@]}") > $OUT/log_$label.txt 2>&1 || echo "BENCH FAILED: $label"
+    grep -E "^\[bench_ep\]|Traceback|Error" $OUT/log_$label.txt | grep -v "Processed prompts" | cut -c1-300 | tail -6
+  }
+  T1="{$HUM,$C8LLM}"; T2="{$HUM,$C8LLM,\"tensor_parallel_size\":2}"
+  TE="{$HUM,$C8LLM,\"tensor_parallel_size\":2,\"enable_expert_parallel\":true}"; DE="{$HUM,$C8LLM,\"enable_expert_parallel\":true}"
+  for r in 1 2; do
+    if [ $r = 1 ]; then order="rep tp2 tp2ep2 dp2ep2"; else order="dp2ep2 tp2ep2 tp2 rep"; fi
+    for c in $order; do
+      case $c in
+        rep) bench rep_r$r "$T1" 2 --replicas ;;
+        tp2) bench tp2_r$r "$T2" 1 ;;
+        tp2ep2) bench tp2ep2_r$r "$TE" 1 ;;
+        dp2ep2) bench dp2ep2_r$r "$DE" 2 ;;
+      esac
+    done
+  done
 fi
