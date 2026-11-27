@@ -13,7 +13,8 @@ The main model is Qwen3-30B-A3B. The same layout then serves Qwen3-235B-A22B on 
 and Qwen2.5-7B (the first round of C8) came first and stay below as earlier checks. The first round's analysis
 behind the C8 design was later repeated on the 30B.
 The plan and its constraints are in `docs/next-w4a8c8.md`; `docs/WALKTHROUGH.md` tells the whole story in Chinese.
-`master` keeps the first round on vLLM 0.32; this branch moves to vLLM 0.33 (`docs/ext/vllm-033.md`).
+Everything here runs on vLLM 0.33 (`docs/ext/vllm-033.md`). The first two rounds of the INT8 KV cache work, on vLLM 0.32
+with a source patch, are also kept on their own on the `int8-kvcache` branch.
 
 ## Qwen3-30B-A3B: whole-model W4A8C8 (one A100-80GB, vLLM 0.33; `docs/ext/moe-w4a8.md` sections 4–9)
 
@@ -370,7 +371,7 @@ last two rows were measured with one q scale per row (`docs/ext/serving.md`).
 | path | what |
 |---|---|
 | `modal_app.py` | runs any command from this repo on a Modal GPU on top of `vllm/vllm-openai:v0.33.0`; project 5's checkpoints are mounted read-only at `/wq` |
-| `kvq/vllm_plugin.py` | vLLM general plugin: registers `kv_cache_dtype="int8_static"` (vLLM 0.33's `register_kv_cache_dtype`; on 0.32 a source patch, see `master`) and the CUSTOM backend, installs capture/override hooks |
+| `kvq/vllm_plugin.py` | vLLM general plugin: registers `kv_cache_dtype="int8_static"` (vLLM 0.33's `register_kv_cache_dtype`; on 0.32 a source patch, see the `int8-kvcache` branch) and the CUSTOM backend, installs capture/override hooks |
 | `kvq/capture.py` | stage 2: records what vLLM writes into the KV cache (stats, samples, decode dumps) |
 | `kvq/quant.py` | symmetric INT8 at per_tensor / per_head / per_channel / per_token / per_token_head |
 | `kvq/ref_attn.py` | stage 3: bf16 golden paged attention (`run_paged` does paging, `attend` does math) |
