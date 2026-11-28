@@ -94,6 +94,26 @@ Raw outputs of every run are under [`results/`](results).
   GPQA use the first recipe.
 - Speed was measured on plain GPTQ weights, which have the same format and kernels as QDA's.
 
+### Where the loss comes from: 8-bit against 4-bit weights
+
+| | BF16 | W8A8 | W4A16 | W4A8 |
+|---|---|---|---|---|
+| Qwen3-30B-A3B gsm8k, BF16 KV | 89.31 | 89.99 | 89.01 | 88.32 |
+| Qwen3-30B-A3B gsm8k, C8 | 88.86 | — | — | 88.25 |
+| Qwen3-30B-A3B HumanEval, BF16 KV | 92.68 | — | 87.20 | 88.41 |
+| Qwen3-30B-A3B HumanEval, C8 | 92.07 | — | — | 87.20 |
+| Qwen2.5-7B gsm8k, BF16 KV | 92.19 | 92.34 | 90.98 | — |
+| Qwen2.5-7B gsm8k, C8 | 91.89 | 92.19 (W8A8C8) | 90.90 | — |
+
+8-bit weights read as BF16 does. The drop starts with the 4-bit weights, and on these two tasks neither INT8
+activations nor C8 adds to it.
+
+- The 30B's W4 columns use QDA's round-1 weights; on gsm8k W4A16 averages two runs, and W4A8 and W4A8C8 two runs each.
+  Its W8A8 (INT8 weights and activations on Triton's INT8 MoE and CUTLASS) is a single run, and W8A8C8 was not run.
+- The Qwen2.5-7B rows are single runs on vLLM 0.32 (W8A8 `RedHatAI/Qwen2.5-7B-Instruct-quantized.w8a8`, W4A16
+  `Qwen/Qwen2.5-7B-Instruct-AWQ`) with the first round's C8 at the time: smooth-K scales, each model calibrated on its
+  own (`results/11-wquant`, `results/06-static`).
+
 ### Qwen3-235B-A22B on two A100s
 
 | | GPUs | KV tokens | gsm8k strict | vs BF16 |
