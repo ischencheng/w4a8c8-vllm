@@ -105,8 +105,9 @@ Raw outputs of every run are under [`results/`](results).
 | Qwen2.5-7B gsm8k, BF16 KV | 92.19 | 92.34 | 90.98 | — |
 | Qwen2.5-7B gsm8k, C8 | 91.89 | 92.19 (W8A8C8) | 90.90 | — |
 
-8-bit weights read as BF16 does. The drop starts with the 4-bit weights, and on these two tasks neither INT8
-activations nor C8 adds to it.
+8-bit weights read as BF16 does. The drop starts with the 4-bit weights. On HumanEval neither INT8 activations nor C8
+adds to it. On gsm8k the W4 configurations sit within a point of each other and the paired intervals cross zero
+(W4A8 against W4A16 −0.68 [−1.48, +0.08], W4A8C8 against W4A8 −0.08 [−0.99, +0.83]).
 
 - The 30B's W4 columns use QDA's round-1 weights; on gsm8k W4A16 averages two runs, and W4A8 and W4A8C8 two runs each.
   Its W8A8 (INT8 weights and activations on Triton's INT8 MoE and CUTLASS) is a single run, and W8A8C8 was not run.
