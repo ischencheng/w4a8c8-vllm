@@ -11,8 +11,7 @@ INT4 weights · INT8 activations · a static INT8 KV cache read by our own CUDA 
 [![kernels CUDA](https://img.shields.io/badge/kernels-CUDA-555555)](kvq/cuda)
 [![models Qwen3](https://img.shields.io/badge/models-Qwen3%208B%20%7C%2030B--A3B%20%7C%20235B--A22B-6E56CF)](#results)
 
-[**Results**](#results) · [**How it works**](#how-it-works) · [**Setup**](#setup) ·
-[**INT8 KV cache only (`int8-kvcache` branch)**](../../tree/int8-kvcache)
+[**Results**](#results) · [**How it works**](#how-it-works) · [**Setup**](#setup)
 
 </div>
 
@@ -88,32 +87,28 @@ Raw outputs of every run are under [`results/`](results).
 | decode step, batch 1 / 16 / 64 | 7.57 / 16.59 / 29.28 ms | 5.28 / 9.28 / 13.22 ms |
 | prefill, 64 / 256 prompts | 2.35 / 9.24 s | 1.67 / 6.54 s |
 
-- The loss comes with W4A8, not with C8: W4A8C8 against W4A8 crosses zero on all five datasets. On HumanEval it is
-  all in the 4-bit weights. W4A16 on the same weights and kernels reads 87.20 as well, no problem gained and 9 lost.
+- C8 adds no loss: W4A8C8 against W4A8 crosses zero on all five datasets. Where the HumanEval drop comes from is
+  in the next section.
 - gsm8k is four runs over two QDA recipes. Plain GPTQ weights are −2.08 [−3.41, −0.72]. HumanEval, MMLU, C-Eval and
   GPQA use the first recipe.
 - Speed was measured on plain GPTQ weights, which have the same format and kernels as QDA's.
 
-### Where the loss comes from: 8-bit against 4-bit weights
+### Where the HumanEval drop comes from
 
-| | BF16 | W8A8 | W4A16 | W4A8 |
-|---|---|---|---|---|
-| Qwen3-30B-A3B gsm8k, BF16 KV | 89.31 | 89.99 | 89.01 | 88.32 |
-| Qwen3-30B-A3B gsm8k, C8 | 88.86 | — | — | 88.25 |
-| Qwen3-30B-A3B HumanEval, BF16 KV | 92.68 | — | 87.20 | 88.41 |
-| Qwen3-30B-A3B HumanEval, C8 | 92.07 | — | — | 87.20 |
-| Qwen2.5-7B gsm8k, BF16 KV | 92.19 | 92.34 | 90.98 | — |
-| Qwen2.5-7B gsm8k, C8 | 91.89 | 92.19 (W8A8C8) | 90.90 | — |
+QDA round-1 weights on Qwen3-30B-A3B. Each row changes one thing from the row above; the gaps are paired against that
+row. gsm8k averages two runs for each W4 row.
 
-8-bit weights read as BF16 does. The drop starts with the 4-bit weights. On HumanEval neither INT8 activations nor C8
-adds to it. On gsm8k the W4 configurations sit within a point of each other and the paired intervals cross zero
-(W4A8 against W4A16 −0.68 [−1.48, +0.08], W4A8C8 against W4A8 −0.08 [−0.99, +0.83]).
+| step | HumanEval (164, pass@1) | gsm8k strict (1,319) |
+|---|---|---|
+| BF16 | 92.68 | 89.31 |
+| weights to INT4 (W4A16) | 87.20, **−5.49 [−9.15, −2.44]**, 0 gained / 9 lost | 89.01, −0.30 [−1.55, +0.99] |
+| activations to INT8 (W4A8) | 88.41, +1.22 [0.00, +3.05] | 88.32, −0.68 [−1.48, +0.08] |
+| KV cache to INT8 (W4A8C8) | 87.20, −1.22 [−3.66, +1.22] | 88.25, −0.08 [−0.99, +0.83] |
+| for reference: W8A8 (INT8 weights and activations) | not run | 89.99 (one run) |
 
-- The 30B's W4 columns use QDA's round-1 weights; on gsm8k W4A16 averages two runs, and W4A8 and W4A8C8 two runs each.
-  Its W8A8 (INT8 weights and activations on Triton's INT8 MoE and CUTLASS) is a single run, and W8A8C8 was not run.
-- The Qwen2.5-7B rows are single runs on vLLM 0.32 (W8A8 `RedHatAI/Qwen2.5-7B-Instruct-quantized.w8a8`, W4A16
-  `Qwen/Qwen2.5-7B-Instruct-AWQ`) with the first round's C8 at the time: smooth-K scales, each model calibrated on its
-  own (`results/11-wquant`, `results/06-static`).
+HumanEval loses all of its 5.49 points at the first step, where only the weights change; INT8 activations and the INT8
+KV cache do not add to it. The 4-bit weights cost gsm8k nothing measurable. W8A8 was read only on gsm8k, where it
+matches BF16, so this does not yet show what 8-bit weights do to HumanEval.
 
 ### Qwen3-235B-A22B on two A100s
 
@@ -152,9 +147,6 @@ change them by −0.0003.
 
 - **Dense Qwen3-8B, W4A8C8** (down_proj in INT8 W8A8 on CUTLASS): gsm8k 86.99 over five runs against 87.68, 0.69
   points [−0.59, +1.97]; weights 15.27 → 6.41 GiB; KV capacity 2.34x; capacity-bound throughput 728 → 1423 tok/s.
-- **Qwen2.5-7B, C8 alone on vLLM 0.32** (the first round, kept on the [`int8-kvcache`](../../tree/int8-kvcache)
-  branch): GSM8K 92.19% → 91.66%, HumanEval 82.32% → 82.93%, MMLU 74.95% → 74.87%; R1-Distill-Qwen-7B AIME24 + AIME25
-  avg@8 47.29% → 46.46%; KV capacity 1.03M → 2.07M tokens; capacity-bound throughput 991 → 1475 tok/s.
 - **Expert parallelism** on two A100s runs on Humming W4A8 but does not pay: two replicas beat TP2 + EP2 on the 30B,
   and TP2 beats TP2 + EP2 on the 235B. Even a perfect dynamic EPLB would save at most 1.3% of decode and 3% of prefill
   at EP2, so EPLB is not added.
