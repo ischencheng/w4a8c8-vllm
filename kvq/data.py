@@ -97,7 +97,7 @@ def mmlu(n=None, seed=0):
 
 
 def gpqa(config="gpqa_diamond", seed=0):
-    """GPQA from the copy scripts/eval_fetch_gpqa.py put in the cache Volume (the Hub dataset is gated).
+    """GPQA from a local JSON copy of the gated Hub dataset Idavidrein/gpqa, at /cache/data/gpqa_<config>.json.
     The four options are shuffled with a fixed per-question seed, so every run sees the same order."""
     import json
 
