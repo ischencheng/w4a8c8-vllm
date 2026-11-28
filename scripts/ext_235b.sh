@@ -1,8 +1,6 @@
 #!/bin/bash
-# W4A8C8 plan step 5, the BF16 baseline of Qwen3-235B-A22B. Runs only after the user approves 8 x A100-80GB
-# (about $20/h, over the $10/h cap of scripts/gpu_gate.py): the plan says ask first and, if not approved, skip it
-# and say so.
-#   bash scripts/ext_235b.sh download   no GPU (modal_app.py --gpu none, not gated): snapshot into HF_HOME=/cache/hf,
+# W4A8C8 plan step 5, the BF16 baseline of Qwen3-235B-A22B on 8 x A100-80GB.
+#   bash scripts/ext_235b.sh download   no GPU: snapshot into HF_HOME=/cache/hf,
 #                                       about 470 GB, so the 8 GPUs do not wait on the download
 #   bash scripts/ext_235b.sh bf16       A100-80GB:8, TP8 (4 KV heads, so vLLM replicates each KV head on 2 ranks):
 #                                       lm-eval gsm8k 5-shot strict-match on all 1319 questions with per-question

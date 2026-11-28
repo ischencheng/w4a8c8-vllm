@@ -1,6 +1,6 @@
 """Collect results/*/ JSON into markdown tables and plots (run locally, no GPU).
 
-    python3 scripts/report.py accuracy results/05-dynamic-* > docs/tables/stage5.md
+    python3 scripts/report.py accuracy results/05-dynamic-* > stage5.md
     python3 scripts/report.py kernels results/08-bench-a100/bench_kernels_*.json
     python3 scripts/report.py e2e results/09-e2e-*
 """

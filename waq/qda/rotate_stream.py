@@ -1,10 +1,10 @@
 """QDA's `rotate` (R1 on the residual stream, R2 on the value heads) applied shard by shard to a Qwen3 / Qwen3-MoE
-safetensors checkpoint, for a model whose BF16 weights do not fit in one Modal container.
+safetensors checkpoint, for a model whose BF16 weights do not fit in one container's host memory.
 
     python rotate_stream.py --src <hf snapshot dir> --dst <out dir> [--device cuda]
 
 Why: QDA's rotate is a model step, so a build that has it keeps the whole model in host memory (`residency: stream`;
-`disk` is refused with "model steps ['rotate'] need the whole model"). Qwen3-235B-A22B is 437.9 GiB in BF16 and a Modal
+`disk` is refused with "model steps ['rotate'] need the whole model"). Qwen3-235B-A22B is 437.9 GiB in BF16 and the
 container gets at most 336 GiB. Every product of the rotation touches one tensor, given the norm gains, so it can run
 one shard at a time; the QDA build then gets the rotated checkpoint and only layer steps (`gptq`), which `disk` runs.
 

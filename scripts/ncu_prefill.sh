@@ -1,5 +1,5 @@
 #!/bin/bash
-# Nsight Compute on the prefill attention kernels (Modal: clocks cannot be locked -> --clock-control none).
+# Nsight Compute on the prefill attention kernels (the test container cannot lock clocks -> --clock-control none).
 set -x
 NCU=$(ls /opt/nvidia/nsight-compute/*/ncu /usr/local/cuda/bin/ncu 2>/dev/null | head -1)
 cd scripts

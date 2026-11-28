@@ -1,8 +1,8 @@
 """A small vLLM KV connector that moves each prompt's KV pages from a prefill instance to a decode
-instance over NCCL (GPU to GPU), for the PD experiment on Modal.
+instance over NCCL (GPU to GPU), for the PD experiment.
 
 vLLM 0.32 no longer ships an NCCL connector (P2pNcclConnector is gone), and the ones it has
-(NIXL/UCX, Mooncake) need RDMA/network stacks that Modal's gVisor sandbox lacks; NCCL itself
+(NIXL/UCX, Mooncake) need RDMA/network stacks that the test container's gVisor sandbox lacks; NCCL itself
 works there. Run the two instances as separate processes on two GPUs of one container, each
 seeing both GPUs (CUDA_VISIBLE_DEVICES=0,1 for the producer, 1,0 for the consumer) so NCCL can
 pick P2P/NVLink:

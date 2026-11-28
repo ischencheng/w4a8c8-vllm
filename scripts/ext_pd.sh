@@ -1,7 +1,7 @@
 #!/bin/bash
 # Extension 3.5(d): PD disaggregation vs colocated, bf16 vs static INT8 KV (Qwen2.5-7B, GSM8K 500 at once).
 # Two separate engines, one after the other on the same GPU: a prefill-only producer writes the KV pages through vLLM's ExampleConnector, a decode
-# consumer loads them instead of recomputing the prompt. (Modal's gVisor sandbox has no /sys/class/net, so
+# consumer loads them instead of recomputing the prompt. (The test container's gVisor sandbox has no /sys/class/net, so
 # UCX/NixlConnector cannot initialize; an online proxy setup also reset connections under load.)
 set -x
 S=/cache/scales/qwen2.5-7b/math_per_channel_max_smooth.safetensors

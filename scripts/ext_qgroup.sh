@@ -1,6 +1,6 @@
 #!/bin/bash
 # q quantized per 32-channel group instead of per (token, head) (KVQ_CFG=B_channel_qgroup32, q_group=32 in the
-# kernels): where the default configuration's NLL delta goes (docs/ext/qgroup.md).
+# kernels): where the default configuration's NLL delta goes.
 #   bash scripts/ext_qgroup.sh <suite> [args]
 #   ref <cfg...>  teacher-forced NLL (GSM8K / AIME24 refs) on the PyTorch implementation B with every row on
 #                 the INT8 arithmetic (KVQ_KERNEL=torch, KVQ_TORCH_SHORT_Q), RoPE-pair scales, one run per

@@ -183,8 +183,8 @@ template <int D>
 struct Geom {
   static_assert(D % 16 == 0 && D >= 32 && D <= 256, "head_dim: a multiple of 16 in [32, 256]");
   static constexpr int DP = (D + 31) / 32 * 32;     // channels the mma steps cover (zero padding past D)
-  static constexpr int KROW = DP + 16;              // smem K/V row stride in bytes: 144 for D 128 (see the
-  static constexpr int QROW = DP + 16;              // note on bank conflicts in docs/ext/decode-tune.md)
+  static constexpr int KROW = DP + 16;              // smem K/V row stride in bytes: 144 for D 128. ncu shows
+  static constexpr int QROW = DP + 16;              // 2-way bank conflicts here; an XOR swizzle was not faster
   static constexpr int STAGE_BYTES = CHUNK * KROW;  // one K or V chunk in smem
   static constexpr int ACC_ROW = DP + 1;            // combine buffer row stride in floats
   static constexpr int KSTEPS = DP / 32;            // QK mma k-steps (32 channels each)

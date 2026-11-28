@@ -1,6 +1,6 @@
 #!/bin/bash
-# MoE expert parallelism and EPLB headroom (W4A8C8 plan step 5 EPLB / step 6 EP; plan in docs/ext/moe-w4a8.md
-# section 12), vLLM 0.33, Qwen3-30B-A3B, the QDA round-1 whole-model W4A8 variant of 46-v033-accqda.
+# MoE expert parallelism and EPLB headroom (W4A8C8 plan step 5 EPLB / step 6 EP),
+# vLLM 0.33, Qwen3-30B-A3B, the QDA round-1 whole-model W4A8 variant of 46-v033-accqda.
 #   bash scripts/ext_ep.sh m1   A100-80GB:1. Routing capture (capture_routing.py, vLLM's enable_return_routed_experts):
 #                               W4A8 on gsm8k (1319, 5-shot), chat (ultrachat, 512), code (HumanEval, 164); BF16 on
 #                               the first 100 gsm8k questions, to see whether quantization changes the routing

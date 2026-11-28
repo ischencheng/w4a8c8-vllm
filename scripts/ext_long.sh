@@ -1,7 +1,7 @@
 #!/bin/bash
 # Long-context loss of the final W4A8C8 configurations: 32k-token teacher-forced NLL by position (eval_long_nll.py, the
 # 26 documents of 41-v033-long: 6 wikitext-103 segments + 20 long R1 AIME answers, 712k tokens), vLLM 0.33, A100-80GB.
-# Until now only Qwen3-8B C8 with BF16 weights had been measured at 32k (41-v033-long, docs/ext/qwen3-c8.md).
+# Until now only Qwen3-8B C8 with BF16 weights had been measured at 32k (results/41-v033-long).
 #   bash scripts/ext_long.sh dense   A100-80GB:1. Qwen3-8B: BF16, BF16 + C8, W4A8 (QDA round 2, the final dense
 #                                    checkpoint of project 5), W4A8C8 (its recalibrated scales)
 #   bash scripts/ext_long.sh moe30   A100-80GB:1. Qwen3-30B-A3B: BF16, BF16 + C8, whole-model W4A8 (QDA round 1 a8attn

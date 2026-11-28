@@ -1,5 +1,5 @@
 #!/bin/bash
-# MoE W4A8 (W4A8C8 plan step 5, docs/ext/moe-w4a8.md), vLLM 0.33, Qwen3-30B-A3B checkpoints of project 5 under /wq/ckpt
+# MoE W4A8 (W4A8C8 plan step 5), vLLM 0.33, Qwen3-30B-A3B checkpoints of project 5 under /wq/ckpt
 # (read only) and the proxy built here under /cache/ckpt.
 #   bash scripts/ext_moe.sh paths
 # For every configuration: scripts/probe_moe.py first (MoE method, expert kernel, the activation format it really

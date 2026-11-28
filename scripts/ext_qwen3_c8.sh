@@ -1,5 +1,5 @@
 #!/bin/bash
-# C8 on Qwen3-8B (W4A8C8 plan step 2, docs/ext/qwen3-c8.md), vLLM 0.32, non-thinking mode (KVQ_THINKING=0).
+# C8 on Qwen3-8B (W4A8C8 plan step 2), vLLM 0.32, non-thinking mode (KVQ_THINKING=0).
 #   bash scripts/ext_qwen3_c8.sh <suite>
 #   refs     BF16 greedy GSM8K 1319 (also the BF16 baseline) and AIME24 answers, kept in /cache/refs/qwen3-8b
 #            as the teacher-forcing references
@@ -97,7 +97,7 @@ if [ "$SUITE" = long ]; then
 fi
 
 if [ "$SUITE" = aime ]; then   # aime bf16|int8 [tasks]: one container each; one task takes ~92 min on an A100, so two
-  export KVQ_THINKING=1        # tasks in one container run into modal_app's 10500 s limit
+  export KVQ_THINKING=1        # tasks in one container run into the 10500 s container limit
   for task in ${2:-aime24 aime25}; do
     if [ "$1" = bf16 ]; then
       python3 scripts/run_eval.py --model $M --label bf16_think --task $task --temperature 0.6 --samples 8 \

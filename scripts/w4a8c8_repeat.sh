@@ -1,5 +1,5 @@
 # Noise floor for the final W4A8C8: the same configuration three more times (TP1, gsm8k only), and BF16 once more.
-# Humming's W4A8 GEMM is not batch-invariant (docs/LOG.md step 19), so runs differ in which questions they get right;
+# Humming's W4A8 GEMM is not batch-invariant, so runs differ in which questions they get right;
 # the flips between repeats of one configuration are the floor that a comparison between configurations must clear.
 set -x
 export KVQ_THINKING=0 KVQ_KERNEL=cuda KVQ_CFG=B_channel_qgroup32

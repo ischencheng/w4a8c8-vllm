@@ -56,7 +56,7 @@ if [ "$SUITE" = aime ]; then
   ARM=$2; TASK=$3
   export KVQ_THINKING=1
   # A100-80GB:2, two independent engines (--dp 2, each on its contiguous half of the problems): a BF16 engine at 0.85
-  # keeps ~5 GB of KV next to 61 GB of weights, one 32k sequence, and one task would run past modal_app's 10500 s.
+  # keeps ~5 GB of KV next to 61 GB of weights, one 32k sequence, and one task would run past the 10500 s container limit.
   # 0.92 for both arms (~100k tokens of BF16 KV).
   G='"gpu_memory_utilization":0.92'
   if [ "$ARM" = c8 ]; then E="$E8"; L="{$C8,$G}"; else E=""; L="{$G}"; fi
