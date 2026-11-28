@@ -1,0 +1,66 @@
++ SUITE=evals
++ M=/wq/hf/hub/models--Qwen--Qwen3-30B-A3B/snapshots/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39
++ C8='"kv_cache_dtype":"int8_static","attention_config":{"backend":"CUSTOM"}'
++ SC=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors
++ E8='--env KVQ_SCALES=/cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors --env KVQ_CFG=B_channel_qgroup32 --env KVQ_KERNEL=cuda'
++ '[' -f /cache/scales/qwen3-30b-a3b/math_per_channel_rope_pair.safetensors ']'
++ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
++ '[' evals = speed ']'
++ '[' evals = pure32k ']'
++ '[' evals = aime ']'
++ '[' evals = sd ']'
++ '[' evals = pd ']'
++ '[' evals = datacheck ']'
++ '[' evals = evals ']'
++ ARM=w8a8
++ export KVQ_THINKING=0
++ KVQ_THINKING=0
++ G='"gpu_memory_utilization":0.92'
++ QA8=/cache/ckpt/moe_qda1_w4pc_a8attn
++ SQ=/cache/scales/qwen3-30b-a3b-moe_qda1_w4pc-a8/math_per_channel_rope_pair.safetensors
++ HUM='"moe_backend":"humming","linear_backend":"humming"'
++ HUMENV='VLLM_HUMMING_INPUT_QUANT_CONFIG={"dtype":"int8"}'
++ case $ARM in
++ MODEL=/wq/ckpt/moe_w8a8
++ E=()
++ L='{"gpu_memory_utilization":0.92}'
++ python3 scripts/probe_moe.py --model /wq/ckpt/moe_w8a8 --label w8a8 --llm '{}'
++ grep '^\[probe\]' /tmp/out/probe_w8a8.log
++ cut -c1-600
+[probe] {"label": "w8a8", "moe": {"layer": "model.layers.0.mlp.experts.routed_experts", "layer_class": "RoutedExperts", "quant_method": "CompressedTensorsW8A8Int8MoEMethod", "moe_kernel": "FusedMoEKernel", "experts": "TritonExperts", "quant_config": {"quant_dtype": "torch.int8", "weight_quant_dtype": "torch.int8", "per_act_token_quant": "True", "per_out_ch_quant": "False", "block_shape": "None"}, "tensors": {"w13_weight": ["torch.int8", [128, 1536, 2048]], "w13_weight_scale": ["torch.float32", [128, 1536, 1]]}}, "python_calls_generate_8_tokens": {}, "text": " The answer is 391.", "prompt_logpr
++ '[' evals = mmlu_o1 ']'
++ '[' w8a8 = w4a16 ']'
++ '[' w8a8 = w8a8 ']'
++ LABEL=w8a8
++ ev humaneval --max-tokens 1024
++ local t=humaneval
++ shift
++ python3 scripts/run_eval.py --model /wq/ckpt/moe_w8a8 --label w8a8 --task humaneval --max-tokens 1024 --llm '{"gpu_memory_utilization":0.92}'
++ grep -E '^ "(accuracy|unparsed|truncated|wall_s|gen_tokens)"|Traceback|Error|KV cache size|backend' /tmp/out/log_w8a8_humaneval.txt
++ grep -v 'Processed prompts'
++ cut -c1-200
++ tail -8
+(EngineCore pid=249) INFO 11-28 00:48:41 [backends.py:417] [backbone] Compiling a graph for compile range (1, 8192) takes 8.92 s
+(EngineCore pid=249) INFO 11-28 00:48:47 [backends.py:948] collected artifacts: 49 entries, 3 artifacts, 5548994 bytes total
+(EngineCore pid=249) INFO 11-28 00:49:09 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9200 is equivalent to --gpu-memory-u
+(EngineCore pid=249) INFO 11-28 00:49:09 [kv_cache_utils.py:1147] GPU KV cache size: 456,128 tokens, Maximum concurrency for 4,096 tokens per request: 111.36x
+ "accuracy": 0.9146341463414634,
+ "wall_s": 119.85086107254028,
+ "gen_tokens": 34603,
+ "truncated": 0,
++ T30=qwen3-30b-a3b
++ R30=/cache/refs/qwen3-30b-a3b
++ S30=/cache/scales/qwen3-30b-a3b
++ REFS30='/cache/refs/qwen3-30b-a3b/eval_fa2_gsm8k.jsonl /cache/refs/qwen3-30b-a3b/eval_fa2_aime24.jsonl'
++ G92='"gpu_memory_utilization":0.92'
++ '[' evals = refs ']'
++ '[' evals = kvstudy ']'
++ '[' evals = longkvchain ']'
++ '[' evals = nll ']'
++ '[' evals = longscales ']'
++ '[' evals = compat1 ']'
++ '[' evals = compat2 ']'
+
+[modal_app] exit=0 wall=209s

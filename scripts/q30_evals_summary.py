@@ -8,7 +8,8 @@ against W4A8, and the AIME / UltraChat scales against the GSM8K ones. MMLU also 
 the prompts shuffled (results/55-q30-o1-<arm>, ext_30b.sh mmlu_o1): each arm's run against its own rerun (the
 noise), the reruns against BF16's rerun, and both runs pooled as two samples per question. "w4a16_split": the
 Humming W4A16 run on the same QDA round-1 weights (results/56-q30-w4a16, HumanEval / GPQA / GSM8K) against BF16 and
-W4A8, which splits W4A8's loss into the 4-bit weights and the INT8 activations. GSM8K goes through scripts/paired_runs.py
+W4A8, which splits W4A8's loss into the 4-bit weights and the INT8 activations, plus the W8A8 HumanEval run
+(results/58-q30-w8a8) against BF16 and W4A16, which places the code loss at the step from 8-bit to 4-bit weights. GSM8K goes through scripts/paired_runs.py
 on the per-question files of 44-v033-moe4, 46-v033-accqda and the two new runs. The scale files are compared
 channel by channel (b / a) with a small safetensors reader, so this runs without numpy or torch.
 """
@@ -97,12 +98,16 @@ def main():
             noise["pooled_pairs"][f"{b} - {a}"] = {k: s[k] for k in ("acc_a", "acc_b", "diff_b_minus_a", "diff_ci95")}
     print("[done] mmlu noise", file=sys.stderr)
     split = out["w4a16_split"] = {}
-    path = lambda a, t: str(R / (f"56-q30-w4a16/eval_w4a16_{t}.jsonl" if a == "w4a16"  # noqa: E731
+    other = {"w4a16": "56-q30-w4a16", "w8a8": "58-q30-w8a8"}
+    path = lambda a, t: str(R / (f"{other[a]}/eval_{a}_{t}.jsonl" if a in other  # noqa: E731
                                  else f"55-q30-ev-{a}/eval_{a}_{t}.jsonl"))
     for t in ("humaneval", "gpqa"):
         for b, a in (("w4a16", "bf16"), ("w4a8", "w4a16"), ("w4a8c8", "w4a16")):
             s = eval_summary.summarize(path(a, t), path(b, t))
             split.setdefault(t, {})[f"{b} - {a}"] = {k: s[k] for k in keep if k in s}
+    for b, a in (("w8a8", "bf16"), ("w4a16", "w8a8")):  # 58-q30-w8a8: HumanEval only
+        s = eval_summary.summarize(path(a, "humaneval"), path(b, "humaneval"))
+        split["humaneval"][f"{b} - {a}"] = {k: s[k] for k in keep if k in s}
     GSM8K["w4a16_humming"] = [R / "56-q30-w4a16/w4a16"]
     GSM8K["w4a16_marlin"] = [R / "46-v033-accqda/qda_w4a16"]
     GSM8K["w4a16_both"] = GSM8K["w4a16_humming"] + GSM8K["w4a16_marlin"]

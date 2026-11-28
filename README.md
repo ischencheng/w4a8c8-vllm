@@ -37,8 +37,9 @@ weights (<code>results/44-v033-speed4</code>, drawn by <code>scripts/readme_figu
 - **Own CUDA kernels.** A fused quantize-and-store kernel, an INT8 `mma.sync` decode attention kernel (2.18x
   FlashAttention 2 at 128 x 32k on the 30B's shape), an A100 prefill kernel straight on the INT8 pages, and a TMA-fed
   Hopper version of the decode kernel.
-- **Known gap.** On the 30B, HumanEval drops 5.49 points, all of it in the 4-bit weights (W4A16 on the same weights
-  loses as much). Getting it back needs a new weight recipe. Not done.
+- **Known gap.** On the 30B, HumanEval drops 5.49 points, at the step from 8-bit to 4-bit weights: W8A8 stays within
+  1.22 points of BF16, while W4A16 already loses as much as W4A8C8. Getting it back needs a new 4-bit weight recipe.
+  Not done.
 
 ## How it works
 
@@ -95,20 +96,22 @@ Raw outputs of every run are under [`results/`](results).
 
 ### Where the HumanEval drop comes from
 
-QDA round-1 weights on Qwen3-30B-A3B. Each row changes one thing from the row above; the gaps are paired against that
-row. gsm8k averages two runs for each W4 row.
+Qwen3-30B-A3B. The HumanEval gap of each row is paired against the row above. The W4 rows use QDA's round-1 weights and
+from W4A16 on each row changes one thing; W8A8 is a separate checkpoint (INT8 weights, dynamic per-token INT8
+activations, on Triton's INT8 MoE and CUTLASS).
 
 | step | HumanEval (164, pass@1) | gsm8k strict (1,319) |
 |---|---|---|
 | BF16 | 92.68 | 89.31 |
-| weights to INT4 (W4A16) | 87.20, **−5.49 [−9.15, −2.44]**, 0 gained / 9 lost | 89.01, −0.30 [−1.55, +0.99] |
+| weights and activations to INT8 (W8A8) | 91.46, −1.22 [−3.66, +1.22], 1 gained / 3 lost | 89.99 (one run, not paired) |
+| weights to INT4, activations back to BF16 (W4A16) | 87.20, **−4.27 [−8.54, −0.61]**, 2 gained / 9 lost | 89.01, −0.30 [−1.55, +0.99] against BF16 |
 | activations to INT8 (W4A8) | 88.41, +1.22 [0.00, +3.05] | 88.32, −0.68 [−1.48, +0.08] |
 | KV cache to INT8 (W4A8C8) | 87.20, −1.22 [−3.66, +1.22] | 88.25, −0.08 [−0.99, +0.83] |
-| for reference: W8A8 (INT8 weights and activations) | not run | 89.99 (one run) |
 
-HumanEval loses all of its 5.49 points at the first step, where only the weights change; INT8 activations and the INT8
-KV cache do not add to it. The 4-bit weights cost gsm8k nothing measurable. W8A8 was read only on gsm8k, where it
-matches BF16, so this does not yet show what 8-bit weights do to HumanEval.
+HumanEval holds with 8-bit weights and drops with 4-bit weights. The step from W8A8 to W4A16 also takes the
+activations back to BF16 and changes the weight recipe, neither expected to cost accuracy by itself (inferred); BF16 to
+W4A16 directly is −5.49 [−9.15, −2.44], 0 gained / 9 lost. INT8 activations and the INT8 KV cache on top of the 4-bit
+weights do not add to it. On gsm8k no step is measurable; W4A16 averages two runs, and W4A8 and W4A8C8 two runs each.
 
 ### Qwen3-235B-A22B on two A100s
 
