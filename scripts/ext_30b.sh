@@ -186,6 +186,13 @@ compressed_tensors_moe_wna16 as m; print(m.__file__)")
       fi
       if [ $ARM = w4a8c8 ]; then c8env $SQ; E+=(--env "$HUMENV"); L="{$HUM,$C8,$G}"
       elif [ $ARM = w4a8 ]; then E=(--env "$HUMENV"); L="{$HUM,$G}"; fi ;;
+    w8a8)
+      # Project 5's W8A8 checkpoint (INT8 weights, dynamic per-token INT8 activations; Triton INT8 MoE and CUTLASS
+      # linears, as probed in 41-v033-moe2), BF16 KV: HumanEval only, to see whether 8-bit weights keep the code
+      # points that the 4-bit weights lose (W4A16 87.20 against BF16 92.68).
+      MODEL=/wq/ckpt/moe_w8a8; E=(); L="{$G}"
+      python3 scripts/probe_moe.py --model $MODEL --label w8a8 --llm "{}" > $OUT/probe_w8a8.log 2>&1 || echo "PROBE FAILED"
+      grep "^\[probe\]" $OUT/probe_w8a8.log | cut -c1-600 ;;
     *) echo "unknown arm $ARM"; exit 1 ;;
   esac
   ev() {  # task [run_eval args...]
@@ -202,6 +209,9 @@ compressed_tensors_moe_wna16 as m; print(m.__file__)")
     LABEL=$ARM
     ev humaneval --max-tokens 1024
     ev gpqa --samples 8 --temperature 0.6 --max-tokens 2048
+  elif [ $ARM = w8a8 ]; then
+    LABEL=$ARM
+    ev humaneval --max-tokens 1024
   else
     LABEL=$ARM
     ev humaneval --max-tokens 1024
