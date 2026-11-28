@@ -100,7 +100,7 @@ def main():
         scales.save(f"{root}/{fname}", layer_scales)
         scales.save(f"{out_dir}/{fname}", layer_scales)
         summary["variants"].append(fname)
-    # RoPE-pair K scales (the default since the long-context check, docs/ext/evals.md).
+    # RoPE-pair K scales (the default since the long-context check).
     layout = rope.layout_from_config(AutoConfig.from_pretrained(args.model))
     runtime = next((r["rope"] for r in records if r.get("rope")), None)
     summary["rope"] = {"config": layout, "runtime": runtime}

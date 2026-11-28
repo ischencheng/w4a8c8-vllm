@@ -1,5 +1,5 @@
 #!/bin/bash
-# FA2 out-of-bounds softmax_lse write for rows with seqused_k = 0 (docs/LOG.md, Step 10): every variant plain,
+# FA2 out-of-bounds softmax_lse write for rows with seqused_k = 0: every variant plain,
 # then compute-sanitizer memcheck with the caching allocator off so it sees each tensor's bounds.
 set -x
 nvidia-smi --query-gpu=name,driver_version --format=csv

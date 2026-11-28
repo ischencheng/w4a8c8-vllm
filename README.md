@@ -15,14 +15,11 @@ a temporary bf16 cache for FlashAttention 3. The Triton kernels are kept at tag 
 K scales are shared within each RoPE channel pair (sqrt(m_i^2 + m_j^2) over the calibrated
 per-channel maxima), with no smoothing. The earlier default, per-channel max with smooth-K, matched
 bf16 on short benchmarks but failed on long reasoning chains (AIME 0%): calibration only sees short
-positions, where the low-frequency RoPE pairs have barely rotated. See `docs/ext/evals.md`.
+positions, where the low-frequency RoPE pairs have barely rotated.
 For the INT8 QK product the per-channel K scale is folded into q, and q is quantized with one scale
 per 32 channels (one k-step of the int8 MMA) rather than one per row: a few large-bias K channels set
 the step of a whole row otherwise (NLL delta +0.0044 short / +0.015 at 32k; with groups +0.0005 /
-+0.0012). See `docs/ext/qgroup.md`.
-
-`docs/WALKTHROUGH.md` walks through the code, results and problems (in Chinese); `docs/ext/` has one
-write-up per second-round topic.
++0.0012).
 
 
 ## Results (Qwen2.5-7B-Instruct, vLLM 0.32.0, A100-80GB unless noted)
@@ -54,14 +51,13 @@ Speed and capacity (rows with two int8 numbers: q groups, the default / one q sc
 | PD disaggregation over NCCL: bytes per token, decode-side TPOT (row) | 57,344 B, 26.3 ms | 28,672 B, 22.9 ms |
 
 Prefill 16k x 32 and the throughput row ran in one container (`results/36-qgroup-e2e`), which was slower
-than earlier runs (`docs/ext/prefill-kernel.md` has FA2 1126 / int8 1684 tok/s from another one); the
-last two rows were measured with one q scale per row (`docs/ext/serving.md`).
+than earlier runs (another container measured FA2 1126 / int8 1684 tok/s); the last two rows were
+measured with one q scale per row.
 
 ## Layout
 
 | path | what |
 |---|---|
-| `modal_app.py` | runs any command from this repo on a Modal GPU on top of `vllm/vllm-openai:v0.32.0` |
 | `patches/vllm-0.32.0-int8-static-kv.patch` | the only vLLM source change: registers `kv_cache_dtype="int8_static"` |
 | `kvq/vllm_plugin.py` | vLLM general plugin: registers the CUSTOM backend, installs capture/override hooks |
 | `kvq/capture.py` | stage 2: records what vLLM writes into the KV cache (stats, samples, decode dumps) |
@@ -78,18 +74,23 @@ last two rows were measured with one q scale per row (`docs/ext/serving.md`).
 | `kvq/pd_nccl.py` | KV connector that sends each prompt's pages GPU to GPU over NCCL (PD disaggregation) |
 | `kvq/mla.py` | MLA (DeepSeek-V2-Lite) latent-cache analysis, fake-quant hook and references |
 | `scales/` | calibrated static scales for Qwen2.5-7B: the default `math_per_channel_rope_pair`, and the earlier smooth-K files (math and text calibration) |
-| `scripts/` | capture, analysis, calibration, evaluation, benchmarks, extension runs; `kvq_env.sh` holds the default config (`KVQ_VARIANT=row` / `smooth` for the earlier ones); `gpu_gate.py` caps concurrent Modal GPU spend |
+| `scripts/` | capture, analysis, calibration, evaluation, benchmarks, extension runs; `kvq_env.sh` holds the default config (`KVQ_VARIANT=row` / `smooth` for the earlier ones) |
 | `tests/` | golden-reference, INT8-reference, kernel and CUDA-graph tests |
 | `results/<step>/` | raw outputs of every GPU run (JSON, logs, plots) |
 
 ## Running
 
 ```bash
-# any script on a GPU (results land in results/<run-id>/)
-modal run modal_app.py --cmd "python3 -m pytest -q tests" --run-id tests --gpu A100-80GB
+# in the vllm/vllm-openai:v0.32.0 image on an A100; the CUDA kernels compile on first use
+pip install pytest matplotlib pandas datasets safetensors human-eval
+KVQ_REPO=$PWD bash patches/install_plugin_stub.sh      # registers kvq as a vLLM general plugin
+patch -p1 --forward -d "$(python3 -c 'import vllm, os; print(os.path.dirname(os.path.dirname(vllm.__file__)))')" \
+    < patches/vllm-0.32.0-int8-static-kv.patch       # registers kv_cache_dtype="int8_static"
+export OUT=/tmp/out VLLM_ALLOW_INSECURE_SERIALIZATION=1
+python3 -m pytest -q tests
 
 # static INT8 KV in vLLM
-KVQ_SCALES=/cache/scales/qwen2.5-7b/math_per_channel_rope_pair.safetensors \
+KVQ_SCALES=scales/math_per_channel_rope_pair.safetensors \
 KVQ_CFG=B_channel_qgroup32 KVQ_KERNEL=cuda \
 python3 -c "from vllm import LLM; LLM('Qwen/Qwen2.5-7B-Instruct', kv_cache_dtype='int8_static',
             attention_config={'backend': 'CUSTOM'})"

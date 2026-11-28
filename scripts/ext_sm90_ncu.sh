@@ -1,5 +1,5 @@
 #!/bin/bash
-# Nsight Compute on the decode kernels at "$@" (batch ctx [min_ch]); clocks not lockable on Modal.
+# Nsight Compute on the decode kernels at "$@" (batch ctx [min_ch]); clocks not lockable in the test container.
 NCU=$(ls /opt/nvidia/nsight-compute/*/ncu /usr/local/cuda/bin/ncu 2>/dev/null | head -1)
 cd scripts
 python -c "from kvq import cuda_kernels as ck; ck.ext(); ck.ext_sm90()"

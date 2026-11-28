@@ -1,4 +1,4 @@
-"""vLLM general plugin entry point (see modal_app.py for how it is installed).
+"""vLLM general plugin entry point (patches/install_plugin_stub.sh installs it).
 
 vLLM calls register() in every process it starts, before the model is built,
 so this is where we patch or register things that must exist in the workers.
